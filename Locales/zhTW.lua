@@ -978,3 +978,9 @@ L["Mana oil"] = "法力之油"
 L["Buy mana oil!"] = "購買法力之油！"
 L["Apply mana oil!"] = "塗上法力之油！"
 L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] = "統計與所裝備武器和專精相符的物品：斧、劍、匕首用磨刀石，錘、法杖、拳套用平衡石，元素用巫師之油，恢復用法力之油。"
+
+-- 2.66.0: Vorräte je Spezialisierung
+L["only as %s"] = "僅限%s"
+L["Please enter all or elemental, enhancement, restoration, separated by commas."] = "請輸入 all 或 elemental、enhancement、restoration，以逗號分隔。"
+L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"] = "  /sha supplies <儲備> spec ele,enh,resto|all - 每種儲備：僅在這些專精中"
+L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."] = "僅當勾選的天賦樹之一擁有最多天賦點時才提醒。三個都勾選：始終。/sha spec 顯示插件讀取到的專精。"

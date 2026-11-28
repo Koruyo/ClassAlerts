@@ -2208,9 +2208,21 @@ local function createFrame()
 	chosenFlag(L["Only in instances"], "instanceOnly", -396, L["Warns only in dungeons, raids, battlegrounds and arenas, for example about a missing weapon stone."],
 		L["Only in dungeons, raids, battlegrounds and arenas"], "instanceHide")
 	chosenFlag(L["Hide the text after the last sound"], "hideAfter", -420, L["When the set number of sounds is over, the text disappears too, once the interval has passed. It comes back as soon as the supply runs low again."])
+	-- Nur als: wie bei den Alarmen, mindestens eine Spezialisierung bleibt angehakt
+	addText(supply, L["Specialization"], "GameFontNormalSmall", RX, -448)
+	for index, key in ipairs(ns.SPECS) do
+		local check = tip(addCheck(supply, ns.SPEC_NAMES[key], RX + (index - 1) * 130, -464,
+			function() return ns.specWanted({ s = chosen() }, key) end,
+			function(value)
+				if not ns.setSpecWanted({ s = chosen() }, key, value) then ns.msg(L["At least one specialization must stay checked."]) end
+				S.Update()
+				ns.RefreshOptions()
+			end), L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."])
+		check.supplySpec = key
+	end
 
 	-- Unten: was für alle Warnungen gilt
-	addHeader(supply, L["All warnings"], 0, -462, CONTENT_W)
+	addHeader(supply, L["All warnings"], 0, -510, CONTENT_W)
 	local function supplyFlag(text, field, x, y, body)
 		local check = tip(addCheck(supply, text, x, y,
 			function() return S.settings[field] == true end,
@@ -2221,21 +2233,21 @@ local function createFrame()
 		check.supplyFlag = field
 		return check
 	end
-	supplyFlag(L["Play the sound"], "sound", 0, -484, L["Switches the sounds of all supply warnings on or off."])
-	supplyFlag(L["Pulse"], "pulse", 250, -484, L["Warnings pulse gently. Hints about a weaker kind never pulse."])
-	supplyFlag(L["Show the item's icon"], "icons", 500, -484, L["The icon of the item from the game stands in front of the text."])
-	addSlider(supply, "SupplySize", L["Text size"], 4, -532, 24, 96, 2,
+	supplyFlag(L["Play the sound"], "sound", 0, -532, L["Switches the sounds of all supply warnings on or off."])
+	supplyFlag(L["Pulse"], "pulse", 250, -532, L["Warnings pulse gently. Hints about a weaker kind never pulse."])
+	supplyFlag(L["Show the item's icon"], "icons", 500, -532, L["The icon of the item from the game stands in front of the text."])
+	addSlider(supply, "SupplySize", L["Text size"], 4, -580, 24, 96, 2,
 		function(value) return ("%d"):format(value) end,
 		function() return S.settings.size end,
 		function(value) S.settings.size = value end)
-	local placeSupply = tip(addButton(supply, "", 200, 250, -528, function()
+	local placeSupply = tip(addButton(supply, "", 200, 250, -576, function()
 		S.SetUnlocked(not S.IsUnlocked())
 		ns.RefreshOptions()
 	end), L["Shows the warning and lets you drag it with the mouse. Click again to lock it."], L["Place"])
 	placeSupply.Refresh = function(self) self:SetText(S.IsUnlocked() and L["Lock position"] or L["Place"]) end
 	placeSupply.supplyPlace = true
 	widgets[#widgets + 1] = placeSupply
-	tip(addButton(supply, L["Test"], 200, 458, -528, function() S.Test() end), L["Shows the switched-on warnings for six seconds, with the sound of the first."])
+	tip(addButton(supply, L["Test"], 200, 458, -576, function() S.Test() end), L["Shows the switched-on warnings for six seconds, with the sound of the first."])
 	sink = supplySink
 
 	-- Seite "Profile & Austausch" -----------------------------------------------

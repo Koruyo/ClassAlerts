@@ -4376,6 +4376,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		state.spec = nil
 		pcall(ns.applyTalentDurations)
 		updateConditions()
+		if ns.Supplies and ns.Supplies.Update then pcall(ns.Supplies.Update) end
 		if ns.RefreshOptions then pcall(ns.RefreshOptions) end
 	elseif event == "UNIT_POWER_UPDATE" then
 		-- häufiges Ereignis: nur die Mana-Schwelle nachführen
@@ -4987,6 +4988,7 @@ local function printHelp()
 	print(L["  /sha fade <seconds> - let the graphics fade out after combat or without a target instead of vanishing (0 = off)"])
 	print(L["  /sha supplies [test|move|<supply> on|off|<number>] - warnings when water, ankh and other supplies run low"])
 	print(L["  /sha supplies <supply> combat|instances|inside|hide on|off, repeat <0-20>, interval <5-120> - per supply: in combat, in instances, only in instances, hide the text after the last sound, how often and how far apart the sound comes"])
+	print(L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"])
 	print(L["  /sha supplies new [text], <supply> items <names, IDs or links>, <supply> text <text>, delete <supply> - your own supplies"])
 	print(L["  /sha spec [auto|elemental|enhancement|restoration] - show your specialization or set it by hand"])
 	print(L["  /sha profile - page for profiles and sharing; /sha profile save|load|delete <name>, /sha profile list"])
@@ -5246,6 +5248,7 @@ commands.spec = function(rest)
 		end
 		state.spec = nil
 		updateConditions()
+		if ns.Supplies and ns.Supplies.Update then pcall(ns.Supplies.Update) end
 		if ns.RefreshOptions then ns.RefreshOptions() end
 	end
 	if db.specOverride and ns.SPEC_NAMES[db.specOverride] then

@@ -973,3 +973,9 @@ L["Mana oil"] = "Масло маны"
 L["Buy mana oil!"] = "Купите масло маны!"
 L["Apply mana oil!"] = "Нанесите масло маны!"
 L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] = "Считает то, что подходит к надетому оружию и специализации: точильные камни для топоров, мечей и кинжалов, грузики для дробящего оружия, посохов и кистевого оружия, волшебное масло для стихий и масло маны для исцеления."
+
+-- 2.66.0: Vorräte je Spezialisierung
+L["only as %s"] = "только для: %s"
+L["Please enter all or elemental, enhancement, restoration, separated by commas."] = "Введите all или elemental, enhancement, restoration через запятую."
+L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"] = "  /sha supplies <запас> spec ele,enh,resto|all - для запаса: только в этих специализациях"
+L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."] = "Предупреждение появляется, только пока в одной из отмеченных веток больше всего очков талантов. Все три отмечены: всегда. /sha spec показывает, что видит аддон."

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.66.0
+- Every supply can be limited to specializations, like the alerts: three checkboxes
+  "Specialization" on the supplies page, or `/sha supplies <supply> spec ele,enh,resto|all`.
+  All three checked (default): always. Switching talents or `/sha spec` updates the warnings at
+  once; the status line names the restriction
+
 ## 2.65.0
 - New supply "Weapon stone supply": counts what suits your equipped weapon and specialization.
   Sharpening stones for axes, swords, daggers and polearms; weightstones for maces, staves and

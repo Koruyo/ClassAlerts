@@ -600,6 +600,8 @@ local function kindSettings(kind)
 		stored.interval = (type(old) == "number" and old >= 5 and old <= 120) and old or 10
 	end
 	if type(stored.hideAfter) ~= "boolean" then stored.hideAfter = false end
+	-- nur in diesen Spezialisierungen ("" = in jeder), wie bei den Alarmen
+	if type(stored.specs) ~= "string" then stored.specs = "" end
 	if not kind.missing then
 		if type(stored.at) ~= "number" or stored.at < 0 or stored.at > kind.max then stored.at = kind.at end
 	end
@@ -661,6 +663,7 @@ function Supplies.Allowed(kind)
 		if stored.combatHide and inCombat() then return false end
 		if stored.instanceHide and inGroupContent() then return false end
 		if stored.instanceOnly and not inGroupContent() then return false end
+		if ns.specAllows and not ns.specAllows({ s = stored }) then return false end
 	end
 	return true
 end
@@ -1094,6 +1097,7 @@ local function printStatus()
 		if stored.combatHide then places[#places + 1] = L["Only out of combat"] end
 		if stored.instanceHide then places[#places + 1] = L["Not in instances"] end
 		if stored.instanceOnly then places[#places + 1] = L["Only in instances"] end
+		if stored.specs ~= "" and ns.specText then places[#places + 1] = L["only as %s"]:format(ns.specText({ s = stored })) end
 		places[#places + 1] = Supplies.RepeatText(stored)
 		if stored.hideAfter then places[#places + 1] = L["text hides after the last sound"] end
 		state = state .. " (" .. table.concat(places, ", ") .. ")"
@@ -1172,6 +1176,29 @@ local function supplyCommand(rest)
 			stored[option == "combat" and "combatHide" or "instanceHide"] = not flag
 		end
 		Supplies.Update()
+		return printStatus()
+	elseif option == "spec" then
+		-- "all" oder Anfänge der Namen, durch Komma getrennt: spec ele,enh
+		local list = {}
+		if optionValue ~= "all" and optionValue ~= "alle" then
+			for part in optionValue:gmatch("[^,]+") do
+				local match
+				for _, spec in ipairs(ns.SPECS or {}) do
+					if #part >= 3 and spec:sub(1, #part) == part then match = spec end
+				end
+				if not match then return msg(L["Please enter all or elemental, enhancement, restoration, separated by commas."]) end
+				list[#list + 1] = match
+			end
+		end
+		local keep = {}
+		for _, spec in ipairs(ns.SPECS or {}) do
+			for _, chosen in ipairs(list) do
+				if chosen == spec then keep[#keep + 1] = spec break end
+			end
+		end
+		stored.specs = (#keep == 0 or #keep == #(ns.SPECS or {})) and "" or table.concat(keep, ",")
+		Supplies.Update()
+		if ns.RefreshOptions then ns.RefreshOptions() end
 		return printStatus()
 	elseif option == "repeat" or option == "interval" then
 		local number = tonumber(optionValue)

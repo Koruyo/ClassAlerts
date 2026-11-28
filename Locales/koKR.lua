@@ -974,3 +974,9 @@ L["Mana oil"] = "마나 오일"
 L["Buy mana oil!"] = "마나 오일을 사세요!"
 L["Apply mana oil!"] = "마나 오일을 바르세요!"
 L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] = "착용한 무기와 전문화에 맞는 것을 셉니다: 도끼, 검, 단검은 숫돌, 둔기, 지팡이, 장착 무기는 무게추, 정기는 마법사 오일, 복원은 마나 오일."
+
+-- 2.66.0: Vorräte je Spezialisierung
+L["only as %s"] = "%s 전용"
+L["Please enter all or elemental, enhancement, restoration, separated by commas."] = "all 또는 elemental, enhancement, restoration을 쉼표로 구분해 입력하세요."
+L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"] = "  /sha supplies <비축품> spec ele,enh,resto|all - 비축품별: 이 전문화에서만"
+L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."] = "체크한 특성 트리 중 하나에 특성 점수가 가장 많을 때만 경고가 나타납니다. 셋 모두 체크: 항상. /sha spec으로 애드온이 읽은 값을 봅니다."

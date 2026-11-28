@@ -963,3 +963,9 @@ L["Mana oil"] = "Olio di mana"
 L["Buy mana oil!"] = "Compra olio di mana!"
 L["Apply mana oil!"] = "Applica l'olio di mana!"
 L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] = "Conta ciò che si adatta all'arma equipaggiata e alla specializzazione: pietre per affilare per asce, spade e pugnali, pietre di bilanciamento per mazze, bastoni e armi da pugno, olio da mago come Elementale e olio di mana come Rigenerazione."
+
+-- 2.66.0: Vorräte je Spezialisierung
+L["only as %s"] = "solo come %s"
+L["Please enter all or elemental, enhancement, restoration, separated by commas."] = "Inserisci all oppure elemental, enhancement, restoration, separati da virgole."
+L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"] = "  /sha supplies <scorta> spec ele,enh,resto|all - per scorta: solo in queste specializzazioni"
+L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."] = "L'avviso appare solo finché uno degli alberi spuntati ha più punti talento. Tutti e tre spuntati: sempre. /sha spec mostra cosa legge l'addon."
