@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.65.0
+- New supply "Weapon stone supply": counts what suits your equipped weapon and specialization.
+  Sharpening stones for axes, swords, daggers and polearms; weightstones for maces, staves and
+  fist weapons; wizard oil as Elemental; mana oil as Restoration. Elemental Sharpening Stones
+  count for every melee weapon. With two different weapons the scarcer kind warns. Text and
+  icon follow the kind ("Buy weightstones!"). On by default, warns from 9
+- An own supply that counts only stones or oils is taken over by the new supply once, with its
+  settings
+- "Weapon stones" (stone missing on the weapon) is now on by default and names the right kind
+  ("Apply a weightstone!", "Apply wizard oil!"). Switched on once for existing settings too
+
 ## 2.64.0
 - New alert "Out of totem range": in combat it shows when you have walked away from your own
   totems. It counts a totem that gives a buff (Strength of Earth, Stoneskin, Mana Spring, Healing

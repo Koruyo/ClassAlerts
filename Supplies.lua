@@ -170,6 +170,55 @@ local function countFor(list, ladder, level)
 	return total, nil, older
 end
 
+-- Waffenvorrat: was auf die angelegte Waffe gehört. Verstärkung nimmt Steine,
+-- Wetzsteine für Klingen (Axt, Schwert, Dolch, Stangenwaffe), Gewichtssteine für
+-- stumpfe Waffen (Streitkolben, Stab, Faustwaffe). Elementar nimmt Zauberöl,
+-- Wiederherstellung Manaöl. Der Elementarwetzstein passt auf jede Nahkampfwaffe.
+local WEAPON_SUPPLIES = {
+	sharp = {
+		label = L["Sharpening stones"], text = L["Buy sharpening stones!"], apply = L["Apply a sharpening stone!"], icon = 12404,
+		ladder = { 1, 15, 25, 35, 45 },
+		items = { { 2862, 1 }, { 2863, 15 }, { 2871, 25 }, { 7964, 35 }, { 12404, 45 }, { 18262, 45 } },
+	},
+	blunt = {
+		label = L["Weightstones"], text = L["Buy weightstones!"], apply = L["Apply a weightstone!"], icon = 12643,
+		ladder = { 1, 15, 25, 35, 45 },
+		items = { { 3239, 1 }, { 3240, 15 }, { 3241, 25 }, { 7965, 35 }, { 12643, 45 }, { 18262, 45 } },
+	},
+	wizard = {
+		label = L["Wizard oil"], text = L["Buy wizard oil!"], apply = L["Apply wizard oil!"], icon = 20749,
+		ladder = { 5, 15, 30, 45 },
+		items = { { 20744, 5 }, { 20746, 15 }, { 20750, 30 }, { 20749, 45 } },
+	},
+	mana = {
+		label = L["Mana oil"], text = L["Buy mana oil!"], apply = L["Apply mana oil!"], icon = 20748,
+		ladder = { 20, 30, 45 },
+		items = { { 20745, 20 }, { 20747, 30 }, { 20748, 45 } },
+	},
+}
+Supplies.WEAPON_SUPPLIES = WEAPON_SUPPLIES
+
+-- Unterklassen der Waffen (Enum.ItemWeaponSubclass)
+local BLADES = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [15] = true }
+local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
+
+-- Was gehört auf die Waffe in diesem Platz? nil: keine passende Waffe.
+local function weaponSupply(invSlot)
+	local link = GetInventoryItemLink and GetInventoryItemLink("player", invSlot)
+	if not link or (issecretvalue and issecretvalue(link)) then return nil end
+	local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+	if not instant then return nil end
+	local ok, _, _, _, _, _, classID, subclassID = pcall(instant, link)
+	if not ok or classID ~= 2 then return nil end
+	local melee = BLADES[subclassID] and "sharp" or BLUNT[subclassID] and "blunt"
+	if not melee then return nil end
+	local spec = ns.currentSpec and ns.currentSpec()
+	if spec == "elemental" then return invSlot == 16 and "wizard" or nil end
+	if spec == "restoration" then return invSlot == 16 and "mana" or nil end
+	return melee
+end
+Supplies.weaponSupply = weaponSupply
+
 -- Die niedrigste Haltbarkeit der angelegten Ausrüstung in Prozent
 local function lowestDurability()
 	if not GetInventoryItemDurability then return nil end
@@ -289,19 +338,44 @@ Supplies.KINDS = {
 	{
 		-- Wetzsteine, Gewichtssteine (und Öle): nur dort, wo es darauf ankommt
 		key = "stones", icon = 12404, label = L["Weapon stones"], text = L["Apply a weapon stone!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
-		enabled = false, missing = true, instanceOnly = true, poll = true,
+		enabled = true, missing = true, instanceOnly = true, poll = true,
 		measure = function()
 			if not ns.weaponStone then return nil end
-			local absent, armed = {}, false
+			local absent, armed, info = {}, false, nil
 			for _, slot in ipairs({ 16, 17 }) do
 				local state = ns.weaponStone(slot)
 				if state ~= "none" then
 					armed = true
-					if state == false then absent[#absent + 1] = slot == 16 and L["main hand"] or L["off hand"] end
+					if state == false then
+						absent[#absent + 1] = slot == 16 and L["main hand"] or L["off hand"]
+						local family = WEAPON_SUPPLIES[weaponSupply(slot) or ""]
+						if family and not info then info = { text = family.apply, icon = family.icon } end
+					end
 				end
 			end
 			if not armed then return nil end
-			return #absent, table.concat(absent, ", ")
+			return #absent, table.concat(absent, ", "), nil, info
+		end,
+	},
+	{
+		-- Nachschub dafür: zählt, was zur angelegten Waffe und zur Spezialisierung passt
+		key = "weaponstock", icon = 12404, label = L["Weapon stone supply"], text = L["Buy weapon stones!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
+		enabled = true, at = 9, max = 40, step = 1,
+		measure = function(level)
+			local best, seen
+			for _, slot in ipairs({ 16, 17 }) do
+				local key = weaponSupply(slot)
+				local family = WEAPON_SUPPLIES[key or ""]
+				if family and key ~= seen then
+					seen = seen or key
+					local total, _, older = countFor(family.items, family.ladder, level)
+					if total and (not best or total + (older or 0) < best.total + (best.older or 0)) then
+						best = { total = total, older = older, family = family }
+					end
+				end
+			end
+			if not best then return nil end
+			return best.total, best.family.label, best.older, { text = best.family.text, icon = best.family.icon, label = best.family.label }
 		end,
 	},
 }
@@ -392,6 +466,33 @@ end
 -- Hängt die eigenen Vorräte hinter die eingebauten. Ein schon bekannter
 -- Vorrat behält seinen Eintrag, damit Auswahl und Zähler an ihm hängen bleiben.
 local customKinds = setmetatable({}, { __mode = "k" })
+-- 2.65.0: Ein eigener Vorrat, der nur Wetzsteine, Gewichtssteine oder Öle zählt,
+-- geht im Waffenvorrat auf (mit seinen Einstellungen). Der Alarm für fehlende
+-- Steine auf der Waffe ist jetzt voreingestellt an, einmalig auch für alle, die
+-- ihn aus 2.63/2.64 noch aus hatten.
+function Supplies.Migrate265(saved)
+	if saved.migrated265 then return end
+	saved.migrated265 = true
+	local known = {}
+	for _, family in pairs(WEAPON_SUPPLIES) do
+		for _, entry in ipairs(family.items) do known[entry[1]] = true end
+	end
+	for index = #saved.custom, 1, -1 do
+		local spec = saved.custom[index]
+		local only = type(spec) == "table" and type(spec.items) == "table" and #spec.items > 0
+		for _, id in ipairs(only and spec.items or {}) do
+			if not known[id] then only = false end
+		end
+		if only and type(spec.key) == "string" and saved.kinds.weaponstock == nil then
+			local old = saved.kinds[spec.key]
+			saved.kinds.weaponstock = type(old) == "table" and old or {}
+			saved.kinds[spec.key] = nil
+			table.remove(saved.custom, index)
+		end
+	end
+	if type(saved.kinds.stones) == "table" then saved.kinds.stones.enabled = true end
+end
+
 local function rebuildKinds()
 	for index = #Supplies.KINDS, BUILT_IN + 1, -1 do
 		Supplies.KINDS[Supplies.KINDS[index].key] = nil
@@ -509,9 +610,9 @@ Supplies.kindSettings = kindSettings
 -- Stand eines Vorrats: { kind, value, detail, applies, low }
 function Supplies.Check(kind)
 	local level = playerLevel()
-	local value, extra, older = kind.measure(level)
+	local value, extra, older, info = kind.measure(level)
 	local stored = kindSettings(kind)
-	local entry = { kind = kind, value = value, detail = extra, older = older, applies = value ~= nil }
+	local entry = { kind = kind, value = value, detail = extra, older = older, info = info, applies = value ~= nil }
 	if value ~= nil and stored.enabled then
 		if kind.missing then
 			entry.low = value > 0
@@ -572,7 +673,7 @@ local function detailText(entry)
 	end
 	local value = entry.value or 0
 	if kind.percent then return ("%s: %d %%"):format(kind.label, value) end
-	local text = ("%s: %d / %d"):format(kind.label, value, stored.at)
+	local text = ("%s: %d / %d"):format(entry.info and entry.info.label or kind.label, value, stored.at)
 	if (entry.older or 0) > 0 then text = text .. (" (+%d %s)"):format(entry.older, L["weaker"]) end
 	return text
 end
@@ -741,13 +842,13 @@ function Supplies.Update()
 			setFont(fontString, size)
 			fontString.icon:SetSize(size, size)
 			fontString:SetTextColor(color[1] * 0.8, color[2] * 0.8, color[3] * 0.8)
-			fontString:SetText(L["%s: only a weaker kind left (%d)"]:format(entry.kind.label, entry.older or 0))
+			fontString:SetText(L["%s: only a weaker kind left (%d)"]:format(entry.info and entry.info.label or entry.kind.label, entry.older or 0))
 		else
 			fontString:SetTextColor(color[1], color[2], color[3])
-			fontString:SetText(entry.kind.text)
+			fontString:SetText(entry.info and entry.info.text or entry.kind.text)
 		end
 		fontString:Show()
-		fontString.icon:SetTexture(Supplies.Icon(entry.kind))
+		fontString.icon:SetTexture(Supplies.Icon(entry.info and entry.info.icon and entry.info or entry.kind))
 		fontString.icon:SetShown(settings.icons)
 		width = math.max(width, fontString:GetStringWidth() or 0)
 	end
@@ -821,6 +922,7 @@ function Supplies.Reset()
 	for key, value in pairs(DEFAULTS) do settings[key] = value end
 	settings.kinds = {}
 	settings.custom = custom -- eigene Vorräte bleiben, nur ihre Einstellungen gehen zurück
+	settings.migrated265 = true
 	rebuildKinds()
 	for _, kind in ipairs(Supplies.KINDS) do kindSettings(kind) end
 	if frame then position() end
@@ -839,6 +941,7 @@ function Supplies.Init(db)
 	end
 	if type(settings.kinds) ~= "table" then settings.kinds = {} end
 	if type(settings.custom) ~= "table" then settings.custom = {} end
+	Supplies.Migrate265(settings)
 	rebuildKinds()
 	for _, kind in ipairs(Supplies.KINDS) do kindSettings(kind) end
 	settings.combatHide, settings.instanceHide, settings.interval = nil, nil, nil -- steht jetzt je Vorrat
