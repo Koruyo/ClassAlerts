@@ -1017,3 +1017,7 @@ L["All alerts lie in the strata: %s."] = "모든 알림의 계층: %s."
 L["All alerts lie in the strata:"] = "모든 알림의 계층:"
 L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - 모든 알림을 유닛 프레임 등 다른 UI 요소의 뒤나 앞에 둡니다"
 L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "모든 알림이 다른 UI 요소의 앞에 있을지 뒤에 있을지 한꺼번에 정합니다. 유닛 프레임, 공격대 프레임, 행동 단축바는 대개 중간이나 낮음에 있습니다: 낮음이나 배경이면 알림이 그 뒤에 있습니다. 클릭할 때마다 다음 계층을 고릅니다."
+
+-- 2.70.0: nur in Angriffsreichweite
+L["Only with a target in attack range"] = "공격 사거리 안에 대상이 있을 때만"
+L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "공격 가능한 대상이 가장 멀리 닿는 피해 주문(대개 번개 화살)의 사거리 안에 있을 때만 알림이 나타납니다. 대상이 없으면 보이지 않습니다."

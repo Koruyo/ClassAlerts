@@ -568,6 +568,7 @@ local ALERT_DEFS = {
 			combatOnly = true,
 			needUsable = true,
 			needAggro = true, -- im Kampf zählt das Schild nur, wenn Gegner auf den Schamanen einschlagen
+			needReach = true, -- nur mit einem Ziel in Blitzschlag-Reichweite
 			needReady = false,
 			lead = 1, leadRevision = 1,
 			refresh = 0, auraDuration = 600, -- nicht schon vor dem Ablauf warnen
@@ -1344,6 +1345,7 @@ local CUSTOM_DEFAULTS = {
 	needTarget = true, -- nur bei "Zauber bereit": angreifbares Ziel nötig
 	needRange = false, -- nur bei "Zauber bereit": Ziel muss in Reichweite sein
 	reachDim = false, -- je weiter das Ziel weg ist, desto blasser zeigen (siehe ns.reachBand)
+	needReach = false, -- nur mit einem angreifbaren Ziel in Reichweite des weitesten Schadenszaubers (meist Blitzschlag)
 	totemHint = false, -- nur bei "Zauber bereit": ohne Feuertotem das Bild eines Feuertotems zeigen
 	needEnemies = false, minEnemies = 3, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
 	needFireTotem = false, -- nur solange ein Feuertotem steht
@@ -3805,6 +3807,8 @@ function conditionMet(alert)
 	-- Nicht gegen Spieler: für Zauber, die sich im PvP nicht lohnen (Flammenschock)
 	if alert.s.noPlayer and targetIsPlayer(false) then return false end
 	if ready and alert.s.needRange and spellInRange(alert) == false then return false end
+	-- Angriffsreichweite: ohne Ziel oder außer Reichweite des weitesten Schadenszaubers unsichtbar
+	if alert.s.needReach and ns.inReach() == false then return false end
 	if ready and alert.s.needEnemies then
 		local enemies = nearbyEnemies(alert.s.enemyRange)
 		if enemies ~= nil and enemies < (alert.s.minEnemies or 3) then return false end
@@ -4648,6 +4652,7 @@ local FIELDS = {
 	needtarget = booleanField("needTarget"),
 	needrange = booleanField("needRange"),
 	reachdim = booleanField("reachDim"),
+	needreach = booleanField("needReach"),
 	totemhint = function(alert, text)
 		if alert.def.kind ~= "ready" then return false, L["The fire totem hint exists for spell-ready alerts only."] end
 		alert.s.totemHint = toBoolean(text, alert.s.totemHint)
@@ -5113,7 +5118,7 @@ local function printHelp()
 	print(L["  /sha - open or close the options window"])
 	print(L["  /sha test [alert] - preview for 3 seconds, with the sound"])
 	print(L["  /sha set <alert> <field> <value> - e.g. /sha set maelstrom threshold 4"])
-	print(L["     Fields: enabled, threshold, size, alpha, texture, color, additive, pulse, icon, combatonly, needusable, needaggro, needplayer, noplayer, needtarget, needrange, needenemies, minenemies, enemyrange, needfiretotem, needcasting, castfirst, needready, lead, refresh, duration, yieldto, behind, placelike, minhealth, maxmana, bossalways, specs, reachdim, totemhint, offhand, mainimbue, offimbue, sound, soundfile, name"])
+	print(L["     Fields: enabled, threshold, size, alpha, texture, color, additive, pulse, icon, combatonly, needusable, needaggro, needplayer, noplayer, needtarget, needrange, needenemies, minenemies, enemyrange, needfiretotem, needcasting, castfirst, needready, lead, refresh, duration, yieldto, behind, placelike, minhealth, maxmana, bossalways, specs, reachdim, needreach, totemhint, offhand, mainimbue, offimbue, sound, soundfile, name"])
 	print(L["     Display: display (icon, texture), iconzoom, iconborder, bordercolor, iconspell (spell ID, name, path or auto)"])
 	print(L["     Layout: layout (center, bottom, top, left, right, sides, topbottom, around), count, distance, spread, rotate, angle, flip, perstack, x, y"])
 	print(L["  /sha id <alert> <aura ID|-aura ID|reset> - add an aura ID, remove one (with a minus) or reset the IDs"])

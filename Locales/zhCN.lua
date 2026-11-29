@@ -1016,3 +1016,7 @@ L["All alerts lie in the strata: %s."] = "所有提醒位于层级：%s。"
 L["All alerts lie in the strata:"] = "所有提醒的层级："
 L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - 将所有提醒放在其他界面元素（如单位框体）之后或之前"
 L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "为所有提醒统一决定它们位于其他界面元素之前还是之后。单位框体、团队框体和动作条大多位于中或低：选择低或背景时提醒会留在它们后面。每次点击选择下一个层级。"
+
+-- 2.70.0: nur in Angriffsreichweite
+L["Only with a target in attack range"] = "仅当目标在攻击范围内"
+L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "仅当可攻击的目标位于你射程最远的伤害法术（通常是闪电箭）范围内时才显示提醒。没有目标时不可见。"

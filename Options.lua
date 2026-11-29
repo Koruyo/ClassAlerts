@@ -1334,6 +1334,12 @@ local function createFrame()
 			cur().needRange = value
 			changed()
 		end, "ready"), L["The alert only appears if the target is close enough for this spell."]), CHECK)
+	left:add(tip(addCheck(rules, L["Only with a target in attack range"], 0, 0,
+		function() return cur().needReach end,
+		function(value)
+			cur().needReach = value
+			changed()
+		end), L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."]), CHECK)
 	left:add(tip(addCheck(rules, L["Only while the target casts"], 0, 0,
 		function() return cur().needCasting end,
 		function(value)

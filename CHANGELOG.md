@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.70.0
+- New condition "Only with a target in attack range" for every alert: it only appears while an
+  attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt.
+  Also `/sha set <alert> needreach on|off`
+- "Lightning Shield missing" uses it from now on, so the warning only shows with a target in
+  Lightning Bolt range
+
 ## 2.69.0
 - The painted and the simple graphics now cover every alert the WoW-style set covers:
   20 new painted pictures (Maelstrom Weapon, Fire Nova, Interrupt, Purge, Totem range,

@@ -1008,3 +1008,7 @@ L["All alerts lie in the strata: %s."] = "Todos os alertas ficam na camada: %s."
 L["All alerts lie in the strata:"] = "Todos os alertas na camada:"
 L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - pôr todos os alertas atrás ou na frente de outras partes da interface, p. ex. quadros de unidade"
 L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Decide para todos os alertas juntos se ficam na frente ou atrás de outras partes da interface. Quadros de unidade, de raide e barras de ação ficam quase sempre em Média ou Baixa: com Baixa ou Fundo os alertas ficam atrás. Cada clique escolhe a próxima camada."
+
+-- 2.70.0: nur in Angriffsreichweite
+L["Only with a target in attack range"] = "Só com um alvo ao alcance de ataque"
+L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "O alerta só aparece enquanto um alvo atacável estiver ao alcance do seu feitiço de dano de maior alcance, quase sempre Raio. Sem alvo ele fica invisível."

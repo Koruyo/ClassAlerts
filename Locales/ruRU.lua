@@ -1016,3 +1016,7 @@ L["All alerts lie in the strata: %s."] = "Все оповещения лежат
 L["All alerts lie in the strata:"] = "Все оповещения в слое:"
 L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - поместить все оповещения позади или перед другими частями интерфейса, например рамками юнитов"
 L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Определяет для всех оповещений сразу, лежат ли они перед другими частями интерфейса или позади них. Рамки юнитов, рейда и панели команд обычно в слое Средний или Низкий: с Низким или Фоном оповещения остаются позади. Каждый щелчок выбирает следующий слой."
+
+-- 2.70.0: nur in Angriffsreichweite
+L["Only with a target in attack range"] = "Только с целью в зоне атаки"
+L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "Оповещение появляется, только пока атакуемая цель находится в радиусе вашего самого дальнобойного атакующего заклинания, обычно «Молнии». Без цели оно невидимо."
