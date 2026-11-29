@@ -12,26 +12,40 @@ ready, Lightning Shield is gone. You keep your eyes on the fight instead of on t
 - **Shock ready** for everything else, and **Interrupt** when your target casts something you
   can stop
 - **Stormstrike ready** and **Fire Nova ready** (only with enough enemies around you)
-- **Lightning Shield missing** and **weapon enchant missing**, off hand included, with the
-  enchant you expect on each hand
+- **Lightning Shield missing** (only with a target in Lightning Bolt range) and **weapon
+  enchant missing**, off hand included, with the enchant you expect on each hand
+- **Purge**: your target carries a buff you can remove
+- **Out of totem range**: you walked away from your totems and their buff is gone
 - **Clearcasting**, **Flurry**, **Blood Fury** and **Berserking**
 - **Rage of the Farseer ready** and **Nature's Swiftness ready**
 - For healing: **Flametongue Weapon missing**, **Mana Tide Totem ready** (only below a mana
   threshold), **Water Shield missing** and **Riptide ready**
+- **Buffs from others**: Innervate, Power Infusion, Blessing of Protection and Blessing of
+  Freedom received, each with a timer and a sound when it arrives
+- **Supplies**: a big warning with its own sound when something runs low that you should buy:
+  water, ankh, mana potions, totems, hearthstone, weapon stones and repair, plus healing
+  potions, food, bandages, full bags and up to six supplies of your own (arrows, reagents ...).
+  Drinks, potions and food count what suits your level. Per supply: threshold, how often the
+  sound comes, in or out of combat, in or out of instances, specialization.
 - **Totem bar** with your active totems and a row of totem cooldowns
 - **One place for the shocks**: they follow an order (Interrupt, Frost Shock against players,
   Flame Shock, general shock), so only the most important one is shown and only the picture
   changes.
-- **247 graphics** made for this addon: 68 in the style of WoW ability icons, 24 plain ones and
-  34 Maelstrom Weapon pictures that build up piece by piece with every stack. Place
-  every alert in the center, as an arc, on both sides or all around your character, and set
-  size, color, glow, pulse, rotation and mirroring per alert.
+- **291 graphics** made for this addon: 141 painted ones, 85 in the style of WoW ability icons,
+  31 plain ones and 34 Maelstrom Weapon pictures that build up piece by piece with every stack.
+  Every alert has a painted, a WoW-style and a plain picture to choose from. Place every alert
+  in the center, as an arc, on both sides or all around your character, and set size, color,
+  glow, pulse, rotation and mirroring per alert.
+- **Layers**: drag the alerts into the order in which they overlap, and choose whether they lie
+  behind or in front of unit frames and bars.
 - **Sounds** per alert, with your LibSharedMedia sounds if you have them.
 - **Hotkeys**, optional: the key of the spell under the alert and on the cooldown icons.
+- **Fade out**: after combat or without a target the graphics fade out instead of vanishing.
 - **Conditions** per alert: in combat only, enough mana, own mana below a threshold, in range,
   target is casting, number of enemies nearby, target health, only against players or never
-  against players, only in certain specializations (Elemental, Enhancement, Restoration).
-  Optionally an alert is shown fainter while no target is in attack range.
+  against players, only with a target in attack range, only in certain specializations
+  (Elemental, Enhancement, Restoration). Optionally an alert grows fainter step by step the
+  farther away the target is.
 - **Your own alerts** for any buff, debuff or spell: "is active", "is missing", "from X stacks"
   or "spell ready".
 - **Profiles and sharing**: save your setup as a profile, or export it as a short text and send
@@ -53,6 +67,9 @@ German and English were written by the author. The other languages were translat
 | `/sha status` | Write the state of every alert into the chat |
 | `/sha set <alert> <field> <value>` | Change a setting by command |
 | `/sha new [title]` | Create your own alert |
+| `/sha supplies` | Supply warnings: state, `test`, `move` |
+| `/sha strata <strata>` | Put all alerts behind or in front of the rest of the interface: background, low, medium, high |
+| `/sha fade <seconds>` | Fade out after combat (0 = off) |
 | `/sha profile` | Profiles and sharing |
 | `/sha minimap` | Show / hide the minimap button |
 | `/sha help` | All commands and fields |
@@ -102,6 +119,13 @@ ist voll, der Flammenschock läuft gleich aus, Sturmschlag ist bereit, das Blitz
 - Die Schocks teilen sich eine Stelle und haben eine Rangfolge: Unterbrechen, Frostschock gegen
   Spieler, Flammenschock, allgemeiner Schock. Es wechselt nur das Bild.
 - Eigene Alarme für beliebige Buffs, Debuffs und Zauber, dazu eine Totem-Leiste.
+- Alarme für Reinigen, Totem-Reichweite und Buffs von anderen (Anregen, Seele der Macht,
+  Segen des Schutzes, Segen der Freiheit).
+- Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Ankh, Manatränke, Totems,
+  Ruhestein, Wetzsteine oder die Haltbarkeit knapp werden, dazu bis zu sechs eigene Vorräte.
+- Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
+  Einheitenfenstern liegen.
+- 291 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht.
 - Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
 - Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel
   neu starten und den Pfad im Reiter „Grafik" bei „Eigener Pfad" eintragen.
