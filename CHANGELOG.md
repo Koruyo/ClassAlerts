@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.67.0
+- New group "Buffs from others" with one alert per buff another player casts on you. Each shows
+  while the buff lasts, with a timer, its own WoW-style graphic and a sound when it arrives:
+  "Innervate received" (druid), "Power Infusion received" (priest), "Blessing of Protection
+  received" and "Blessing of Freedom received" (paladin). Two new graphics per buff plus three
+  general ones (blessing, star, orb). All off by default
+- The list of alerts has slightly lower rows, so everything plus one own alert still fits
+
 ## 2.66.0
 - Every supply can be limited to specializations, like the alerts: three checkboxes
   "Specialization" on the supplies page, or `/sha supplies <supply> spec ele,enh,resto|all`.

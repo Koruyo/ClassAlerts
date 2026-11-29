@@ -270,6 +270,17 @@ registerTextures(CATEGORY_WOW, "Wow", "wow_", {
 	{ "totemrange_ring", L["Totem range"] .. ": " .. L["Broken ring"] },
 	{ "totemrange_tether", L["Totem range"] .. ": " .. L["Torn thread"] },
 	{ "totemrange_fading", L["Totem range"] .. ": " .. L["Fading totem"] },
+	{ "innervate_bloom", L["Innervate"] .. ": " .. L["Bloom"] },
+	{ "innervate_spiral", L["Innervate"] .. ": " .. L["Spiral"] },
+	{ "powerinfusion_burst", L["Power Infusion"] .. ": " .. L["Burst"] },
+	{ "powerinfusion_hands", L["Power Infusion"] .. ": " .. L["Hands"] },
+	{ "bop_shield", L["Blessing of Protection"] .. ": " .. L["Shield"] },
+	{ "bop_dome", L["Blessing of Protection"] .. ": " .. L["Dome"] },
+	{ "freedom_chains", L["Blessing of Freedom"] .. ": " .. L["Chains"] },
+	{ "freedom_wings", L["Blessing of Freedom"] .. ": " .. L["Wings"] },
+	{ "gift_blessing", L["Helpful buff"] .. ": " .. L["Blessing"] },
+	{ "gift_star", L["Helpful buff"] .. ": " .. L["Star"] },
+	{ "gift_orb", L["Helpful buff"] .. ": " .. L["Orb"] },
 }, true, "BLEND")
 
 -- Schlichte Motive im selben gemalten Stil: je Alarm ein einzelner, klarer Gegenstand.
@@ -377,6 +388,47 @@ local SOUNDS = {
 -- kind "ready": Textur erscheint, solange ein Zauber nicht abklingt, also bereit ist.
 -- Die eingebauten Alarme gelten nur für Schamanen ("class"). Eigene Alarme legt
 -- der Spieler selbst an, sie gelten für jede Klasse.
+-- Ein Buff, den ein anderer Spieler auf den Schamanen wirkt: zeigt sich, solange er
+-- wirkt, mit einem Klang, wenn er ankommt, und der Restzeit.
+local function helpBuff(key, title, icon, texture, sound, ids)
+	local spellIDs = {}
+	for _, id in ipairs(ids) do spellIDs[id] = true end
+	return {
+		key = key,
+		class = "SHAMAN",
+		title = title,
+		kind = "active",
+		unit = "player",
+		filter = "HELPFUL",
+		learnNames = {}, -- die Namen der Buffs liest das Spiel aus den IDs
+		defaultIcon = "Interface\\Icons\\" .. icon,
+		defaults = {
+			enabled = false,
+			threshold = 1,
+			size = 110, x = 0, y = 0, alpha = 1,
+			layout = "top", count = 1, distance = 240, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
+			texture = texture,
+			color = { 1, 1, 1 },
+			additive = true,
+			pulse = true,
+			sound = "added", -- "off" | "added" | "removed"
+			soundFile = MEDIA .. sound,
+			icon = false,
+			combatOnly = false,
+			needUsable = false,
+			needAggro = false,
+			needReady = false,
+			lead = 1, leadRevision = 1,
+			refresh = 0, auraDuration = 0,
+			minHealth = 0,
+			timer = true,
+			auraName = "",
+			spellIDs = spellIDs,
+		},
+	}
+end
+
 local ALERT_DEFS = {
 	{
 		key = "maelstrom",
@@ -1146,6 +1198,12 @@ local ALERT_DEFS = {
 			},
 		},
 	},
+	-- Hilfe von außen: Ein anderer Spieler hat einen starken Buff auf den Schamanen
+	-- gewirkt. Je Buff ein eigener Alarm mit eigener Grafik und eigenem Klang.
+	helpBuff("innervate", L["Innervate received"], "Spell_Nature_Lightning", "wow_innervate_bloom", "powerup.ogg", { 29166 }), -- Anregen
+	helpBuff("powerinfusion", L["Power Infusion received"], "Spell_Holy_PowerInfusion", "wow_powerinfusion_burst", "power_surge.ogg", { 10060 }), -- Seele der Macht
+	helpBuff("protection", L["Blessing of Protection received"], "Spell_Holy_SealOfProtection", "wow_bop_shield", "shield_chime.ogg", { 1022, 5599, 10278 }), -- Segen des Schutzes
+	helpBuff("freedom", L["Blessing of Freedom received"], "Spell_Holy_SealOfValor", "wow_freedom_chains", "wind_gust.ogg", { 1044 }), -- Segen der Freiheit
 	{
 		key = "riptide",
 		class = "SHAMAN",
@@ -5391,6 +5449,7 @@ ns.ALERT_GROUPS = {
 	{ name = L["Shocks"], keys = { "earthshock", "flameshock", "frostshock", "interrupt", "purge" } },
 	{ name = L["Shields & weapons"], keys = { "shield", "watershield", "weapon", "flametongue", "totemrange" } },
 	{ name = L["Cooldowns"], keys = { "farseer", "swiftness", "manatide", "riptide", "bloodfury", "berserking" } },
+	{ name = L["Buffs from others"], keys = { "innervate", "powerinfusion", "protection", "freedom" } },
 	{ name = L["Custom alerts"] },
 }
 
