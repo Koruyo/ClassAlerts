@@ -191,6 +191,27 @@ registerTextures(CATEGORY_ART, "Art", "art_", {
 	{ "watershield_bubble", L["Water Shield"] .. ": " .. L["Bubble"] },
 	{ "watershield_orbs", L["Water Shield"] .. ": " .. L["Orbs"] },
 	{ "watershield_crest", L["Water Shield"] .. ": " .. L["Crest"] },
+	-- dieselben Alarme wie im WoW-Stil (2.69.0)
+	{ "maelstrom_vortex", L["Maelstrom: Storm vortex"] },
+	{ "maelstrom_weapon", L["Maelstrom: Mace"] },
+	{ "firenova_ring", L["Fire Nova: Fire ring"] },
+	{ "firenova_totem", L["Fire Nova: Totem"] },
+	{ "interrupt_fist", L["Interrupt: Stone fist"] },
+	{ "interrupt_rune", L["Interrupt: Shattered rune"] },
+	{ "purge_shatter", L["Purge"] .. ": " .. L["Shattered shield"] },
+	{ "purge_grasp", L["Purge"] .. ": " .. L["Lightning hand"] },
+	{ "totemrange_fading", L["Totem range"] .. ": " .. L["Fading totem"] },
+	{ "totemrange_tether", L["Totem range"] .. ": " .. L["Torn thread"] },
+	{ "innervate_bloom", L["Innervate"] .. ": " .. L["Bloom"] },
+	{ "innervate_leaves", L["Innervate"] .. ": " .. L["Leaf"] },
+	{ "powerinfusion_burst", L["Power Infusion"] .. ": " .. L["Burst"] },
+	{ "powerinfusion_orb", L["Power Infusion"] .. ": " .. L["Orb"] },
+	{ "bop_shield", L["Blessing of Protection"] .. ": " .. L["Shield"] },
+	{ "bop_dome", L["Blessing of Protection"] .. ": " .. L["Dome"] },
+	{ "freedom_chains", L["Blessing of Freedom"] .. ": " .. L["Chains"] },
+	{ "freedom_wings", L["Blessing of Freedom"] .. ": " .. L["Wings"] },
+	{ "gift_blessing", L["Helpful buff"] .. ": " .. L["Blessing"] },
+	{ "gift_star", L["Helpful buff"] .. ": " .. L["Star"] },
 }, true, "BLEND")
 
 -- Dieselben Motive noch einmal im Stil der Fähigkeitssymbole: mindestens drei
@@ -309,6 +330,13 @@ registerTextures(TEXTURE_CATEGORIES[3], "Simple", "simple_", {
 	{ "riptide_drop", L["Riptide"] .. ": " .. L["Water drop"] },
 	{ "watershield", L["Water Shield"] },
 	{ "watershield_crest", L["Water Shield"] .. ": " .. L["Crest"] },
+	{ "purge", L["Purge"] },
+	{ "totemrange", L["Totem range"] },
+	{ "innervate", L["Innervate"] },
+	{ "powerinfusion", L["Power Infusion"] },
+	{ "bop", L["Blessing of Protection"] },
+	{ "freedom", L["Blessing of Freedom"] },
+	{ "gift", L["Helpful buff"] },
 }, true, "BLEND")
 
 -- Bilder in fünf Teilen für die Waffe des Mahlstroms: Ein Stapel-Alarm setzt
@@ -403,10 +431,10 @@ local function helpBuff(key, title, icon, texture, sound, ids)
 		learnNames = {}, -- die Namen der Buffs liest das Spiel aus den IDs
 		defaultIcon = "Interface\\Icons\\" .. icon,
 		defaults = {
-			enabled = false,
+			enabled = true,
 			threshold = 1,
 			size = 110, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 240, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 280, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = texture,
 			color = { 1, 1, 1 },
@@ -527,7 +555,7 @@ local ALERT_DEFS = {
 			enabled = true,
 			threshold = 1,
 			size = 120, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 285, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 280, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_shield_lightning",
 			textureRevision = 1,
@@ -567,7 +595,7 @@ local ALERT_DEFS = {
 			specs = "elemental,enhancement",
 			threshold = 1,
 			size = 140, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 220, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 280, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_weapon_windfury",
 			textureRevision = 1,
@@ -1125,10 +1153,10 @@ local ALERT_DEFS = {
 		requireKnown = true,
 		defaultIcon = "Interface\\Icons\\Spell_Nature_Purge",
 		defaults = {
-			enabled = false,
+			enabled = true,
 			threshold = 1,
 			size = 110, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 120, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 350, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_purge_shatter",
 			color = { 1, 1, 1 },
@@ -1162,12 +1190,12 @@ local ALERT_DEFS = {
 		needBuffTotem = true,
 		defaultIcon = "Interface\\Icons\\Spell_Nature_StoneSkinTotem",
 		defaults = {
-			enabled = false,
+			enabled = true,
 			threshold = 1,
 			size = 110, x = 0, y = 0, alpha = 1,
-			layout = "bottom", count = 1, distance = 360, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "bottom", count = 1, distance = 230, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
-			texture = "wow_totemrange_ring",
+			texture = "wow_totemrange_tether",
 			color = { 1, 1, 1 },
 			additive = true,
 			pulse = true,
@@ -1200,7 +1228,7 @@ local ALERT_DEFS = {
 	},
 	-- Hilfe von außen: Ein anderer Spieler hat einen starken Buff auf den Schamanen
 	-- gewirkt. Je Buff ein eigener Alarm mit eigener Grafik und eigenem Klang.
-	helpBuff("innervate", L["Innervate received"], "Spell_Nature_Lightning", "wow_innervate_bloom", "powerup.ogg", { 29166 }), -- Anregen
+	helpBuff("innervate", L["Innervate received"], "Spell_Nature_Lightning", "wow_innervate_spiral", "powerup.ogg", { 29166 }), -- Anregen
 	helpBuff("powerinfusion", L["Power Infusion received"], "Spell_Holy_PowerInfusion", "wow_powerinfusion_burst", "power_surge.ogg", { 10060 }), -- Seele der Macht
 	helpBuff("protection", L["Blessing of Protection received"], "Spell_Holy_SealOfProtection", "wow_bop_shield", "shield_chime.ogg", { 1022, 5599, 10278 }), -- Segen des Schutzes
 	helpBuff("freedom", L["Blessing of Freedom received"], "Spell_Holy_SealOfValor", "wow_freedom_chains", "wind_gust.ogg", { 1044 }), -- Segen der Freiheit
@@ -1220,7 +1248,7 @@ local ALERT_DEFS = {
 			threshold = 1,
 			-- Heilzauber mit kurzer Abklingzeit, links und rechts weit außen.
 			size = 120, x = 0, y = 0, alpha = 1,
-			layout = "sides", count = 1, distance = 230, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "bottom", count = 1, distance = 230, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_riptide_wave",
 			textureRevision = 1,
@@ -1259,7 +1287,7 @@ local ALERT_DEFS = {
 			specs = "restoration", -- Heiler tragen die Flammenzunge; für die übrigen gibt es den Alarm "weapon"
 			threshold = 1,
 			size = 140, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 220, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_weapon_flametongue",
 			textureRevision = 1,
@@ -1280,6 +1308,21 @@ local ALERT_DEFS = {
 		},
 	},
 }
+
+-- Voreinstellungen, die nicht in den einzelnen Einträgen stehen (2.69.0):
+-- die Reihenfolge der Ebenen (höher = weiter vorne) und Seele der Macht nur für Heiler und Elementare.
+do
+	local LAYERS = {
+		maelstrom = 25, stormstrike = 24, firenova = 23, watershield = 22, weapon = 21, riptide = 20,
+		clearcast = 19, flametongue = 18, bloodfury = 17, berserking = 16, flurry = 15, earthshock = 14,
+		flameshock = 13, frostshock = 12, interrupt = 11, swiftness = 10, manatide = 9, shield = 8,
+		farseer = 7, purge = 6, totemrange = 5, innervate = 4, powerinfusion = 3, protection = 2, freedom = 1,
+	}
+	for _, def in ipairs(ALERT_DEFS) do
+		if LAYERS[def.key] then def.defaults.layer = LAYERS[def.key] end
+		if def.key == "powerinfusion" then def.defaults.specs = "elemental,restoration" end
+	end
+end
 
 -- Voreinstellungen eines selbst angelegten Alarms
 local CUSTOM_DEFAULTS = {

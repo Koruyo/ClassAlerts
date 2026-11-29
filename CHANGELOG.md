@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.69.0
+- The painted and the simple graphics now cover every alert the WoW-style set covers:
+  20 new painted pictures (Maelstrom Weapon, Fire Nova, Interrupt, Purge, Totem range,
+  Innervate, Power Infusion, Blessing of Protection, Blessing of Freedom, helpful buff) and
+  7 new simple ones (Purge, Totem range, the four buffs from others, helpful buff)
+- New defaults for new installs and resets (existing settings stay as they are):
+  - Purge, Totem range and the four buffs from others are switched on; the buffs stand a bit
+    higher, Power Infusion only as Elemental or Restoration, Innervate shows its spiral,
+    Totem range the torn thread
+  - Shield and weapon enchant higher above the character, Flametongue and Purge further up,
+    Riptide below the character
+  - A fixed order of the layers: Maelstrom Weapon in front, the buffs from others at the back
+  - Supplies: water from 24, ankh from 2; mana potions (from 2), totems, hearthstone and
+    repair (from 30 %) are switched on
+  - German client: Rage of the Farseer is no longer in the cooldown row of the totem bar
+
 ## 2.68.0
 - Alerts lie behind unit frames again: since the layers (2.60.0) they were raised to high frame
   levels and covered unit frames, raid frames and bars. Now the hindmost alert sits at the same

@@ -263,12 +263,12 @@ end
 Supplies.KINDS = {
 	{
 		key = "water", icon = 159, label = L["Water"], text = L["Buy water!"], sound = "water_buy.ogg", color = { 0.35, 0.75, 1 },
-		enabled = true, at = 20, max = 100, step = 1,
+		enabled = true, at = 24, max = 100, step = 1,
 		measure = function(level) return countFor(DRINKS, LADDER.water, level) end,
 	},
 	{
 		key = "ankh", icon = 17030, label = L["Ankh"], text = L["Buy ankh!"], sound = "ankh_buy.ogg", color = { 1, 0.8, 0.25 },
-		enabled = true, at = 1, max = 10, step = 1,
+		enabled = true, at = 2, max = 10, step = 1,
 		measure = function(level)
 			if level < REINCARNATION_LEVEL then return nil end
 			return itemCount(ANKH)
@@ -276,12 +276,12 @@ Supplies.KINDS = {
 	},
 	{
 		key = "healing", icon = 929, label = L["Healing potions"], text = L["Buy healing potions!"], sound = "healing_buy.ogg", color = { 1, 0.3, 0.3 },
-		enabled = false, at = 3, max = 20, step = 1,
+		enabled = false, at = 1, max = 20, step = 1,
 		measure = function(level) return countFor(HEALING, LADDER.healing, level) end,
 	},
 	{
 		key = "mana", icon = 3827, label = L["Mana potions"], text = L["Buy mana potions!"], sound = "mana_buy.ogg", color = { 0.45, 0.55, 1 },
-		enabled = false, at = 3, max = 20, step = 1,
+		enabled = true, at = 2, max = 20, step = 1,
 		measure = function(level) return countFor(MANA, LADDER.mana, level) end,
 	},
 	{
@@ -296,7 +296,7 @@ Supplies.KINDS = {
 	},
 	{
 		key = "totems", icon = 5175, label = L["Totems"], text = L["Totems missing!"], sound = "totems_missing.ogg", color = { 0.45, 1, 0.45 },
-		enabled = false, missing = true,
+		enabled = true, missing = true,
 		measure = function(level)
 			local absent, needed = {}, false
 			for _, totem in ipairs(TOTEMS) do
@@ -319,7 +319,7 @@ Supplies.KINDS = {
 	},
 	{
 		key = "hearth", icon = 6948, label = L["Hearthstone"], text = L["Hearthstone missing!"], sound = "hearth_missing.ogg", color = { 0.6, 0.8, 1 },
-		enabled = false, missing = true,
+		enabled = true, missing = true,
 		measure = function()
 			local count = itemCount(HEARTHSTONE)
 			return count == 0 and 1 or 0
@@ -327,12 +327,12 @@ Supplies.KINDS = {
 	},
 	{
 		key = "repair", icon = "Interface\\Icons\\Trade_BlackSmithing", label = L["Repair"], text = L["Repair your gear!"], sound = "repair_needed.ogg", color = { 1, 0.85, 0.3 },
-		enabled = false, at = 20, max = 60, step = 5, percent = true,
+		enabled = true, at = 30, max = 60, step = 5, percent = true,
 		measure = function() return lowestDurability() end,
 	},
 	{
 		key = "bags", icon = "Interface\\Icons\\INV_Misc_Bag_08", label = L["Bag space"], text = L["Bags almost full!"], sound = "bags_full.ogg", color = { 0.85, 0.6, 1 },
-		enabled = false, at = 2, max = 20, step = 1,
+		enabled = false, at = 3, max = 20, step = 1,
 		measure = function() return freeSlots() end,
 	},
 	{
