@@ -992,3 +992,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "S'affiche tant que l'Infusion de puissance d'un prêtre est sur vous, avec un son à son arrivée : plus de dégâts des sorts et de soins pendant 15 secondes."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "S'affiche tant que la Bénédiction de protection d'un paladin est sur vous, avec un son à son arrivée : insensible aux attaques physiques, mais vous ne pouvez pas non plus attaquer physiquement."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "S'affiche tant que la Bénédiction de liberté d'un paladin est sur vous, avec un son à son arrivée : insensible aux ralentissements et aux immobilisations."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Arrière-plan (derrière presque tout)"
+L["Low"] = "Bas"
+L["Medium (standard)"] = "Moyen (standard)"
+L["High (in front of most)"] = "Haut (devant presque tout)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Strate inconnue. Possible : background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Toutes les alertes sont dans la strate : %s."
+L["All alerts lie in the strata:"] = "Toutes les alertes dans la strate :"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - placer toutes les alertes derrière ou devant d'autres éléments de l'interface, p. ex. les cadres d'unité"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Décide pour toutes les alertes à la fois si elles sont devant ou derrière d'autres éléments de l'interface. Les cadres d'unité, de raid et les barres d'action sont surtout en Moyen ou Bas : avec Bas ou Arrière-plan, les alertes restent derrière. Chaque clic choisit la strate suivante."

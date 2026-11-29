@@ -1006,3 +1006,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "사제의 마력 주입이 걸려 있는 동안 표시되고, 받을 때 소리가 납니다: 15초 동안 주문 피해와 치유량이 늘어납니다."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "성기사의 보호의 축복이 걸려 있는 동안 표시되고, 받을 때 소리가 납니다: 물리 공격에 면역이지만 직접 물리 공격도 할 수 없습니다."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "성기사의 자유의 축복이 걸려 있는 동안 표시되고, 받을 때 소리가 납니다: 감속과 이동 불가 효과에 면역입니다."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "배경 (거의 모든 것 뒤)"
+L["Low"] = "낮음"
+L["Medium (standard)"] = "중간 (기본)"
+L["High (in front of most)"] = "높음 (대부분 앞)"
+L["Unknown strata. Possible: background, low, medium, high."] = "알 수 없는 계층입니다. 가능: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "모든 알림의 계층: %s."
+L["All alerts lie in the strata:"] = "모든 알림의 계층:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - 모든 알림을 유닛 프레임 등 다른 UI 요소의 뒤나 앞에 둡니다"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "모든 알림이 다른 UI 요소의 앞에 있을지 뒤에 있을지 한꺼번에 정합니다. 유닛 프레임, 공격대 프레임, 행동 단축바는 대개 중간이나 낮음에 있습니다: 낮음이나 배경이면 알림이 그 뒤에 있습니다. 클릭할 때마다 다음 계층을 고릅니다."

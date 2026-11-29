@@ -995,3 +995,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "Appare finché hai addosso l'Infusione di potere di un sacerdote, con un suono al suo arrivo: più danni magici e cure per 15 secondi."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "Appare finché hai addosso la Benedizione della protezione di un paladino, con un suono al suo arrivo: immune agli attacchi fisici, ma non puoi nemmeno attaccare fisicamente."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "Appare finché hai addosso la Benedizione della libertà di un paladino, con un suono al suo arrivo: immune a rallentamenti e immobilizzazioni."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Sfondo (dietro quasi tutto)"
+L["Low"] = "Bassa"
+L["Medium (standard)"] = "Media (standard)"
+L["High (in front of most)"] = "Alta (davanti a quasi tutto)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Strato sconosciuto. Possibili: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Tutti gli avvisi stanno nello strato: %s."
+L["All alerts lie in the strata:"] = "Tutti gli avvisi nello strato:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - mettere tutti gli avvisi dietro o davanti ad altre parti dell'interfaccia, ad es. i riquadri delle unità"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Decide per tutti gli avvisi insieme se stanno davanti o dietro ad altre parti dell'interfaccia. Riquadri delle unità, delle incursioni e barre delle azioni stanno di solito in Media o Bassa: con Bassa o Sfondo gli avvisi restano dietro. Ogni clic sceglie lo strato successivo."

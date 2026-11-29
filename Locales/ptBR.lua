@@ -997,3 +997,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "Aparece enquanto a Infusão de Poder de um sacerdote estiver em você, com um som quando chega: mais dano mágico e cura por 15 segundos."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "Aparece enquanto a Bênção da Proteção de um paladino estiver em você, com um som quando chega: imune a ataques físicos, mas você também não pode atacar fisicamente."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "Aparece enquanto a Bênção da Liberdade de um paladino estiver em você, com um som quando chega: imune a lentidão e enraizamento."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Fundo (atrás de quase tudo)"
+L["Low"] = "Baixa"
+L["Medium (standard)"] = "Média (padrão)"
+L["High (in front of most)"] = "Alta (na frente de quase tudo)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Camada desconhecida. Possíveis: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Todos os alertas ficam na camada: %s."
+L["All alerts lie in the strata:"] = "Todos os alertas na camada:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - pôr todos os alertas atrás ou na frente de outras partes da interface, p. ex. quadros de unidade"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Decide para todos os alertas juntos se ficam na frente ou atrás de outras partes da interface. Quadros de unidade, de raide e barras de ação ficam quase sempre em Média ou Baixa: com Baixa ou Fundo os alertas ficam atrás. Cada clique escolhe a próxima camada."

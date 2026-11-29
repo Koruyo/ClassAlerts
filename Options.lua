@@ -1734,7 +1734,24 @@ local function createFrame()
 	addText(layers, L["Layers"], "GameFontNormalLarge", 0, -8)
 	addText(layers, L["Drag the alerts into the order you want, or use the arrows. The higher an alert stands, the further in front it lies: where two overlap, the upper one stays visible."],
 		nil, 0, -32, CONTENT_W)
-	local LAYER_TOP, LAYER_ROW_H, LAYER_COL_W, LAYER_GAP = 72, 22, 340, 24
+	-- Die Schicht gilt für alle Alarme zusammen: vor oder hinter Einheitenfenster und Leisten
+	local function stepStrata()
+		local order, index = ns.STRATA_ORDER, 1
+		for position, key in ipairs(order) do
+			if key == ns.db.strata then index = position end
+		end
+		ns.setStrata(order[index % #order + 1])
+	end
+	addText(layers, L["All alerts lie in the strata:"], nil, 0, -70)
+	local strataButton = tip(addButton(layers, "", 300, 200, -65, stepStrata),
+		L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."])
+	strataButton.Refresh = function(self) self:SetText(ns.STRATA_NAMES[ns.db.strata] or ns.STRATA_NAMES.MEDIUM) end
+	strataButton.strata = true
+	addDropdown(strataButton, choicesOf(ns.STRATA_ORDER, ns.STRATA_NAMES),
+		function() return ns.db.strata end,
+		function(key) ns.setStrata(key) end)
+	widgets[#widgets + 1] = strataButton
+	local LAYER_TOP, LAYER_ROW_H, LAYER_COL_W, LAYER_GAP = 100, 22, 340, 24
 	local perColumn = math.floor((PAGE_H - LAYER_TOP - 20) / LAYER_ROW_H)
 	local layerRows, drag = {}, {}
 	local dropLine = layers:CreateTexture(nil, "OVERLAY")

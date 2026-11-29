@@ -995,3 +995,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "Zeigt sich, solange die Seele der Macht eines Priesters auf dir liegt, mit einem Klang, wenn sie ankommt: 15 Sekunden lang mehr Zauberschaden und Heilung."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "Zeigt sich, solange der Segen des Schutzes eines Paladins auf dir liegt, mit einem Klang, wenn er ankommt: immun gegen körperliche Angriffe, aber du kannst selbst auch nicht körperlich angreifen."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "Zeigt sich, solange der Segen der Freiheit eines Paladins auf dir liegt, mit einem Klang, wenn er ankommt: immun gegen Verlangsamung und Bewegungsunfähigkeit."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Hintergrund (hinter fast allem)"
+L["Low"] = "Niedrig"
+L["Medium (standard)"] = "Mittel (Standard)"
+L["High (in front of most)"] = "Hoch (vor dem meisten)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Unbekannte Schicht. Möglich: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Alle Alarme liegen in der Schicht: %s."
+L["All alerts lie in the strata:"] = "Alle Alarme liegen in der Schicht:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - alle Alarme hinter oder vor andere Teile der Oberfläche legen, z. B. Einheitenfenster"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Legt für alle Alarme zusammen fest, ob sie vor oder hinter anderen Teilen der Oberfläche liegen. Einheitenfenster, Schlachtzugsfenster und Aktionsleisten liegen meist in Mittel oder Niedrig: Mit Niedrig oder Hintergrund bleiben die Alarme dahinter. Jeder Klick wählt die nächste Schicht."

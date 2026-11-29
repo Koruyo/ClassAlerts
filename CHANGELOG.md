@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.68.0
+- Alerts lie behind unit frames again: since the layers (2.60.0) they were raised to high frame
+  levels and covered unit frames, raid frames and bars. Now the hindmost alert sits at the same
+  level as before, the order of the layers still applies among the alerts
+- New choice "All alerts lie in the strata" on the layers page: Background, Low, Medium
+  (standard) or High. With Low or Background the alerts stay behind most of the interface.
+  Also `/sha strata background|low|medium|high`
+
 ## 2.67.0
 - New group "Buffs from others" with one alert per buff another player casts on you. Each shows
   while the buff lasts, with a timer, its own WoW-style graphic and a sound when it arrives:

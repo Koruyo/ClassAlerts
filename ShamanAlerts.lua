@@ -3979,25 +3979,49 @@ local function rebuildDependents(alert)
 end
 
 -- Ebenen: Die Alarme stehen in einer Reihenfolge, der erste liegt ganz vorne.
--- s.layer ist der Rang von hinten (1 = ganz hinten). Jeder Rang hebt alle Frames
--- eines Alarms, die direkt an UIParent hängen, um ein paar Frame-Level an.
-local LAYER_STEP = 6
+-- s.layer ist der Rang von hinten (1 = ganz hinten). Nur die aufgebauten Alarme
+-- bekommen Frame-Level, lückenlos ab 1: Der hinterste liegt so tief wie vor den
+-- Ebenen, Einheitenfenster und andere Leisten bleiben davor. Die Schicht
+-- (db.strata) legt alle Alarme zusammen vor oder hinter andere Teile der Oberfläche.
+local LAYER_STEP = 4
+ns.STRATA_ORDER = { "BACKGROUND", "LOW", "MEDIUM", "HIGH" }
+ns.STRATA_NAMES = {
+	BACKGROUND = L["Background (behind almost everything)"], LOW = L["Low"],
+	MEDIUM = L["Medium (standard)"], HIGH = L["High (in front of most)"],
+}
+
+local function strataOf()
+	local strata = db and db.strata
+	return ns.STRATA_NAMES[strata] and strata or "MEDIUM"
+end
+
+-- level fehlt: wie bei allen gerade aufgebauten Alarmen ausgerechnet
 local function layerLevel(alert)
-	local layer = tonumber(alert.s.layer) or 1
-	return math.max(1, math.min(200, math.floor(layer + 0.5))) * LAYER_STEP
+	local rank = 0
+	local order = ns.layerOrder()
+	for index = #order, 1, -1 do
+		local other = order[index]
+		if other.current or other == alert then rank = rank + 1 end
+		if other == alert then break end
+	end
+	return 1 + (math.max(1, rank) - 1) * LAYER_STEP
 end
 ns.layerLevel = layerLevel
 
-local function applyLayer(alert)
+local function applyLayer(alert, level)
 	local current = alert.current
 	if not current then return end
-	local level, seen = layerLevel(alert), {}
+	level = level or layerLevel(alert)
+	local strata, seen = strataOf(), {}
 	local function visit(value, depth)
 		if type(value) ~= "table" or seen[value] then return end
 		seen[value] = true
 		if value.SetFrameLevel and value.GetParent then
 			local ok, parent = pcall(value.GetParent, value)
-			if ok and parent == UIParent then pcall(value.SetFrameLevel, value, level) end
+			if ok and parent == UIParent then
+				if value.SetFrameStrata then pcall(value.SetFrameStrata, value, strata) end
+				pcall(value.SetFrameLevel, value, level)
+			end
 			return
 		end
 		if depth < 2 then
@@ -4009,6 +4033,19 @@ local function applyLayer(alert)
 	end
 end
 ns.applyLayer = applyLayer
+
+-- Alle aufgebauten Alarme neu schichten (nur außerhalb des Kampfes)
+local function applyLayers()
+	local order, level = ns.layerOrder(), 1
+	for index = #order, 1, -1 do
+		local alert = order[index]
+		if alert.current then
+			applyLayer(alert, level)
+			level = level + LAYER_STEP
+		end
+	end
+end
+ns.applyLayers = applyLayers
 
 -- Die Alarme von vorne nach hinten. Gleiche Ränge (neue Alarme, alte Werte)
 -- stehen in der Reihenfolge der Liste links.
@@ -4036,10 +4073,9 @@ end
 -- Vergibt die Ränge lückenlos neu und hebt die Frames gleich an.
 local function setLayerOrder(order)
 	for index, alert in ipairs(order) do alert.s.layer = #order - index + 1 end
+	if not inCombat() then return applyLayers() end
 	for _, alert in ipairs(order) do
-		if alert.current then
-			if inCombat() then alert.pendingBuild = true else applyLayer(alert) end
-		end
+		if alert.current then alert.pendingBuild = true end
 	end
 end
 ns.setLayerOrder = setLayerOrder
@@ -4094,7 +4130,7 @@ function Build(alert)
 		disableCurrent(alert)
 		return false
 	end
-	applyLayer(alert)
+	applyLayers()
 	updateConditions()
 	rebuildDependents(alert)
 	return true
@@ -4303,6 +4339,7 @@ local function initDB()
 	if type(db.hotkeys) ~= "boolean" then db.hotkeys = false end -- Taste an den Grafiken zeigen
 	if not ns.HOTKEY_PLACE_NAMES[db.hotkeyPlace] then db.hotkeyPlace = "BOTTOMRIGHT" end
 	if type(db.fadeOut) ~= "number" or db.fadeOut < 0 or db.fadeOut > 15 then db.fadeOut = 5 end -- Sekunden, 0 = sofort ausblenden
+	if not ns.STRATA_NAMES[db.strata] then db.strata = "MEDIUM" end -- Schicht aller Alarme
 	-- Ein Zwischenstand von 2.52 hatte einen gemeinsamen Schalter für Grafiken und
 	-- Abklingzeit-Reihe und übernahm dabei den der Reihe. Das wird zurückgestellt.
 	if db.hotkeys == true and type(db.totems) == "table" and db.totems.hotkeys == nil and db.totems.enabled ~= nil then
@@ -5044,6 +5081,7 @@ local function printHelp()
 	print(L["  /sha hotkeys [on|off|bottomright|top|center ...] - show the key of the spell at the graphics; /sha totem hotkeys on for the cooldown icons"])
 	print(L["  /sha reach [on|off] - show all alerts fainter while no target is in attack range (per alert: reachdim)"])
 	print(L["  /sha fade <seconds> - let the graphics fade out after combat or without a target instead of vanishing (0 = off)"])
+	print(L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"])
 	print(L["  /sha supplies [test|move|<supply> on|off|<number>] - warnings when water, ankh and other supplies run low"])
 	print(L["  /sha supplies <supply> combat|instances|inside|hide on|off, repeat <0-20>, interval <5-120> - per supply: in combat, in instances, only in instances, hide the text after the last sound, how often and how far apart the sound comes"])
 	print(L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"])
@@ -5236,6 +5274,35 @@ commands.fade = function(rest)
 	msg(L["Fade out after combat or without a target: %s."], db.fadeOut > 0 and (("%.1f s"):format(db.fadeOut):gsub("%.", L["."])) or L["(off)"])
 end
 commands.ausblenden = commands.fade
+
+-- /sha strata <background|low|medium|high>: alle Alarme vor oder hinter andere Teile der Oberfläche legen
+local STRATA_WORDS = {
+	background = "BACKGROUND", hintergrund = "BACKGROUND", ["1"] = "BACKGROUND",
+	low = "LOW", niedrig = "LOW", ["2"] = "LOW",
+	medium = "MEDIUM", mittel = "MEDIUM", ["3"] = "MEDIUM",
+	high = "HIGH", hoch = "HIGH", ["4"] = "HIGH",
+}
+function ns.setStrata(strata)
+	if not ns.STRATA_NAMES[strata] then return false end
+	db.strata = strata
+	if inCombat() then
+		for _, alert in ipairs(alerts) do
+			if alert.current then alert.pendingBuild = true end
+		end
+	else
+		applyLayers()
+	end
+	if ns.RefreshOptions then ns.RefreshOptions() end
+	return true
+end
+commands.strata = function(rest)
+	local word = (rest or ""):lower():match("^%s*(%S*)")
+	if word ~= "" and not ns.setStrata(STRATA_WORDS[word]) then
+		return msg(L["Unknown strata. Possible: background, low, medium, high."])
+	end
+	msg(L["All alerts lie in the strata: %s."], ns.STRATA_NAMES[strataOf()])
+end
+commands.schicht = commands.strata
 
 -- /sha reach <on|off>: "außer Angriffsreichweite blasser" bei allen Alarmen auf einmal ein- oder ausschalten
 commands.reach = function(rest)

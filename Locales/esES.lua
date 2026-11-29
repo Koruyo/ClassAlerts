@@ -999,3 +999,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "Se muestra mientras tengas la Infusión de poder de un sacerdote, con un sonido al llegar: más daño de hechizos y sanación durante 15 segundos."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "Se muestra mientras tengas la Bendición de protección de un paladín, con un sonido al llegar: inmune a ataques físicos, pero tampoco puedes atacar físicamente."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "Se muestra mientras tengas la Bendición de libertad de un paladín, con un sonido al llegar: inmune a ralentizaciones e inmovilizaciones."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Fondo (detrás de casi todo)"
+L["Low"] = "Baja"
+L["Medium (standard)"] = "Media (estándar)"
+L["High (in front of most)"] = "Alta (delante de casi todo)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Capa desconocida. Posibles: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Todas las alertas están en la capa: %s."
+L["All alerts lie in the strata:"] = "Todas las alertas en la capa:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - poner todas las alertas detrás o delante de otras partes de la interfaz, p. ej. marcos de unidad"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Decide para todas las alertas a la vez si quedan delante o detrás de otras partes de la interfaz. Los marcos de unidad, de banda y las barras de acción suelen estar en Media o Baja: con Baja o Fondo las alertas quedan detrás. Cada clic elige la capa siguiente."

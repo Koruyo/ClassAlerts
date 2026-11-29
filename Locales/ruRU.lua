@@ -1005,3 +1005,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "Показывается, пока на вас действует Придание сил жреца, со звуком при получении: 15 секунд больше урона от заклинаний и исцеления."
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "Показывается, пока на вас действует Благословение защиты паладина, со звуком при получении: невосприимчивость к физическим атакам, но и сами вы не можете атаковать физически."
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "Показывается, пока на вас действует Благословение свободы паладина, со звуком при получении: невосприимчивость к замедлению и обездвиживанию."
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "Фон (позади почти всего)"
+L["Low"] = "Низкий"
+L["Medium (standard)"] = "Средний (стандарт)"
+L["High (in front of most)"] = "Высокий (перед почти всем)"
+L["Unknown strata. Possible: background, low, medium, high."] = "Неизвестный слой. Возможно: background, low, medium, high."
+L["All alerts lie in the strata: %s."] = "Все оповещения лежат в слое: %s."
+L["All alerts lie in the strata:"] = "Все оповещения в слое:"
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - поместить все оповещения позади или перед другими частями интерфейса, например рамками юнитов"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "Определяет для всех оповещений сразу, лежат ли они перед другими частями интерфейса или позади них. Рамки юнитов, рейда и панели команд обычно в слое Средний или Низкий: с Низким или Фоном оповещения остаются позади. Каждый щелчок выбирает следующий слой."

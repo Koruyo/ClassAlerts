@@ -1005,3 +1005,14 @@ L["Shows while a druid's Innervate is on you, with a sound when it arrives: your
 L["Shows while a priest's Power Infusion is on you, with a sound when it arrives: more spell damage and healing for 15 seconds."] = "牧师的能量灌注作用于你时显示，并在获得时播放声音：15秒内法术伤害和治疗提高。"
 L["Shows while a paladin's Blessing of Protection is on you, with a sound when it arrives: immune to physical attacks, but you cannot attack physically either."] = "圣骑士的保护祝福作用于你时显示，并在获得时播放声音：免疫物理攻击，但你自己也无法进行物理攻击。"
 L["Shows while a paladin's Blessing of Freedom is on you, with a sound when it arrives: immune to slows and roots."] = "圣骑士的自由祝福作用于你时显示，并在获得时播放声音：免疫减速和定身。"
+
+-- 2.68.0: Schicht aller Alarme
+L["Background (behind almost everything)"] = "背景（几乎在所有内容之后）"
+L["Low"] = "低"
+L["Medium (standard)"] = "中（标准）"
+L["High (in front of most)"] = "高（在大多数内容之前）"
+L["Unknown strata. Possible: background, low, medium, high."] = "未知层级。可选：background、low、medium、high。"
+L["All alerts lie in the strata: %s."] = "所有提醒位于层级：%s。"
+L["All alerts lie in the strata:"] = "所有提醒的层级："
+L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"] = "  /sha strata background|low|medium|high - 将所有提醒放在其他界面元素（如单位框体）之后或之前"
+L["Decides for all alerts together whether they lie in front of or behind other parts of the interface. Unit frames, raid frames and action bars mostly lie in Medium or Low: with Low or Background the alerts stay behind them. Each click picks the next strata."] = "为所有提醒统一决定它们位于其他界面元素之前还是之后。单位框体、团队框体和动作条大多位于中或低：选择低或背景时提醒会留在它们后面。每次点击选择下一个层级。"
