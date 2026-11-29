@@ -263,7 +263,7 @@ end
 Supplies.KINDS = {
 	{
 		key = "water", icon = 159, label = L["Water"], text = L["Buy water!"], sound = "water_buy.ogg", color = { 0.35, 0.75, 1 },
-		enabled = true, at = 24, max = 100, step = 1,
+		enabled = true, at = 18, max = 100, step = 1,
 		measure = function(level) return countFor(DRINKS, LADDER.water, level) end,
 	},
 	{
@@ -360,7 +360,7 @@ Supplies.KINDS = {
 	{
 		-- Nachschub dafür: zählt, was zur angelegten Waffe und zur Spezialisierung passt
 		key = "weaponstock", icon = 12404, label = L["Weapon stone supply"], text = L["Buy weapon stones!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
-		enabled = true, at = 9, max = 40, step = 1,
+		enabled = true, at = 2, max = 40, step = 1,
 		measure = function(level)
 			local best, seen
 			for _, slot in ipairs({ 16, 17 }) do
@@ -597,7 +597,7 @@ local function kindSettings(kind)
 	if type(stored.repeats) ~= "number" or stored.repeats < 0 or stored.repeats > 20 then stored.repeats = 0 end
 	if type(stored.interval) ~= "number" or stored.interval < 5 or stored.interval > 120 then
 		local old = settings.interval -- gemeinsamer Abstand aus 2.57
-		stored.interval = (type(old) == "number" and old >= 5 and old <= 120) and old or 10
+		stored.interval = (type(old) == "number" and old >= 5 and old <= 120) and old or 120
 	end
 	if type(stored.hideAfter) ~= "boolean" then stored.hideAfter = false end
 	-- nur in diesen Spezialisierungen ("" = in jeder), wie bei den Alarmen

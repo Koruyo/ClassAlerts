@@ -6,6 +6,8 @@
   Also `/sha set <alert> needreach on|off`
 - "Lightning Shield missing" uses it from now on, so the warning only shows with a target in
   Lightning Bolt range
+- New defaults for new installs and resets: Maelstrom Weapon and Clearcasting pulse; supplies
+  sound every 120 s instead of every 10 s, water warns from 18, weapon stones from 2
 
 ## 2.69.0
 - The painted and the simple graphics now cover every alert the WoW-style set covers:
