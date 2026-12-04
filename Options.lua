@@ -27,14 +27,12 @@ local PER_PAGE = COLUMNS * ROWS
 
 local SOUND_MODE_TEXT = {
 	off = L["Off"],
-	threshold = L["At the threshold"],
 	stack = L["On every stack"],
 	removed = L["When it ends"],
 	added = L["When it appears"],
 }
 local SOUND_MODE_TEXT_READY = { off = L["Off"], added = L["When ready"] }
 local SOUND_HINT = {
-	stacks = L["\"At the threshold\" only works if the game keeps the buff readable in combat. If it stays silent in combat, take \"On every stack\": the game plays that itself."],
 	missing = L["\"When it ends\" is played by the game itself as soon as the spell ends. This also works in combat."],
 	weapon = L["\"When it ends\" plays a sound as soon as a checked weapon loses its enchant."],
 	active = L["Both sounds are played by the game itself: as soon as the aura appears or as soon as it ends. This also works in combat."],

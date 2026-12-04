@@ -49,7 +49,6 @@ local function describe(alert)
 	if not settings.enabled then return table.concat(parts, " ") end
 
 	parts[#parts + 1] = "bedingung=" .. try(internals.conditionMet, alert)
-	if def.kind == "stacks" then parts[#parts + 1] = ("gezählt=%s instanz=%s"):format(show(alert.counted), show(alert.countedID)) end
 	parts[#parts + 1] = "bekannt=" .. try(internals.spellKnown, alert)
 	if settings.needUsable then parts[#parts + 1] = "wirkbar=" .. try(internals.spellUsable, alert) end
 	if settings.needPlayer then parts[#parts + 1] = "spieler=" .. try(internals.targetIsPlayer) end
@@ -146,10 +145,6 @@ local function stop()
 	if not recording then return end
 	if recording.ticker and recording.ticker.Cancel then recording.ticker:Cancel() end
 	local count = #recording.log.samples
-	-- was beim Mitzählen der Stapel geschah
-	local stacks = {}
-	for index, line in ipairs(ns.stackLog or {}) do stacks[index] = line end
-	recording.log.stacks = stacks
 	recording = nil
 	ns.msg(L["Diagnostics done: %d samples stored. Type /reload now, then they can be read."], count)
 end
@@ -169,7 +164,6 @@ ns.commands.debug = function(rest)
 		samples = {},
 	}
 	ns.db.debug = log
-	if ns.stackLog then for index = #ns.stackLog, 1, -1 do ns.stackLog[index] = nil end end
 	recording = { log = log, startedAt = GetTime() }
 	local function sample()
 		if not recording then return end

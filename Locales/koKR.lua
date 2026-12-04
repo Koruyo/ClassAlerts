@@ -1025,6 +1025,3 @@ L["The alert only appears while an attackable target stands within reach of your
 -- 2.71.0: Totem-Leiste sperren
 L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "잠금 해제 시 토템 바를 언제든 마우스로 끌 수 있습니다. 잠그면 이 페이지가 열려 있을 때만 가능합니다."
 L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "위치 X %d, Y %d. 바를 마우스로 끌 수 있습니다. 이 페이지가 열려 있는 동안 예시를 보여 줍니다."
-
--- 2.72.0: Stapel mitzählen
-L["  Stacks counted from the changes of the aura: %s."] = "  오라 변화로 센 중첩: %s."
