@@ -6,6 +6,8 @@
   along instead: the buff appears = 1 stack, every further change of it = one more, the buff
   ends = 0. Out of combat the real number is used. Whether the game reports these changes in
   combat is not tested yet
+- No more late sound when combat ends: if the stacks crossed the threshold unnoticed in combat,
+  the real number after combat does not sound any more
 - `/sha status <alert>` names the counted stacks, and `/sha debug` records the counting
 
 ## 2.71.0

@@ -1585,40 +1585,72 @@ local function showValue(value)
 end
 
 -- Die Instanz der Aura des Alarms, über ihre Zauber-ID gesucht, oder nil.
+-- Als Zweites, was die Suche ergab (für die Diagnose).
 local function ownInstance(alert)
 	local get = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
-	if not get then return nil end
+	if not get then return nil, "keine Suche" end
+	local result = "nichts"
 	for id in pairs(alert.s.spellIDs) do
 		local ok, aura = pcall(get, id)
-		if ok and type(aura) == "table" then
+		if not ok then
+			result = "Fehler " .. tostring(aura):sub(1, 60)
+		elseif type(aura) == "table" then
 			local instance = plainNumber(aura.auraInstanceID)
-			if instance then return instance end
+			if instance then return instance, "gefunden" end
+			result = "instanz " .. showValue(aura.auraInstanceID)
 		end
 	end
-	return nil
+	return nil, result
+end
+
+-- Eine Liste aus der Meldung von UNIT_AURA, oder nil, wenn sie geheim ist.
+local function plainList(value)
+	if isSecret(value) or type(value) ~= "table" then return nil end
+	return value
+end
+
+local function describeField(value)
+	if isSecret(value) then return "<geheim>" end
+	if type(value) == "table" then return "#" .. #value end
+	return tostring(value)
 end
 
 -- Gehört eine neue Aura zum Alarm? true, false oder nil (nicht zu erkennen)
 local function auraBelongs(alert, aura, instance)
 	local spellID = aura.spellId
 	if plainNumber(spellID) then return alert.s.spellIDs[spellID] ~= nil, "id" end
-	local own = ownInstance(alert)
+	local own, how = ownInstance(alert)
 	if own then return own == instance, "instanz" end
-	return nil, "unbekannt"
+	return nil, how
 end
 
 local function countStacks(unit, info)
-	if unit ~= "player" or type(info) ~= "table" then return end
+	if unit ~= "player" or isSecret(info) or type(info) ~= "table" then return end
+	local full = info.isFullUpdate
+	if isSecret(full) then full = nil end
+	local added, updated, removed = plainList(info.addedAuras), plainList(info.updatedAuraInstanceIDs), plainList(info.removedAuraInstanceIDs)
+	-- Diagnose: was verrät die Meldung im Kampf? Nur die ersten paar je Kampf.
+	if not aurasRestricted() then
+		state.countNotes = 0
+	elseif (state.countNotes or 0) < 8 then
+		state.countNotes = (state.countNotes or 0) + 1
+		stackNote("meldung voll=%s neu=%s geändert=%s entfernt=%s", describeField(info.isFullUpdate),
+			describeField(info.addedAuras), describeField(info.updatedAuraInstanceIDs), describeField(info.removedAuraInstanceIDs))
+		for _, aura in ipairs(added or {}) do
+			if type(aura) == "table" then stackNote("  neu: instanz=%s zauber=%s", showValue(aura.auraInstanceID), showValue(aura.spellId)) end
+		end
+		for _, instance in ipairs(updated or {}) do stackNote("  geändert: instanz=%s", showValue(instance)) end
+	end
 	for _, alert in ipairs(alerts) do
 		if alert.def.kind == "stacks" and alert.def.unit == "player" and alert.s.enabled then
-			if info.isFullUpdate then
+			if full then
 				-- alles neu eingelesen: die Instanz neu suchen, die Zahl ist unbekannt
 				local own = ownInstance(alert)
 				if own ~= alert.countedID then alert.counted = nil end
 				alert.countedID = own
 				stackNote("%s: volle Aktualisierung, instanz=%s", alert.key, tostring(own))
 			else
-				for _, aura in ipairs(info.addedAuras or {}) do
+				for _, aura in ipairs(added or {}) do
 					if type(aura) == "table" then
 						local instance = plainNumber(aura.auraInstanceID)
 						local mine, how = auraBelongs(alert, aura, instance)
@@ -1628,18 +1660,18 @@ local function countStacks(unit, info)
 							alert.counted = applications and math.max(applications, 1) or 1
 							stackNote("%s: neu instanz=%d erkannt=%s stapel=%s -> %d", alert.key, instance, how, showValue(aura.applications), alert.counted)
 						elseif mine == nil then
-							stackNote("%s: neue Aura nicht zu erkennen, instanz=%s zauber=%s", alert.key, showValue(aura.auraInstanceID), showValue(aura.spellId))
+							stackNote("%s: neue Aura nicht zu erkennen, instanz=%s zauber=%s suche=%s", alert.key, showValue(aura.auraInstanceID), showValue(aura.spellId), tostring(how))
 						end
 					end
 				end
 				if alert.countedID then
-					for _, instance in ipairs(info.updatedAuraInstanceIDs or {}) do
+					for _, instance in ipairs(updated or {}) do
 						if plainNumber(instance) == alert.countedID then
 							if alert.counted then alert.counted = math.min(alert.counted + 1, 99) end
 							stackNote("%s: geändert -> %s", alert.key, tostring(alert.counted))
 						end
 					end
-					for _, instance in ipairs(info.removedAuraInstanceIDs or {}) do
+					for _, instance in ipairs(removed or {}) do
 						if plainNumber(instance) == alert.countedID then
 							alert.countedID, alert.counted = nil, 0
 							stackNote("%s: entfernt -> 0", alert.key)
@@ -4341,13 +4373,16 @@ local function onAuraChanged()
 			local stacks = readStacks(alert)
 			local known, source = knownStacks(alert)
 			local settings = alert.s
-			if known and alert.lastStacks and settings.enabled and classOK(alert) and settings.sound == "threshold" then
+			-- Wird die Zahl nach dem Kampf wieder lesbar, kam ein Sprung über die
+			-- Schwelle nicht jetzt, sondern irgendwann im Kampf: dann kein Klang.
+			local late = source == "gelesen" and alert.lastSource == "gezählt"
+			if known and alert.lastStacks and not late and settings.enabled and classOK(alert) and settings.sound == "threshold" then
 				if known >= settings.threshold and alert.lastStacks < settings.threshold then
 					playAlertSound(alert)
 					if source == "gezählt" then stackNote("%s: Klang bei gezählten %d", alert.key, known) end
 				end
 			end
-			alert.lastStacks = known
+			alert.lastStacks, alert.lastSource = known, source
 			-- Notfall-Anzeige, falls der Client keinen AuraContainer hat.
 			if state.containerOK == false and settings.enabled and classOK(alert) and state.moving ~= alert and not alert.testing then
 				local show = stacks ~= nil and stacks >= settings.threshold
@@ -4599,6 +4634,7 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 		onAuraChanged()
 	elseif event == "PLAYER_REGEN_DISABLED" or event == "UNIT_FACTION" or event == "WEAPON_ENCHANT_CHANGED" or event == "PLAYER_EQUIPMENT_CHANGED"
 		or event == "UNIT_THREAT_SITUATION_UPDATE" or event == "SPELL_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_USABLE" or IS_CAST_EVENT[event] then
+		if event == "PLAYER_REGEN_DISABLED" then state.countNotes = 0 end -- neuer Kampf: die Diagnose der Stapel-Zählung beginnt neu
 		updateConditions()
 	elseif event == "SPELLS_CHANGED" then
 		-- Neuer Zauber oder Rang gelernt: "bekannt" neu prüfen und die ID nachtragen
