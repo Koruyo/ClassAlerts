@@ -1558,6 +1558,112 @@ local function readStacks(alert)
 	return nil
 end
 
+-------------------------------------------------------------------------------
+-- Stapel mitzählen, wenn das Spiel die Zahl im Kampf verbirgt
+-------------------------------------------------------------------------------
+-- Ist die Zahl lesbar, gilt sie. Sonst zählt das Addon an den Meldungen von
+-- UNIT_AURA mit: Erscheint die Aura, ist das Stapel 1, jede weitere Änderung an
+-- ihr ein Stapel mehr, verschwindet sie, sind es 0. Für den Klang "ab Schwelle".
+
+local STACK_LOG_MAX = 200
+ns.stackLog = {}
+
+local function stackNote(text, ...)
+	local log = ns.stackLog
+	log[#log + 1] = ("%.1f "):format(GetTime and GetTime() or 0) .. text:format(...)
+	if #log > STACK_LOG_MAX then table.remove(log, 1) end
+end
+
+local function plainNumber(value)
+	if isSecret(value) or type(value) ~= "number" then return nil end
+	return value
+end
+
+local function showValue(value)
+	if isSecret(value) then return "<geheim>" end
+	return tostring(value)
+end
+
+-- Die Instanz der Aura des Alarms, über ihre Zauber-ID gesucht, oder nil.
+local function ownInstance(alert)
+	local get = C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID
+	if not get then return nil end
+	for id in pairs(alert.s.spellIDs) do
+		local ok, aura = pcall(get, id)
+		if ok and type(aura) == "table" then
+			local instance = plainNumber(aura.auraInstanceID)
+			if instance then return instance end
+		end
+	end
+	return nil
+end
+
+-- Gehört eine neue Aura zum Alarm? true, false oder nil (nicht zu erkennen)
+local function auraBelongs(alert, aura, instance)
+	local spellID = aura.spellId
+	if plainNumber(spellID) then return alert.s.spellIDs[spellID] ~= nil, "id" end
+	local own = ownInstance(alert)
+	if own then return own == instance, "instanz" end
+	return nil, "unbekannt"
+end
+
+local function countStacks(unit, info)
+	if unit ~= "player" or type(info) ~= "table" then return end
+	for _, alert in ipairs(alerts) do
+		if alert.def.kind == "stacks" and alert.def.unit == "player" and alert.s.enabled then
+			if info.isFullUpdate then
+				-- alles neu eingelesen: die Instanz neu suchen, die Zahl ist unbekannt
+				local own = ownInstance(alert)
+				if own ~= alert.countedID then alert.counted = nil end
+				alert.countedID = own
+				stackNote("%s: volle Aktualisierung, instanz=%s", alert.key, tostring(own))
+			else
+				for _, aura in ipairs(info.addedAuras or {}) do
+					if type(aura) == "table" then
+						local instance = plainNumber(aura.auraInstanceID)
+						local mine, how = auraBelongs(alert, aura, instance)
+						if mine and instance then
+							local applications = plainNumber(aura.applications)
+							alert.countedID = instance
+							alert.counted = applications and math.max(applications, 1) or 1
+							stackNote("%s: neu instanz=%d erkannt=%s stapel=%s -> %d", alert.key, instance, how, showValue(aura.applications), alert.counted)
+						elseif mine == nil then
+							stackNote("%s: neue Aura nicht zu erkennen, instanz=%s zauber=%s", alert.key, showValue(aura.auraInstanceID), showValue(aura.spellId))
+						end
+					end
+				end
+				if alert.countedID then
+					for _, instance in ipairs(info.updatedAuraInstanceIDs or {}) do
+						if plainNumber(instance) == alert.countedID then
+							if alert.counted then alert.counted = math.min(alert.counted + 1, 99) end
+							stackNote("%s: geändert -> %s", alert.key, tostring(alert.counted))
+						end
+					end
+					for _, instance in ipairs(info.removedAuraInstanceIDs or {}) do
+						if plainNumber(instance) == alert.countedID then
+							alert.countedID, alert.counted = nil, 0
+							stackNote("%s: entfernt -> 0", alert.key)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Die beste bekannte Stapelzahl: gelesen, sonst gezählt, sonst nil.
+local function knownStacks(alert)
+	local stacks = readStacks(alert)
+	if stacks then
+		-- lesbar: die Zählung daran ausrichten
+		alert.counted = stacks
+		if stacks == 0 then alert.countedID = nil elseif not alert.countedID then alert.countedID = ownInstance(alert) end
+		return stacks, "gelesen"
+	end
+	if alert.counted then return alert.counted, "gezählt" end
+	return nil
+end
+
 -- Die Namen der eingebauten Zauber in der Sprache des Spiels, gelesen über ihre
 -- IDs. So findet das Addon seine Zauber in jeder Sprache, nicht nur auf Deutsch
 -- und Englisch. Das Ergebnis bleibt am Alarm gespeichert.
@@ -4233,11 +4339,15 @@ local function onAuraChanged()
 	for _, alert in ipairs(alerts) do
 		if alert.def.kind == "stacks" then
 			local stacks = readStacks(alert)
+			local known, source = knownStacks(alert)
 			local settings = alert.s
-			if stacks and alert.lastStacks and settings.enabled and classOK(alert) and settings.sound == "threshold" then
-				if stacks >= settings.threshold and alert.lastStacks < settings.threshold then playAlertSound(alert) end
+			if known and alert.lastStacks and settings.enabled and classOK(alert) and settings.sound == "threshold" then
+				if known >= settings.threshold and alert.lastStacks < settings.threshold then
+					playAlertSound(alert)
+					if source == "gezählt" then stackNote("%s: Klang bei gezählten %d", alert.key, known) end
+				end
 			end
-			alert.lastStacks = stacks
+			alert.lastStacks = known
 			-- Notfall-Anzeige, falls der Client keinen AuraContainer hat.
 			if state.containerOK == false and settings.enabled and classOK(alert) and state.moving ~= alert and not alert.testing then
 				local show = stacks ~= nil and stacks >= settings.threshold
@@ -4436,7 +4546,7 @@ local IS_CAST_EVENT = {}
 for _, name in ipairs(CAST_EVENTS) do IS_CAST_EVENT[name] = true end
 
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
+events:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 	if event == "PLAYER_LOGIN" then
 		state.loginAt = GetTime and GetTime() or 0
 		initDB()
@@ -4526,6 +4636,8 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 			if (alert.s.maxMana or 0) > 0 and alert.current then applyHealthGate(alert) end
 		end
 	elseif event == "UNIT_AURA" then
+		local ok, err = pcall(countStacks, arg1, arg2)
+		if not ok then stackNote("Fehler beim Zählen: %s", tostring(err):sub(1, 120)) end
 		onAuraChanged()
 	end
 end)
@@ -5058,6 +5170,7 @@ local function printStatus(rest)
 		elseif alert.def.kind == "stacks" then
 			local stacks = readStacks(alert)
 			msg(L["  Threshold %d, stacks read directly: %s."], settings.threshold, stacks and tostring(stacks) or L["unknown"])
+			if not stacks then msg(L["  Stacks counted from the changes of the aura: %s."], alert.counted and tostring(alert.counted) or L["unknown"]) end
 		else
 			msg(L["  In combat only: %s, spell known: %s, condition met right now: %s."],
 				yesNo(settings.combatOnly), yesNo(spellKnown(alert)), yesNo(conditionMet(alert)))
@@ -5621,6 +5734,7 @@ ns.setSoundMode = setSoundMode
 ns.setSoundFile = setSoundFile
 ns.updateEngineSounds = updateEngineSounds
 ns.onAuraChanged = onAuraChanged
+ns.countStacks = countStacks
 ns.sortedSpellIDs = sortedSpellIDs
 ns.commands = commands
 ns.FIELDS = FIELDS

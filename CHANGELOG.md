@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.72.0
+- The sound "at the threshold" of a stack alert (Maelstrom Weapon at 5 stacks) can now work in
+  combat. The game hides the number of stacks from addons in combat, so ShamanAlerts counts
+  along instead: the buff appears = 1 stack, every further change of it = one more, the buff
+  ends = 0. Out of combat the real number is used. Whether the game reports these changes in
+  combat is not tested yet
+- `/sha status <alert>` names the counted stacks, and `/sha debug` records the counting
+
 ## 2.71.0
 - The totem bar can be dragged with the mouse at any time, not only while its options page is
   open. New checkbox "Lock position" on the "Totem bar" page (or `/sha totem lock on|off`)

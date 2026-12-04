@@ -1014,3 +1014,6 @@ L["The alert only appears while an attackable target stands within reach of your
 -- 2.71.0: Totem-Leiste sperren
 L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Entsperrt lässt sich die Totem-Leiste jederzeit mit der Maus ziehen. Gesperrt nur, solange diese Seite offen ist."
 L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Position X %d, Y %d. Die Leiste lässt sich mit der Maus ziehen. Solange diese Seite offen ist, zeigt sie Beispiele."
+
+-- 2.72.0: Stapel mitzählen
+L["  Stacks counted from the changes of the aura: %s."] = "  Stapel, mitgezählt an den Änderungen der Aura: %s."
