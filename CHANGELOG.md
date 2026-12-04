@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- A right-click on an alert in the list on the left switches it on or off, without leaving the
+  page you are on. The tooltip of each alert says so
+
 ## 0.2.0
 - The core works for every class:
   - Own alerts belong to the class they were made on and are only listed and shown there.

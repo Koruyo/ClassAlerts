@@ -1041,3 +1041,6 @@ L["The built-in alerts exist for shamans only so far. Your own alerts, the suppl
 L["Cooldown bar: enabled %s, position %d/%d."] = "Barra de reutilización: activada %s, posición %d/%d."
 L["Warns when you carry at most this many Soul Shards."] = "Avisa cuando llevas como mucho esta cantidad de fragmentos de alma."
 L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "Avisa cuando la munición equipada se agota. Sin munición equipada cuenta como vacía."
+
+-- 0.2.1: Rechtsklick in der Alarmliste
+L["Right-click: switch on or off."] = "Clic derecho: activar o desactivar."

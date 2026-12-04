@@ -1047,3 +1047,6 @@ L["The built-in alerts exist for shamans only so far. Your own alerts, the suppl
 L["Cooldown bar: enabled %s, position %d/%d."] = "冷却条：启用 %s，位置 %d/%d。"
 L["Warns when you carry at most this many Soul Shards."] = "当灵魂碎片不超过这个数量时提醒。"
 L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "装备的弹药快用完时提醒。没有装备弹药时视为已用完。"
+
+-- 0.2.1: Rechtsklick in der Alarmliste
+L["Right-click: switch on or off."] = "右键：开启或关闭。"

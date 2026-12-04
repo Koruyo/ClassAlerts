@@ -1047,3 +1047,6 @@ L["The built-in alerts exist for shamans only so far. Your own alerts, the suppl
 L["Cooldown bar: enabled %s, position %d/%d."] = "Панель восстановления: включена %s, позиция %d/%d."
 L["Warns when you carry at most this many Soul Shards."] = "Предупреждает, когда у вас осталось не больше этого числа осколков души."
 L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "Предупреждает, когда заканчиваются надетые боеприпасы. Без надетых боеприпасов они считаются закончившимися."
+
+-- 0.2.1: Rechtsklick in der Alarmliste
+L["Right-click: switch on or off."] = "Правый клик: включить или выключить."

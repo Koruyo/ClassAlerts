@@ -1048,3 +1048,6 @@ L["The built-in alerts exist for shamans only so far. Your own alerts, the suppl
 L["Cooldown bar: enabled %s, position %d/%d."] = "재사용 대기시간 바: 켜짐 %s, 위치 %d/%d."
 L["Warns when you carry at most this many Soul Shards."] = "영혼의 조각이 이 개수 이하로 남으면 경고합니다."
 L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "장착한 탄약이 부족해지면 경고합니다. 탄약을 장착하지 않으면 없는 것으로 칩니다."
+
+-- 0.2.1: Rechtsklick in der Alarmliste
+L["Right-click: switch on or off."] = "오른쪽 클릭: 켜기 또는 끄기."
