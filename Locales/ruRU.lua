@@ -1028,3 +1028,22 @@ L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page i
 -- 2.73.0: Bilder aus LibSharedMedia
 L["Other addons"] = "Другие аддоны"
 L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "Другие аддоны не предлагают изображений через LibSharedMedia. Изображение другого аддона всё равно можно использовать: впишите его путь в поле «Свой путь»."
+
+-- ClassAlerts 0.2.0: Kern für alle Klassen
+L["Cooldown bar"] = "Панель восстановления"
+L["Show cooldown bar"] = "Показывать панель восстановления"
+L["Spells in the bar"] = "Заклинания на панели"
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."] = "Показываются только заклинания, которые знает ваш персонаж. Яркий значок — готово, серый с числом — ещё восстанавливается. Впишите заклинания, восстановление которых хотите отслеживать."
+L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Без блокировки панель можно перетаскивать мышью в любой момент. С блокировкой — только пока открыта эта страница."
+L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Оповещения вокруг персонажа: собственные оповещения для баффов, дебаффов и заклинаний, панель восстановления и предупреждения о запасах. Остальное настраивается в окне аддона."
+L["Soul Shards"] = "Осколки души"
+L["Few Soul Shards left!"] = "Мало осколков души!"
+L["Ammunition"] = "Боеприпасы"
+L["Buy ammunition!"] = "Купите боеприпасы!"
+L["Class"] = "Класс"
+L["Only for %s"] = "Только для: %s"
+L["Your own alerts belong to the class you created them on: on characters of other classes they stay invisible and are not listed here. Unchecked, the alert works for every class."] = "Собственные оповещения принадлежат классу, на котором вы их создали: у персонажей других классов они невидимы и не показываются здесь. Без галочки оповещение работает для любого класса."
+L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."] = "Встроенные оповещения пока есть только для шаманов. Собственные оповещения, запасы и панель восстановления работают для любого класса."
+L["Cooldown bar: enabled %s, position %d/%d."] = "Панель восстановления: включена %s, позиция %d/%d."
+L["Warns when you carry at most this many Soul Shards."] = "Предупреждает, когда у вас осталось не больше этого числа осколков души."
+L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "Предупреждает, когда заканчиваются надетые боеприпасы. Без надетых боеприпасов они считаются закончившимися."

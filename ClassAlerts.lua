@@ -1384,12 +1384,20 @@ local function customFilter(spec)
 end
 
 -- Baut aus den gespeicherten Angaben eines eigenen Alarms dessen Definition.
+-- Ein eigener Alarm gehört der Klasse, für die er angelegt wurde ("WARLOCK" ...).
+-- Ohne Klasse gilt er für jede, wie bei Alarmen aus der Zeit davor.
+local function validClass(value)
+	if type(value) == "string" and value:find("^%u+$") then return value end
+	return nil
+end
+
 local function customDef(spec)
 	return {
 		key = spec.key,
 		title = spec.title,
 		kind = spec.kind,
 		unit = spec.unit,
+		class = validClass(spec.class),
 		filter = customFilter(spec),
 		learnNames = {},
 		useSpellbook = true, -- oft ist die Zauber-ID auch die Aura-ID
@@ -3576,6 +3584,8 @@ end
 function ns.specAllows(alert)
 	local wanted = alert.s.specs
 	if type(wanted) ~= "string" or wanted == "" then return true end
+	-- Die Spezialisierungen kennt das Addon bisher nur beim Schamanen.
+	if state.class ~= nil and state.class ~= "SHAMAN" then return true end
 	local spec = ns.currentSpec()
 	if not spec then return (GetTime and GetTime() or 0) - (state.loginAt or 0) >= 10 end
 	return wanted:find(spec, 1, true) ~= nil
@@ -4927,7 +4937,7 @@ local function createCustomAlert(title)
 	while db.alerts["custom" .. number] or alerts["custom" .. number] do number = number + 1 end
 	local key = "custom" .. number
 	if type(title) ~= "string" or title == "" then title = L["Custom alert "] .. number end
-	table.insert(db.custom, { key = key, title = title, kind = "active", unit = "player", harmful = false, mine = false })
+	table.insert(db.custom, { key = key, title = title, kind = "active", unit = "player", harmful = false, mine = false, class = state.class })
 	rebuildAlertList()
 	local alert = alerts[key]
 	Build(alert)
@@ -4984,7 +4994,7 @@ local function printStatus(rest)
 		local _, _, _, interface = GetBuildInfo()
 		msg(L["Client interface %s, AuraContainer: %s, auras restricted right now: %s."],
 			tostring(interface), state.containerOK == nil and L["not checked"] or yesNo(state.containerOK), yesNo(aurasRestricted()))
-		if not state.isShaman then msg(L["This character is not a shaman: the built-in alerts and the totem bar stay silent, your own alerts work."]) end
+		if not state.isShaman then msg(L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."]) end
 		if ns.Totems then ns.Totems.Status() end
 	end
 	for _, alert in ipairs(only and { only } or ns.sortedAlerts()) do
@@ -5259,6 +5269,22 @@ commands.new = function(rest)
 	msg(L["Custom alert \"%s\" created (key %s). Enter the name of the aura in the options window."], alert.def.title, alert.key)
 end
 
+-- Name einer Klasse in der Sprache des Spiels ("WARLOCK" -> "Hexenmeister")
+function ns.className(class)
+	local names = LOCALIZED_CLASS_NAMES_MALE
+	return (type(names) == "table" and class and names[class]) or class or "?"
+end
+
+-- Eigener Alarm: nur für die Klasse, für die er angelegt wurde, oder für jede.
+function ns.setAlertClass(alert, onlyThisClass)
+	if not alert.def.custom then return false end
+	local class = onlyThisClass and state.class or nil
+	alert.def.spec.class, alert.def.class = class, class
+	updateEngineSounds()
+	Build(alert)
+	return true
+end
+
 commands.delete = function(rest)
 	local alert = findAlert(rest)
 	if not alert then return msg(L["Unknown alert. Available: %s."], alertKeys()) end
@@ -5459,7 +5485,8 @@ function ns.takeSnapshot()
 	return {
 		alerts = copyTable(db.alerts),
 		custom = copyTable(db.custom),
-		totems = copyTable(db.totems or {}),
+		-- die Leiste der gespielten Klasse: Totem-Leiste oder Abklingzeit-Leiste
+		totems = copyTable((ns.Totems and ns.Totems.settings) or db.totems or {}),
 		font = copyTable(db.font),
 	}
 end
@@ -5518,7 +5545,7 @@ function ns.applySnapshot(snapshot)
 			local valid = type(spec) == "table" and type(spec.key) == "string" and spec.key:find("^custom%d+$") and not db.alerts[spec.key]
 				and KIND_NAMES[spec.kind] and spec.kind ~= "weapon" and (spec.unit == "player" or spec.unit == "target")
 			if valid and #db.custom < 40 then
-				local copy = { key = spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true,
+				local copy = { key = spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true, class = validClass(spec.class),
 					title = type(spec.title) == "string" and spec.title ~= "" and spec.title:sub(1, 60) or spec.key }
 				table.insert(db.custom, copy)
 				db.alerts[spec.key] = cleanSettings(customDef(copy), snapshot.alerts[spec.key])
@@ -5569,7 +5596,12 @@ ns.ALERT_GROUPS = {
 
 -- Die Alarme nach Gruppen: { { name = ..., alerts = { ... } }, ... }. Leere Gruppen fehlen.
 function ns.groupedAlerts()
+	-- Alarme anderer Klassen bleiben weg: auf einem Krieger die des Schamanen,
+	-- auf dem Schamanen die eigenen Alarme eines Hexenmeisters.
 	local placed, result = {}, {}
+	for _, alert in ipairs(alerts) do
+		if not classOK(alert) and state.class ~= nil then placed[alert] = true end
+	end
 	for _, group in ipairs(ns.ALERT_GROUPS) do
 		local entry = { name = group.name, alerts = {} }
 		for _, key in ipairs(group.keys or {}) do

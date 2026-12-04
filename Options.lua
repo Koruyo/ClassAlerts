@@ -50,6 +50,25 @@ local totemFrame, createTotemFrame -- weiter unten
 
 local function cur() return selected.s end
 
+-- Alarme anderer Klassen stehen nicht in der Liste und werden nicht gewählt.
+local function visibleAlert(alert)
+	return alert ~= nil and (alert.def.class == nil or ns.state.class == nil or alert.def.class == ns.state.class)
+end
+local function firstAlert() return ns.sortedAlerts()[1] or ns.alerts[1] end
+local function hasAlerts() return ns.sortedAlerts()[1] ~= nil end
+local function pickAlert()
+	if not visibleAlert(selected) or ns.alerts[selected.key] ~= selected then selected = firstAlert() end
+end
+-- Talentbäume, Totems und die eingebauten Alarme kennt das Addon bisher nur beim Schamanen.
+local function isShaman()
+	local class = ns.state and ns.state.class
+	if not class and UnitClass then
+		local _, own = UnitClass("player")
+		class = own
+	end
+	return class == "SHAMAN"
+end
+
 local function changed()
 	ns.applyPreview(selected)
 	ns.scheduleBuild(selected)
@@ -561,7 +580,7 @@ local TABS = {
 	{ key = "aura", name = L["Spell & aura"] },
 }
 local PAGES = {
-	{ key = "totems", name = L["Totem bar"] },
+	{ key = "totems", name = L["Totem bar"], otherName = L["Cooldown bar"] },
 	{ key = "general", name = L["General"] },
 	{ key = "supplies", name = L["Supplies"] },
 	{ key = "profiles", name = L["Profiles & sharing"] },
@@ -648,6 +667,7 @@ end
 local function showPage(key)
 	if key then activePage = key end
 	if not (frame and frame:IsShown()) then return end
+	if activePage == "alerts" and not hasAlerts() then activePage = "supplies" end
 	if activePage == "totems" and not pages.totems then
 		if ns.Totems and ns.Totems.settings then
 			totemFrame = createTotemFrame(frame)
@@ -677,7 +697,8 @@ local function sidebarEntries()
 end
 
 local function selectAlert(alert)
-	selected = alert
+	selected = visibleAlert(alert) and alert or firstAlert()
+	alert = selected
 	activePage = "alerts"
 	-- Liste so weit rollen, dass der Alarm zu sehen ist, beim ersten einer
 	-- Gruppe samt ihrer Überschrift
@@ -870,7 +891,7 @@ local function createFrame()
 		local row = addRow(window, listEnd - 64 - (index - 1) * ROW_H, function(self) showPage(self.page) end)
 		row.page = page.key
 		row.dot:Hide()
-		row.label:SetText(page.name)
+		row.label:SetText((page.otherName and not isShaman()) and page.otherName or page.name)
 		view.pageRows[index] = row
 	end
 
@@ -1428,6 +1449,22 @@ local function createFrame()
 			ns.RefreshOptions() -- kein Neuaufbau nötig: die Deckkraft wird laufend nachgestellt
 		end), L["The farther away your target is, the fainter the graphic. It has full strength while the target is within reach of the spell of this alert. Beyond that it gets fainter in steps: melee, 20 yards, the reach of your damage spell with the longest range, usually Lightning Bolt. Farther away than that, or without a target, it is invisible. When it fades out after combat or without a target, it keeps the strength it had last. /cla reach on switches this on for all alerts at once."]), CHECK)
 
+	-- Links unten: ein eigener Alarm gilt für die Klasse, für die er angelegt wurde
+	left:section(L["Class"])
+	local classCheck = tip(addCheck(rules, "", 0, 0,
+		function() return selected.def.class ~= nil end,
+		function(value)
+			ns.setAlertClass(selected, value)
+			ns.RefreshOptions()
+		end), L["Your own alerts belong to the class you created them on: on characters of other classes they stay invisible and are not listed here. Unchecked, the alert works for every class."])
+	classCheck.visibleIf = function() return selected.def.custom == true end
+	local classRefresh = classCheck.Refresh
+	classCheck.Refresh = function(self)
+		self.label:SetText(L["Only for %s"]:format(ns.className(ns.state.class)))
+		if classRefresh then classRefresh(self) end
+	end
+	left:add(classCheck, CHECK)
+
 	-- Links unten: nur zeigen, solange einer der angehakten Talentbäume die meisten Punkte hat
 	left:section(L["Specialization"])
 	for index, key in ipairs(ns.SPECS) do
@@ -1438,6 +1475,7 @@ local function createFrame()
 				ns.RefreshOptions() -- kein Neuaufbau nötig: die Bedingung wird laufend geprüft
 			end), L["The alert only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /cla spec shows what the addon reads."])
 		check.hideFor = "stacks"
+		check.visibleIf = isShaman -- die Talentbäume kennt das Addon bisher nur beim Schamanen
 		check.specKey = key
 		left:add(check, index == #ns.SPECS and CHECK or 0, (index - 1) * 118) -- alle drei in einer Zeile
 	end
@@ -2063,9 +2101,12 @@ local function createFrame()
 		bags = L["Warns when your bags have at most this many free slots left."],
 		stones = L["Warns in dungeons, raids and battlegrounds while a weapon carries no sharpening stone, weightstone or oil. Your shaman enchant does not count."],
 		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."],
+		shards = L["Warns when you carry at most this many Soul Shards."],
+		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
 	}
-	local kinds = S and S.KINDS or {}
-	local chosenKind = kinds[1]
+	-- nur die Vorräte, die für die gespielte Klasse gelten
+	local function kinds() return S and S.ShownKinds() or {} end
+	local chosenKind = kinds()[1]
 	local function chosen() return S.kindSettings(chosenKind) end
 	local MEDIA_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 	local function soundName(kind)
@@ -2083,7 +2124,7 @@ local function createFrame()
 
 	-- Gelöschter eigener Vorrat: zurück zum ersten
 	widgets[#widgets + 1] = { Refresh = function()
-		if not chosenKind or S.KINDS[chosenKind.key] ~= chosenKind then chosenKind = kinds[1] end
+		if not chosenKind or S.KINDS[chosenKind.key] ~= chosenKind or not S.ForClass(chosenKind) then chosenKind = kinds()[1] end
 	end }
 
 	-- Links: die Vorräte, je mit Haken zum Einschalten; ein Klick auf den Namen wählt ihn aus.
@@ -2096,7 +2137,7 @@ local function createFrame()
 	addText(supply, L["Click a supply to set it up on the right."], "GameFontDisableSmall", 180, -66)
 	for index = 1, (S and S.BUILT_IN or 0) + (S and S.MAX_CUSTOM or 0) do
 		local y = -90 - (index - 1) * 21
-		local function kindAt() return S.KINDS[index] end
+		local function kindAt() return kinds()[index] end
 		local enable = tip(addCheck(supply, "", 0, y,
 			function() local kind = kindAt(); return kind ~= nil and S.kindSettings(kind).enabled end,
 			function(value)
@@ -2207,7 +2248,7 @@ local function createFrame()
 		local kind = chosenKind
 		confirm(L["Really delete the supply \"%s\"?"]:format(kind.text), function()
 			S.DeleteCustom(kind)
-			chosenKind = kinds[1]
+			chosenKind = kinds()[1]
 			ns.RefreshOptions()
 		end)
 	end), L["Deletes this own supply."])).supplyDelete = true
@@ -2282,7 +2323,9 @@ local function createFrame()
 		L["Only in dungeons, raids, battlegrounds and arenas"], "instanceHide")
 	chosenFlag(L["Hide the text after the last sound"], "hideAfter", -420, L["When the set number of sounds is over, the text disappears too, once the interval has passed. It comes back as soon as the supply runs low again."])
 	-- Nur als: wie bei den Alarmen, mindestens eine Spezialisierung bleibt angehakt
-	addText(supply, L["Specialization"], "GameFontNormalSmall", RX, -448)
+	local specTitle = addText(supply, L["Specialization"], "GameFontNormalSmall", RX, -448)
+	specTitle.visibleIf = isShaman
+	widgets[#widgets + 1] = specTitle
 	for index, key in ipairs(ns.SPECS) do
 		local check = tip(addCheck(supply, ns.SPEC_NAMES[key], RX + (index - 1) * 130, -464,
 			function() return ns.specWanted({ s = chosen() }, key) end,
@@ -2292,6 +2335,7 @@ local function createFrame()
 				ns.RefreshOptions()
 			end), L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /cla spec shows what the addon reads."])
 		check.supplySpec = key
+		check.visibleIf = isShaman
 	end
 
 	-- Unten: was für alle Warnungen gilt
@@ -2466,7 +2510,7 @@ end
 function ns.RefreshOptions(relocate)
 	if not frame then return end
 	-- Nach dem Laden eines Profils kann der gewählte eigene Alarm verschwunden sein.
-	if selected and ns.alerts[selected.key] ~= selected then selected = ns.alerts[1] end
+	if selected and ns.alerts[selected.key] ~= selected then selected = firstAlert() end
 	if view.refreshProfiles then view.refreshProfiles() end
 	if view.refreshLayers then view.refreshLayers() end
 	if relocate then locateSelection() end
@@ -2501,10 +2545,11 @@ end
 
 function ns.ToggleOptions(forceShow)
 	if not ns.db then return end
-	selected = selected or ns.alerts[1]
+	pickAlert()
 	frame = frame or createFrame()
 	if forceShow or not frame:IsShown() then
-		activePage = "alerts"
+		-- Ohne einen Alarm für diese Klasse beginnt das Fenster bei den Vorräten.
+		activePage = hasAlerts() and "alerts" or "supplies"
 		if frame:IsShown() then showPage() else frame:Show() end
 	else
 		frame:Hide()
@@ -2525,14 +2570,15 @@ function createTotemFrame(parent)
 	window:Hide()
 	window:SetSize(690, 600) -- links die Leiste, rechts die Abklingzeiten
 	window:SetPoint("TOPLEFT", parent, "TOPLEFT", CONTENT_X - 16, -26)
-	addText(window, L["Totem bar"], "GameFontNormalLarge", 16, -10)
+	addText(window, isShaman() and L["Totem bar"] or L["Cooldown bar"], "GameFontNormalLarge", 16, -10)
+	local totemOnly = {} -- nur für Schamanen: alles, was die Totem-Plätze betrifft
 
 	local previous = sink
 	sink = { list = totemWidgets, changed = totems.Apply }
 
 	-- Linke Spalte: die Leiste selbst
 	addHeader(window, L["Appearance"], 16, -36, 318)
-	addCheck(window, L["Show totem bar"], 16, -58,
+	addCheck(window, isShaman() and L["Show totem bar"] or L["Show cooldown bar"], 16, -58,
 		function() return t().enabled end,
 		function(value)
 			t().enabled = value
@@ -2545,6 +2591,7 @@ function createTotemFrame(parent)
 		ns.RefreshTotemOptions()
 	end)
 	styleButton.Refresh = function(self) self:SetText(L["Display: "] .. totems.STYLE_NAMES[t().style]) end
+	totemOnly[#totemOnly + 1] = styleButton
 	totemWidgets[#totemWidgets + 1] = styleButton
 
 	local growthButton = addButton(window, "", 156, 178, -88, function()
@@ -2557,6 +2604,7 @@ function createTotemFrame(parent)
 		ns.RefreshTotemOptions()
 	end)
 	growthButton.Refresh = function(self) self:SetText(L["Direction: "] .. totems.GROWTH_NAMES[t().growth]) end
+	totemOnly[#totemOnly + 1] = growthButton
 	addDropdown(growthButton, choicesOf(totems.GROWTH_ORDER, totems.GROWTH_NAMES),
 		function() return t().growth end,
 		function(key)
@@ -2566,47 +2614,48 @@ function createTotemFrame(parent)
 		end)
 	totemWidgets[#totemWidgets + 1] = growthButton
 
-	addSlider(window, "TotemSize", L["Icon size"], 20, -140, 16, 80, 2,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSize", L["Icon size"], 20, -140, 16, 80, 2,
 		function(value) return ("%d"):format(value) end,
 		function() return t().iconSize end,
 		function(value) t().iconSize = value end)
-	addSlider(window, "TotemSpacing", L["Spacing of the slots"], 20, -186, 0, 40, 1,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSpacing", L["Spacing of the slots"], 20, -186, 0, 40, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return t().spacing end,
 		function(value) t().spacing = value end)
-	addSlider(window, "TotemBarWidth", L["Bar width"], 20, -232, 40, 400, 10,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemBarWidth", L["Bar width"], 20, -232, 40, 400, 10,
 		function(value) return ("%d"):format(value) end,
 		function() return t().barWidth end,
 		function(value) t().barWidth = value end)
-	addSlider(window, "TotemAlpha", L["Opacity"], 20, -278, 10, 100, 5,
+	local alphaSlider = addSlider(window, "TotemAlpha", L["Opacity"], 20, -278, 10, 100, 5,
 		function(value) return ("%d %%"):format(value) end,
 		function() return math.floor(t().alpha * 100 + 0.5) end,
 		function(value) t().alpha = value / 100 end)
-	addSlider(window, "TotemFontSize", L["Font size of the totem bar"], 20, -324, 6, 32, 1,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemFontSize", L["Font size of the totem bar"], 20, -324, 6, 32, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return t().fontSize end,
 		function(value) t().fontSize = value end)
 
-	addCheck(window, L["Show totem names"], 16, -350,
+	totemOnly[#totemOnly + 1] = addCheck(window, L["Show totem names"], 16, -350,
 		function() return t().showNames end,
 		function(value)
 			t().showNames = value
 			totems.Apply()
 		end)
-	addCheck(window, L["Show empty slots"], 16, -374,
+	totemOnly[#totemOnly + 1] = addCheck(window, L["Show empty slots"], 16, -374,
 		function() return t().showEmpty end,
 		function(value)
 			t().showEmpty = value
 			totems.Apply()
 		end)
 
-	tip(addCheck(window, L["Lock position"], 16, -398,
+	local lockCheck = tip(addCheck(window, L["Lock position"], 16, -398,
 		function() return t().locked end,
 		function(value)
 			t().locked = value
 			totems.Apply()
 			ns.RefreshTotemOptions()
-		end), L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."])
+		end), isShaman() and L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."]
+			or L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."])
 	local position = addText(window, "", nil, 18, -428, 310)
 	position.Refresh = function(self)
 		local text = t().locked and L["Position X %d, Y %d. While this page is open the bar shows examples and can be dragged with the mouse."]
@@ -2622,15 +2671,15 @@ function createTotemFrame(parent)
 
 	-- Rechte Spalte: Abklingzeiten wichtiger Totems als Symbole an der Leiste
 	local COLUMN = 356
-	addHeader(window, L["Cooldowns at the bar"], COLUMN, -36, 318)
-	addCheck(window, L["Show cooldowns of important totems"], COLUMN, -58,
+	local cdHeader = addHeader(window, L["Cooldowns at the bar"], COLUMN, -36, 318)
+	local cdCheck = addCheck(window, L["Show cooldowns of important totems"], COLUMN, -58,
 		function() return t().cooldowns end,
 		function(value)
 			t().cooldowns = value
 			totems.Apply()
 			ns.RefreshTotemOptions()
 		end)
-	addCheck(window, L["Show hotkeys on the icons"], COLUMN, -82,
+	local keyCheck = addCheck(window, L["Show hotkeys on the icons"], COLUMN, -82,
 		function() return t().hotkeys end,
 		function(value)
 			t().hotkeys = value
@@ -2655,16 +2704,16 @@ function createTotemFrame(parent)
 			ns.RefreshTotemOptions()
 		end)
 	totemWidgets[#totemWidgets + 1] = sideButton
-	addSlider(window, "TotemCooldownSize", L["Size of the icons"], COLUMN + 4, -166, 12, 60, 2,
+	local cdSizeSlider = addSlider(window, "TotemCooldownSize", L["Size of the icons"], COLUMN + 4, -166, 12, 60, 2,
 		function(value) return ("%d"):format(value) end,
 		function() return t().cdSize end,
 		function(value) t().cdSize = value end)
-	addSlider(window, "TotemHotkeySize", L["Font size of the keys"], COLUMN + 4, -212, 0, 32, 1,
+	local keySizeSlider = addSlider(window, "TotemHotkeySize", L["Font size of the keys"], COLUMN + 4, -212, 0, 32, 1,
 		function(value) return value < 6 and L["automatic"] or ("%d"):format(value) end,
 		function() return t().hotkeySize or 0 end,
 		function(value) t().hotkeySize = value < 6 and 0 or value end)
 
-	addText(window, L["Spells, separated by commas (Enter applies):"], nil, COLUMN + 2, -244, 316)
+	local spellsLabel = addText(window, L["Spells, separated by commas (Enter applies):"], nil, COLUMN + 2, -244, 316)
 	local spellBox = addEditBox(window, 308, COLUMN + 2, -260, function(_, text)
 		totems.SetField("cdspells", text) -- leer = wieder die Voreinstellung
 	end)
@@ -2673,7 +2722,36 @@ function createTotemFrame(parent)
 	local known = addText(window, "", nil, COLUMN + 2, -288, 316)
 	known.Refresh = function(self) self:SetText(L["Found in your spellbook: "] .. totems.CooldownSummary() .. ".") end
 	totemWidgets[#totemWidgets + 1] = known
-	addText(window, L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. The row hangs on the totem bar and moves with it."], nil, COLUMN + 2, -344, 316)
+	local info = addText(window, L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. The row hangs on the totem bar and moves with it."], nil, COLUMN + 2, -344, 316)
+
+	-- Andere Klassen: eine reine Abklingzeit-Leiste. Was die Totem-Plätze betrifft,
+	-- fällt weg, der Rest rückt nach oben.
+	if not isShaman() then
+		local function hide(region)
+			region:Hide()
+			if region.label then region.label:Hide() end
+			if region.dropdown then region.dropdown:Hide() end
+		end
+		for _, region in ipairs(totemOnly) do hide(region) end
+		hide(cdCheck)
+		hide(sideButton)
+		local function move(region, x, y)
+			region:ClearAllPoints()
+			region:SetPoint("TOPLEFT", window, "TOPLEFT", x, y)
+		end
+		move(alphaSlider, 20, -100)
+		move(lockCheck, 16, -136)
+		move(position, 18, -166)
+		move(keyCheck, COLUMN, -58)
+		move(cdSizeSlider, COLUMN + 4, -110)
+		move(keySizeSlider, COLUMN + 4, -156)
+		move(spellsLabel, COLUMN + 2, -188)
+		move(spellBox, COLUMN + 2, -204)
+		move(known, COLUMN + 2, -232)
+		move(info, COLUMN + 2, -288)
+		cdHeader:SetText(L["Spells in the bar"])
+		info:SetText(L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."])
+	end
 
 	sink = previous
 	window:SetScript("OnShow", function()
@@ -2697,7 +2775,7 @@ function ns.ToggleTotemOptions(forceShow)
 	if not (ns.db and ns.Totems and ns.Totems.settings) then return end
 	local open = frame and frame:IsShown() and activePage == "totems" and totemFrame and totemFrame:IsShown()
 	if open and not forceShow then return frame:Hide() end
-	selected = selected or ns.alerts[1]
+	pickAlert()
 	frame = frame or createFrame()
 	activePage = "totems"
 	if frame:IsShown() then showPage() else frame:Show() end
@@ -2708,7 +2786,7 @@ end
 function ns.ShowOptionsPage(key, action)
 	if not ns.db then return end
 	if key == "totems" then return ns.ToggleTotemOptions(true) end
-	selected = selected or ns.alerts[1]
+	pickAlert()
 	frame = frame or createFrame()
 	activePage = pages[key] and key or "alerts"
 	if frame:IsShown() then showPage() else frame:Show() end
@@ -2740,7 +2818,8 @@ do
 	text:SetJustifyH("LEFT")
 	text:SetWidth(560)
 	if text.SetWordWrap then text:SetWordWrap(true) end
-	text:SetText(L["Alerts around your character for shamans: Maelstrom Weapon, the shocks, Stormstrike, shield, weapon enchant and more, plus a totem bar and your own alerts. Everything else is set in the window of the addon."])
+	text:SetText(isShaman() and L["Alerts around your character for shamans: Maelstrom Weapon, the shocks, Stormstrike, shield, weapon enchant and more, plus a totem bar and your own alerts. Everything else is set in the window of the addon."]
+		or L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."])
 	local panelButtons = {}
 	local function panelButton(label, x, y, onClick)
 		local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
@@ -2752,7 +2831,7 @@ do
 		return button
 	end
 	local open = panelButton(L["Set up alerts"], 0, -16, function() ns.ToggleOptions(true) end)
-	panelButton(L["Totem bar"], 208, -16, function() ns.ShowOptionsPage("totems") end)
+	panelButton(isShaman() and L["Totem bar"] or L["Cooldown bar"], 208, -16, function() ns.ShowOptionsPage("totems") end)
 	panelButton(L["Profiles & sharing"], 0, -46, function() ns.ShowOptionsPage("profiles") end)
 	panelButton(L["Help & diagnostics"], 208, -46, function() ns.ShowOptionsPage("help") end)
 	panelButton(L["Supplies"], 416, -16, function() ns.ShowOptionsPage("supplies") end)

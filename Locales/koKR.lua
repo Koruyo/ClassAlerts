@@ -1029,3 +1029,22 @@ L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page i
 -- 2.73.0: Bilder aus LibSharedMedia
 L["Other addons"] = "다른 애드온"
 L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "LibSharedMedia로 그림을 제공하는 다른 애드온이 없습니다. 다른 애드온의 그림도 사용자 지정 경로 칸에 경로를 입력하면 쓸 수 있습니다."
+
+-- ClassAlerts 0.2.0: Kern für alle Klassen
+L["Cooldown bar"] = "재사용 대기시간 바"
+L["Show cooldown bar"] = "재사용 대기시간 바 표시"
+L["Spells in the bar"] = "바에 표시할 주문"
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."] = "캐릭터가 아는 주문만 표시됩니다. 밝은 아이콘은 준비됨, 숫자가 있는 회색 아이콘은 아직 재사용 대기 중입니다. 지켜볼 주문을 입력하세요."
+L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "잠금 해제 시 바를 언제든 마우스로 끌 수 있습니다. 잠그면 이 페이지가 열려 있을 때만 가능합니다."
+L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "캐릭터 주위 알림: 버프, 디버프, 주문에 대한 사용자 알림, 재사용 대기시간 바, 소모품 경고. 나머지는 애드온 창에서 설정합니다."
+L["Soul Shards"] = "영혼의 조각"
+L["Few Soul Shards left!"] = "영혼의 조각이 얼마 남지 않았습니다!"
+L["Ammunition"] = "탄약"
+L["Buy ammunition!"] = "탄약을 사세요!"
+L["Class"] = "직업"
+L["Only for %s"] = "%s 전용"
+L["Your own alerts belong to the class you created them on: on characters of other classes they stay invisible and are not listed here. Unchecked, the alert works for every class."] = "사용자 알림은 만든 직업에 속합니다. 다른 직업 캐릭터에서는 보이지 않고 이 목록에도 나오지 않습니다. 체크를 해제하면 모든 직업에서 작동합니다."
+L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."] = "기본 알림은 아직 주술사 전용입니다. 사용자 알림, 소모품 경고, 재사용 대기시간 바는 모든 직업에서 작동합니다."
+L["Cooldown bar: enabled %s, position %d/%d."] = "재사용 대기시간 바: 켜짐 %s, 위치 %d/%d."
+L["Warns when you carry at most this many Soul Shards."] = "영혼의 조각이 이 개수 이하로 남으면 경고합니다."
+L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "장착한 탄약이 부족해지면 경고합니다. 탄약을 장착하지 않으면 없는 것으로 칩니다."

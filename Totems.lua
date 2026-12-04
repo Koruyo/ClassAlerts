@@ -19,6 +19,7 @@ local Totems = {}
 ns.Totems = Totems
 
 local ART = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\Art\\"
+local SAMPLE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark" -- Beispiel in der Abklingzeit-Leiste anderer Klassen
 
 -- Reihenfolge der Totem-Plätze im klassischen Spiel. "art" ist das gemalte
 -- Totem, das einen leeren Platz und die Beispiele beim Platzieren darstellt.
@@ -91,7 +92,12 @@ local function isSecret(value)
 	return issecretvalue ~= nil and issecretvalue(value) or false
 end
 
+-- Totems hat nur der Schamane. Andere Klassen bekommen dieselbe Leiste als
+-- reine Abklingzeit-Leiste: ohne Totem-Plätze, nur mit der Reihe der Zauber.
+local withTotems = true
+
 local function slotCount()
+	if not withTotems then return 0 end
 	local count = (GetNumTotemSlots and GetNumTotemSlots()) or MAX_TOTEMS or 4
 	if isSecret(count) or type(count) ~= "number" or count < 1 then count = 4 end
 	return math.min(count, #ELEMENTS)
@@ -175,6 +181,13 @@ local function layout()
 	local stepY = horizontal and 0 or (slotHeight + spacing)
 	local totalWidth = slotWidth + stepX * (count - 1)
 	local totalHeight = slotHeight + stepY * (count - 1)
+	if count == 0 then
+		-- reine Abklingzeit-Leiste: Die Leiste ist so groß wie ihre Reihe.
+		local n = math.max(#cdSpells, 1)
+		local length = n * settings.cdSize + (n - 1) * CD_GAP
+		local across = settings.cdSide == "LEFT" or settings.cdSide == "RIGHT"
+		totalWidth, totalHeight = across and settings.cdSize or length, across and length or settings.cdSize
+	end
 
 	frame:SetSize(totalWidth, totalHeight)
 	frame:ClearAllPoints()
@@ -285,7 +298,9 @@ local function refreshCooldownSpells()
 		end
 		-- Beim Platzieren ohne bekannten Zauber: drei Beispiele, damit man die Reihe sieht
 		if unlocked and #list == 0 then
-			for index = 2, 4 do list[#list + 1] = { sample = index, name = ELEMENTS[index].name, icon = ELEMENTS[index].art } end
+			for index = 2, 4 do
+				list[#list + 1] = { sample = index, name = ELEMENTS[index].name, icon = withTotems and ELEMENTS[index].art or SAMPLE_ICON }
+			end
 		end
 	end
 	local changed = #list ~= #cdSpells
@@ -340,7 +355,14 @@ local function layoutCooldowns()
 			local along = (index - 1) * (size + CD_GAP) - (total - size) / 2
 			icon:SetSize(size, size)
 			icon:ClearAllPoints()
-			if side == "TOP" then
+			if not withTotems then
+				-- ohne Totems liegt die Reihe in der Leiste selbst, waagerecht oder senkrecht
+				if side == "LEFT" or side == "RIGHT" then
+					icon:SetPoint("CENTER", frame, "CENTER", 0, -along)
+				else
+					icon:SetPoint("CENTER", frame, "CENTER", along, 0)
+				end
+			elseif side == "TOP" then
 				icon:SetPoint("BOTTOM", frame, "TOP", along, CD_OFFSET)
 			elseif side == "LEFT" then
 				icon:SetPoint("RIGHT", frame, "LEFT", -CD_OFFSET, -along)
@@ -364,7 +386,7 @@ local function layoutCooldowns()
 	end
 	-- Der Hinweis beim Verschieben rückt über eine Reihe, die oben hängt.
 	frame.label:ClearAllPoints()
-	frame.label:SetPoint("BOTTOM", frame, "TOP", 0, 6 + ((side == "TOP" and count > 0) and (size + CD_OFFSET) or 0))
+	frame.label:SetPoint("BOTTOM", frame, "TOP", 0, 6 + ((withTotems and side == "TOP" and count > 0) and (size + CD_OFFSET) or 0))
 end
 
 -- Läuft für den Zauber eine echte Abklingzeit? Die globale Abklingzeit zählt
@@ -578,7 +600,8 @@ end
 
 function Totems.Update()
 	if not frame then return end
-	local visible = (settings.enabled and ns.state.isShaman) or unlocked
+	-- Ohne Totems und ohne Zauber in der Reihe gäbe es nichts zu sehen.
+	local visible = (settings.enabled and (withTotems or #cdSpells > 0)) or unlocked
 	frame:SetShown(visible and true or false)
 	if not visible then return end
 	for index = 1, slotCount() do updateSlot(index) end
@@ -635,8 +658,19 @@ function Totems.IsUnlocked() return unlocked end
 -------------------------------------------------------------------------------
 
 function Totems.Init(db)
-	db.totems = type(db.totems) == "table" and db.totems or {}
-	settings = db.totems
+	withTotems = ns.state.class == "SHAMAN"
+	Totems.withTotems = withTotems
+	if withTotems then
+		db.totems = type(db.totems) == "table" and db.totems or {}
+		settings = db.totems
+	else
+		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste, ab Werk ohne Zauber.
+		DEFAULTS.cdSpells = ""
+		local class = ns.state.class or "OTHER"
+		db.classBars = type(db.classBars) == "table" and db.classBars or {}
+		db.classBars[class] = type(db.classBars[class]) == "table" and db.classBars[class] or {}
+		settings = db.classBars[class]
+	end
 	for key, value in pairs(DEFAULTS) do
 		if settings[key] == nil or type(settings[key]) ~= type(value) then settings[key] = value end
 	end
@@ -795,6 +829,11 @@ function Totems.SetField(field, value)
 end
 
 function Totems.Status()
+	if not withTotems then
+		ns.msg(L["Cooldown bar: enabled %s, position %d/%d."], settings.enabled and L["yes"] or L["no"], settings.x, settings.y)
+		ns.msg(L["  Cooldowns: %s."], Totems.CooldownSummary())
+		return
+	end
 	local active = {}
 	for index = 1, slotCount() do
 		local has = false

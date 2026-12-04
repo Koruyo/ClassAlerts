@@ -1015,3 +1015,22 @@ L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page i
 -- 2.73.0: Bilder aus LibSharedMedia
 L["Other addons"] = "Autres addons"
 L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "Aucun autre addon ne propose d'images via LibSharedMedia. Une image d'un autre addon reste utilisable : saisissez son chemin dans le champ du chemin personnalisé."
+
+-- ClassAlerts 0.2.0: Kern für alle Klassen
+L["Cooldown bar"] = "Barre de recharges"
+L["Show cooldown bar"] = "Afficher la barre de recharges"
+L["Spells in the bar"] = "Sorts de la barre"
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."] = "Seuls les sorts connus de votre personnage sont affichés. Une icône claire signifie prêt, une grise avec un nombre est encore en recharge. Saisissez les sorts dont vous voulez suivre la recharge."
+L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Déverrouillée, la barre peut être déplacée à la souris à tout moment. Verrouillée, seulement tant que cette page est ouverte."
+L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Des alertes autour de votre personnage : vos propres alertes pour les buffs, débuffs et sorts, une barre de recharges et des avertissements de provisions. Le reste se règle dans la fenêtre de l'addon."
+L["Soul Shards"] = "Fragments d'âme"
+L["Few Soul Shards left!"] = "Presque plus de fragments d'âme !"
+L["Ammunition"] = "Munitions"
+L["Buy ammunition!"] = "Achetez des munitions !"
+L["Class"] = "Classe"
+L["Only for %s"] = "Seulement pour %s"
+L["Your own alerts belong to the class you created them on: on characters of other classes they stay invisible and are not listed here. Unchecked, the alert works for every class."] = "Vos alertes appartiennent à la classe sur laquelle vous les avez créées : sur les personnages d'autres classes elles restent invisibles et n'apparaissent pas ici. Décochée, l'alerte vaut pour toutes les classes."
+L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."] = "Les alertes intégrées n'existent pour l'instant que pour les chamans. Vos propres alertes, les provisions et la barre de recharges fonctionnent pour toutes les classes."
+L["Cooldown bar: enabled %s, position %d/%d."] = "Barre de recharges : activée %s, position %d/%d."
+L["Warns when you carry at most this many Soul Shards."] = "Avertit dès que vous portez au plus ce nombre de fragments d'âme."
+L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "Avertit quand les munitions équipées s'épuisent. Sans munitions équipées, elles comptent comme vides."

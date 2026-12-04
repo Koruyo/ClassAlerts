@@ -1028,3 +1028,22 @@ L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page i
 -- 2.73.0: Bilder aus LibSharedMedia
 L["Other addons"] = "其他插件"
 L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "没有其他插件通过 LibSharedMedia 提供图片。仍可使用其他插件的图片：在自定义路径栏中输入其路径。"
+
+-- ClassAlerts 0.2.0: Kern für alle Klassen
+L["Cooldown bar"] = "冷却条"
+L["Show cooldown bar"] = "显示冷却条"
+L["Spells in the bar"] = "条中的法术"
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."] = "只显示角色已学会的法术。亮色图标表示就绪，带数字的灰色图标表示仍在冷却。请输入想要关注冷却的法术。"
+L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "未锁定时，可随时用鼠标拖动该条。锁定后，仅在此页面打开时可拖动。"
+L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "角色周围的提示：自定义的增益、减益和法术提示，冷却条以及补给提醒。其余设置在插件窗口中完成。"
+L["Soul Shards"] = "灵魂碎片"
+L["Few Soul Shards left!"] = "灵魂碎片快用完了！"
+L["Ammunition"] = "弹药"
+L["Buy ammunition!"] = "去买弹药！"
+L["Class"] = "职业"
+L["Only for %s"] = "仅限%s"
+L["Your own alerts belong to the class you created them on: on characters of other classes they stay invisible and are not listed here. Unchecked, the alert works for every class."] = "自定义提示属于创建它时的职业：在其他职业的角色上不可见，也不会列在这里。取消勾选则对所有职业生效。"
+L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."] = "内置提示目前只有萨满祭司可用。自定义提示、补给提醒和冷却条适用于所有职业。"
+L["Cooldown bar: enabled %s, position %d/%d."] = "冷却条：启用 %s，位置 %d/%d。"
+L["Warns when you carry at most this many Soul Shards."] = "当灵魂碎片不超过这个数量时提醒。"
+L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."] = "装备的弹药快用完时提醒。没有装备弹药时视为已用完。"

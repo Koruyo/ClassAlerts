@@ -12,7 +12,7 @@ name, so both addons can be installed side by side (`/cla` instead of `/sha`, ow
 
 ## Plan
 
-1. Open the core to every class: own alerts, supply warnings and a cooldown bar.
+1. Open the core to every class: own alerts, supply warnings and a cooldown bar. *(0.2.0)*
 2. One class after another: built-in alerts, graphics in all styles and a class bar.
 3. A first release once two or three classes are done.
 

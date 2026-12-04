@@ -115,6 +115,20 @@ local TOTEMS = {
 -- Abfragen beim Spiel
 -------------------------------------------------------------------------------
 
+-- Klassen, die Mana haben: nur sie brauchen Wasser und Manatränke.
+local MANA_CLASSES = { SHAMAN = true, MAGE = true, PRIEST = true, WARLOCK = true, DRUID = true, PALADIN = true, HUNTER = true }
+-- Klassen, die Wetz- und Gewichtssteine auf ihre Waffe tun. Schurken nehmen Gifte.
+local STONE_CLASSES = { SHAMAN = true, WARRIOR = true, PALADIN = true }
+local SOUL_SHARD = 6265
+local AMMO_SLOT = 0 -- der Platz für Pfeile und Kugeln
+local AMMO_ICON = 2512 -- Raue Pfeile, falls keine Munition angelegt ist
+
+local function playerClass()
+	if not UnitClass then return nil end
+	local _, class = UnitClass("player")
+	return class
+end
+
 local function plainNumber(value)
 	if type(value) ~= "number" then return nil end
 	if issecretvalue and issecretvalue(value) then return nil end
@@ -212,7 +226,8 @@ local function weaponSupply(invSlot)
 	if not ok or classID ~= 2 then return nil end
 	local melee = BLADES[subclassID] and "sharp" or BLUNT[subclassID] and "blunt"
 	if not melee then return nil end
-	local spec = ns.currentSpec and ns.currentSpec()
+	-- Öle statt Steinen kennt das Addon nur für die Spezialisierungen des Schamanen.
+	local spec = playerClass() == "SHAMAN" and ns.currentSpec and ns.currentSpec()
 	if spec == "elemental" then return invSlot == 16 and "wizard" or nil end
 	if spec == "restoration" then return invSlot == 16 and "mana" or nil end
 	return melee
@@ -263,12 +278,12 @@ end
 Supplies.KINDS = {
 	{
 		key = "water", icon = 159, label = L["Water"], text = L["Buy water!"], sound = "water_buy.ogg", color = { 0.35, 0.75, 1 },
-		enabled = true, at = 18, max = 100, step = 1,
+		classes = MANA_CLASSES, enabled = true, at = 18, max = 100, step = 1,
 		measure = function(level) return countFor(DRINKS, LADDER.water, level) end,
 	},
 	{
 		key = "ankh", icon = 17030, label = L["Ankh"], text = L["Buy ankh!"], sound = "ankh_buy.ogg", color = { 1, 0.8, 0.25 },
-		enabled = true, at = 2, max = 10, step = 1,
+		classes = { SHAMAN = true }, enabled = true, at = 2, max = 10, step = 1,
 		measure = function(level)
 			if level < REINCARNATION_LEVEL then return nil end
 			return itemCount(ANKH)
@@ -281,7 +296,7 @@ Supplies.KINDS = {
 	},
 	{
 		key = "mana", icon = 3827, label = L["Mana potions"], text = L["Buy mana potions!"], sound = "mana_buy.ogg", color = { 0.45, 0.55, 1 },
-		enabled = true, at = 2, max = 20, step = 1,
+		classes = MANA_CLASSES, enabled = true, at = 2, max = 20, step = 1,
 		measure = function(level) return countFor(MANA, LADDER.mana, level) end,
 	},
 	{
@@ -296,7 +311,7 @@ Supplies.KINDS = {
 	},
 	{
 		key = "totems", icon = 5175, label = L["Totems"], text = L["Totems missing!"], sound = "totems_missing.ogg", color = { 0.45, 1, 0.45 },
-		enabled = true, missing = true,
+		classes = { SHAMAN = true }, enabled = true, missing = true,
 		measure = function(level)
 			local absent, needed = {}, false
 			for _, totem in ipairs(TOTEMS) do
@@ -338,7 +353,7 @@ Supplies.KINDS = {
 	{
 		-- Wetzsteine, Gewichtssteine (und Öle): nur dort, wo es darauf ankommt
 		key = "stones", icon = 12404, label = L["Weapon stones"], text = L["Apply a weapon stone!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
-		enabled = true, missing = true, instanceOnly = true, poll = true,
+		classes = STONE_CLASSES, enabled = true, missing = true, instanceOnly = true, poll = true,
 		measure = function()
 			if not ns.weaponStone then return nil end
 			local absent, armed, info = {}, false, nil
@@ -360,7 +375,7 @@ Supplies.KINDS = {
 	{
 		-- Nachschub dafür: zählt, was zur angelegten Waffe und zur Spezialisierung passt
 		key = "weaponstock", icon = 12404, label = L["Weapon stone supply"], text = L["Buy weapon stones!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
-		enabled = true, at = 2, max = 40, step = 1,
+		classes = STONE_CLASSES, enabled = true, at = 2, max = 40, step = 1,
 		measure = function(level)
 			local best, seen
 			for _, slot in ipairs({ 16, 17 }) do
@@ -376,6 +391,22 @@ Supplies.KINDS = {
 			end
 			if not best then return nil end
 			return best.total, best.family.label, best.older, { text = best.family.text, icon = best.family.icon, label = best.family.label }
+		end,
+	},
+	{
+		-- Hexenmeister: Seelensplitter für Seelenstein, Gesundheitsstein und Beschwörungen
+		key = "shards", icon = SOUL_SHARD, label = L["Soul Shards"], text = L["Few Soul Shards left!"], sound = "gong.ogg", color = { 0.75, 0.45, 1 },
+		classes = { WARLOCK = true }, enabled = true, at = 3, max = 30, step = 1,
+		measure = function() return itemCount(SOUL_SHARD) end,
+	},
+	{
+		-- Jäger: die angelegte Munition. Ohne angelegte Munition zählt sie als leer.
+		key = "ammo", icon = AMMO_ICON, label = L["Ammunition"], text = L["Buy ammunition!"], sound = "pop.ogg", color = { 0.85, 0.7, 0.45 },
+		classes = { HUNTER = true }, enabled = true, at = 200, max = 2000, step = 50,
+		measure = function()
+			local id = GetInventoryItemID and GetInventoryItemID("player", AMMO_SLOT)
+			if not plainNumber(id) then return 0 end
+			return itemCount(id), nil, nil, { icon = id }
 		end,
 	},
 }
@@ -610,9 +641,26 @@ end
 Supplies.kindSettings = kindSettings
 
 -- Stand eines Vorrats: { kind, value, detail, applies, low }
+-- Gilt dieser Vorrat für die gespielte Klasse?
+function Supplies.ForClass(kind)
+	if not kind.classes then return true end
+	local class = playerClass()
+	return class == nil or kind.classes[class] == true
+end
+
+-- Die Vorräte, die für die gespielte Klasse gelten, in ihrer Reihenfolge
+function Supplies.ShownKinds()
+	local list = {}
+	for _, kind in ipairs(Supplies.KINDS) do
+		if Supplies.ForClass(kind) then list[#list + 1] = kind end
+	end
+	return list
+end
+
 function Supplies.Check(kind)
 	local level = playerLevel()
-	local value, extra, older, info = kind.measure(level)
+	local value, extra, older, info
+	if Supplies.ForClass(kind) then value, extra, older, info = kind.measure(level) end
 	local stored = kindSettings(kind)
 	local entry = { kind = kind, value = value, detail = extra, older = older, info = info, applies = value ~= nil }
 	if value ~= nil and stored.enabled then
@@ -627,12 +675,6 @@ function Supplies.Check(kind)
 		end
 	end
 	return entry
-end
-
-local function isShaman()
-	if not UnitClass then return false end
-	local _, class = UnitClass("player")
-	return class == "SHAMAN"
 end
 
 local HIDDEN_INSTANCES = { party = true, raid = true, pvp = true, arena = true, scenario = true }
@@ -653,7 +695,7 @@ end
 
 -- Darf gerade gewarnt werden? Ohne "kind" nur das, was für alle Vorräte gilt.
 function Supplies.Allowed(kind)
-	if not (settings and ready and isShaman()) then return false end
+	if not (settings and ready) then return false end
 	if UnitIsDeadOrGhost then
 		local ok, dead = pcall(UnitIsDeadOrGhost, "player")
 		if ok and dead == true then return false end
@@ -829,10 +871,11 @@ function Supplies.Update()
 	active = next(wasLow) ~= nil
 	local preview = unlocked or (testUntil and now < testUntil)
 	if preview and #shown == 0 then
-		for _, kind in ipairs(Supplies.KINDS) do
+		local kinds = Supplies.ShownKinds()
+		for _, kind in ipairs(kinds) do
 			if kindSettings(kind).enabled then shown[#shown + 1] = Supplies.Check(kind) end
 		end
-		if #shown == 0 then shown[1] = Supplies.Check(Supplies.KINDS[1]) end
+		if #shown == 0 and kinds[1] then shown[1] = Supplies.Check(kinds[1]) end
 	end
 
 	local width = 200
@@ -909,7 +952,7 @@ function Supplies.IsUnlocked() return unlocked end
 function Supplies.Test()
 	testUntil = (GetTime and GetTime() or 0) + 6
 	Supplies.Update()
-	for _, kind in ipairs(Supplies.KINDS) do
+	for _, kind in ipairs(Supplies.ShownKinds()) do
 		if kindSettings(kind).enabled then
 			playKind(kind)
 			break
@@ -1078,7 +1121,7 @@ end
 local function printStatus()
 	local msg = ns.msg or print
 	msg(L["Supplies: sounds %s, pulsing %s."], settings.sound and L["on"] or L["off"], settings.pulse and L["on"] or L["off"])
-	for _, kind in ipairs(Supplies.KINDS) do
+	for _, kind in ipairs(Supplies.ShownKinds()) do
 		local entry, stored = Supplies.Check(kind), kindSettings(kind)
 		local state
 		if not stored.enabled then
