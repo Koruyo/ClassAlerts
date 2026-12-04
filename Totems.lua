@@ -32,7 +32,7 @@ local ELEMENTS = {
 
 local DEFAULTS = {
 	enabled = true,
-	x = 0, y = -364, -- Mitte der Leiste, Abstand von der Bildschirmmitte
+	x = 0, y = -369, -- Mitte der Leiste, Abstand von der Bildschirmmitte
 	style = "icons", -- "icons" = Symbole in einer Reihe, "bars" = Balken untereinander
 	growth = "RIGHT", -- Reihenfolge der Plätze: RIGHT, LEFT, DOWN, UP
 	iconSize = 36,
@@ -46,23 +46,24 @@ local DEFAULTS = {
 	cdSize = 32,
 	cdSide = "TOP", -- wo die Symbole an der Leiste hängen: BOTTOM, TOP, LEFT, RIGHT
 	-- Namen aus dem Zauberbuch, durch Komma getrennt. Unbekannte Zauber bleiben weg.
-	cdSpells = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"],
+	cdSpells = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"] .. ", " .. L["Nature's Swiftness"],
 	hotkeys = true, -- die Taste des Zaubers auf den Symbolen der Abklingzeit-Reihe zeigen
 	hotkeySize = 0, -- Schriftgröße dieser Tasten (0 = passend zur Symbolgröße)
-	locked = false, -- gesperrt lässt sich die Leiste nur verschieben, solange ihre Seite offen ist
+	locked = true, -- gesperrt lässt sich die Leiste nur verschieben, solange ihre Seite offen ist
 }
 
--- In anderen Sprachen als Deutsch und Englisch kommen die Namen der drei
--- Totems aus dem Spiel selbst (über ihre IDs), damit die Reihe sicher gefunden wird.
+-- In anderen Sprachen als Deutsch und Englisch kommen die Namen der drei Totems
+-- und der Schnelligkeit der Natur aus dem Spiel selbst (über ihre IDs), damit die
+-- Reihe sicher gefunden wird.
 do
 	local lookup = C_Spell and C_Spell.GetSpellName
 	if lookup and ns.locale ~= "deDE" and ns.locale ~= "enUS" and ns.locale ~= "enGB" then
 		local names = {}
-		for _, id in ipairs({ 8177, 2484, 16190 }) do
+		for _, id in ipairs({ 8177, 2484, 16190, 16188 }) do
 			local ok, name = pcall(lookup, id)
 			if ok and type(name) == "string" and name ~= "" then names[#names + 1] = name end
 		end
-		if #names == 3 then DEFAULTS.cdSpells = table.concat(names, ", ") end
+		if #names == 4 then DEFAULTS.cdSpells = table.concat(names, ", ") end
 	end
 end
 
@@ -664,12 +665,25 @@ function Totems.Init(db)
 		db.totems = type(db.totems) == "table" and db.totems or {}
 		settings = db.totems
 	else
-		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste, ab Werk ohne Zauber.
-		DEFAULTS.cdSpells = ""
+		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste. Ab Werk zeigt sie die
+		-- wichtigen Abklingzeiten der Klasse (ns.CLASS_COOLDOWNS in Classes.lua),
+		-- soweit der Charakter sie kennt. Die Namen liefert das Spiel aus den IDs.
 		local class = ns.state.class or "OTHER"
+		local names = {}
+		local lookup = C_Spell and C_Spell.GetSpellName
+		for _, id in ipairs((lookup and ns.CLASS_COOLDOWNS and ns.CLASS_COOLDOWNS[class]) or {}) do
+			local ok, name = pcall(lookup, id)
+			if ok and type(name) == "string" and name ~= "" and not isSecret(name) then names[#names + 1] = name end
+		end
+		DEFAULTS.cdSpells = table.concat(names, ", ")
 		db.classBars = type(db.classBars) == "table" and db.classBars or {}
 		db.classBars[class] = type(db.classBars[class]) == "table" and db.classBars[class] or {}
 		settings = db.classBars[class]
+		-- Bis 0.2.2 war die Leiste ab Werk leer: Wer nichts eingetragen hat, bekommt einmalig die Zauber der Klasse.
+		if #names > 0 then
+			if settings.cdSpells == "" and settings.cdRevision == nil then settings.cdSpells = nil end
+			settings.cdRevision = 1
+		end
 	end
 	for key, value in pairs(DEFAULTS) do
 		if settings[key] == nil or type(settings[key]) ~= type(value) then settings[key] = value end

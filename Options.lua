@@ -37,6 +37,7 @@ local SOUND_HINT = {
 	weapon = L["\"When it ends\" plays a sound as soon as a checked weapon loses its enchant."],
 	active = L["Both sounds are played by the game itself: as soon as the aura appears or as soon as it ends. This also works in combat."],
 	ready = L["\"When ready\" plays the sound at the moment the spell is really ready and all conditions are met. The lead time does not bring the sound forward."],
+	pet = L["\"When it ends\" plays a sound as soon as your pet is gone."],
 }
 
 local frame
@@ -51,8 +52,10 @@ local totemFrame, createTotemFrame -- weiter unten
 local function cur() return selected.s end
 
 -- Alarme anderer Klassen stehen nicht in der Liste und werden nicht gewählt.
+local function viewClass() return (ns.viewClass and ns.viewClass()) or (ns.state and ns.state.class) end
 local function visibleAlert(alert)
-	return alert ~= nil and (alert.def.class == nil or ns.state.class == nil or alert.def.class == ns.state.class)
+	local class = viewClass()
+	return alert ~= nil and (alert.def.class == nil or class == nil or alert.def.class == class)
 end
 local function firstAlert() return ns.sortedAlerts()[1] or ns.alerts[1] end
 local function hasAlerts() return ns.sortedAlerts()[1] ~= nil end
@@ -67,6 +70,39 @@ local function isShaman()
 		class = own
 	end
 	return class == "SHAMAN"
+end
+
+-- Auf Klassen ohne Totems ist die Leiste eine Abklingzeit-Leiste. Die Hilfetexte
+-- nennen sie beim Namen; statt jeden Satz ein zweites Mal zu übersetzen, wird
+-- dort nur dieser Name getauscht.
+local BAR_WORDS = {
+	enUS = { { "totem bar", "cooldown bar" } },
+	deDE = { { "Totem-Leiste", "Abklingzeit-Leiste" } },
+	frFR = { { "barre de totems", "barre de recharges" } },
+	esES = { { "barra de tótems", "barra de reutilización" } },
+	itIT = { { "barra dei totem", "barra dei tempi di recupero" } },
+	ptBR = { { "barra de totens", "barra de recargas" } },
+	ruRU = { { "панели тотемов", "панели восстановления" }, { "панель тотемов", "панель восстановления" } },
+	koKR = { { "토템 바", "재사용 대기시간 바" } },
+	zhCN = { { "图腾栏", "冷却条" } },
+	zhTW = { { "圖騰列", "冷卻條" } },
+}
+BAR_WORDS.esMX = BAR_WORDS.esES
+function ns.barText(text)
+	if isShaman() or type(text) ~= "string" then return text end
+	for _, pair in ipairs(BAR_WORDS[ns.locale] or BAR_WORDS.enUS) do
+		local from, result = 1, {}
+		while true do
+			local first, last = text:find(pair[1], from, true)
+			if not first then break end
+			result[#result + 1] = text:sub(from, first - 1)
+			result[#result + 1] = pair[2]
+			from = last + 1
+		end
+		result[#result + 1] = text:sub(from)
+		text = table.concat(result)
+	end
+	return text
 end
 
 local function changed()
@@ -321,9 +357,34 @@ local function refreshShared()
 end
 
 -- Alle Kategorien des Bild-Browsers: die eigenen und zuletzt die anderer Addons.
+local classCategories
 local function textureCategories()
+	local class = viewClass()
+	if not classCategories or classCategories.class ~= class then
+		classCategories = { class = class }
+		for index, category in ipairs(ns.TEXTURE_CATEGORIES) do
+			local own, general, others = {}, {}, {}
+			for _, key in ipairs(category.keys) do
+				local owner = ns.TEXTURES[key] and ns.TEXTURES[key].class
+				if owner == nil then
+					general[#general + 1] = key
+				elseif class == nil or owner == class then
+					own[#own + 1] = key
+				else
+					others[owner] = others[owner] or {}
+					table.insert(others[owner], key)
+				end
+			end
+			for _, key in ipairs(general) do own[#own + 1] = key end
+			-- Die Bilder der übrigen Klassen stehen dahinter, Klasse für Klasse: Wer mag, nimmt auch sie.
+			for _, other in ipairs(ns.CLASS_ORDER or {}) do
+				for _, key in ipairs(others[other] or {}) do own[#own + 1] = key end
+			end
+			classCategories[index] = { name = category.name, keys = own }
+		end
+	end
 	local list = {}
-	for index, category in ipairs(ns.TEXTURE_CATEGORIES) do list[index] = category end
+	for index, category in ipairs(classCategories) do list[index] = category end
 	list[#list + 1] = sharedCategory
 	return list
 end
@@ -351,6 +412,53 @@ local function locateSelection()
 	end
 end
 
+-- Große Vorschau: Unter der Maus zeigt der Bild-Browser das Bild noch einmal
+-- groß neben der Miniatur, in denselben Farben und derselben Überblendung.
+local ZOOM = 224
+local zoomFrame
+local function showZoom(thumb)
+	local preset = textureEntry(thumb.key)
+	if not preset then return end
+	if not zoomFrame then
+		zoomFrame = CreateFrame("Frame", nil, UIParent)
+		zoomFrame:SetSize(ZOOM + 12, ZOOM + 12)
+		zoomFrame:SetFrameStrata("TOOLTIP")
+		zoomFrame:SetClampedToScreen(true)
+		zoomFrame:EnableMouse(false)
+		local edge = zoomFrame:CreateTexture(nil, "BACKGROUND")
+		edge:SetAllPoints(zoomFrame)
+		edge:SetColorTexture(1, 0.82, 0, 0.9)
+		local back = zoomFrame:CreateTexture(nil, "BORDER")
+		back:SetPoint("TOPLEFT", zoomFrame, "TOPLEFT", 2, -2)
+		back:SetPoint("BOTTOMRIGHT", zoomFrame, "BOTTOMRIGHT", -2, 2)
+		back:SetColorTexture(0.04, 0.05, 0.08, 1)
+		zoomFrame.texture = zoomFrame:CreateTexture(nil, "ARTWORK")
+		zoomFrame.texture:SetPoint("TOPLEFT", zoomFrame, "TOPLEFT", 6, -6)
+		zoomFrame.texture:SetPoint("BOTTOMRIGHT", zoomFrame, "BOTTOMRIGHT", -6, 6)
+		view.zoom = zoomFrame
+	end
+	local settings = cur()
+	zoomFrame.texture:SetTexture(preset.path)
+	zoomFrame.texture:SetBlendMode(preset.blend or (settings.additive and "ADD" or "BLEND"))
+	if preset.colored then
+		zoomFrame.texture:SetVertexColor(1, 1, 1, 1)
+	else
+		zoomFrame.texture:SetVertexColor(settings.color[1], settings.color[2], settings.color[3], 1)
+	end
+	-- rechts neben der Miniatur, in den rechten Spalten links davon: So verdeckt sie das Raster am wenigsten
+	zoomFrame:ClearAllPoints()
+	if (thumb.column or 0) >= math.ceil(COLUMNS / 2) then
+		zoomFrame:SetPoint("RIGHT", thumb, "LEFT", -10, 0)
+	else
+		zoomFrame:SetPoint("LEFT", thumb, "RIGHT", 10, 0)
+	end
+	zoomFrame.key, zoomFrame.owner = thumb.key, thumb
+	zoomFrame:Show()
+end
+local function hideZoom()
+	if zoomFrame then zoomFrame:Hide() end
+end
+
 local function addTextureBrowser(parent, x, y)
 	local categoryButtons = {}
 	local categories = textureCategories()
@@ -369,6 +477,7 @@ local function addTextureBrowser(parent, x, y)
 		local column, row = (slot - 1) % COLUMNS, math.floor((slot - 1) / COLUMNS)
 		local thumb = CreateFrame("Button", nil, parent)
 		thumb:SetSize(THUMB, THUMB)
+		thumb.column = column
 		thumb:SetPoint("TOPLEFT", parent, "TOPLEFT", x + 2 + column * (THUMB + THUMB_GAP), gridY - row * (THUMB + THUMB_GAP))
 
 		thumb.selected = thumb:CreateTexture(nil, "BACKGROUND")
@@ -392,14 +501,21 @@ local function addTextureBrowser(parent, x, y)
 		end)
 		thumb:SetScript("OnEnter", function(self)
 			local preset = textureEntry(self.key)
+			showZoom(self)
 			if not (GameTooltip and preset) then return end
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(preset.name)
+			if preset.class and preset.class ~= viewClass() then GameTooltip:AddLine(ns.className(preset.class), 0.7, 0.7, 0.7, true) end
 			if sharedEntries[self.key] then GameTooltip:AddLine(self.key, 0.7, 0.7, 0.7, true) end
 			GameTooltip:Show()
 		end)
 		thumb:SetScript("OnLeave", function()
+			hideZoom()
 			if GameTooltip then GameTooltip:Hide() end
+		end)
+		-- verschwindet die Miniatur unter der Maus (Blättern, Fenster zu), geht die Vorschau mit
+		thumb:SetScript("OnHide", function(self)
+			if zoomFrame and zoomFrame.owner == self then hideZoom() end
 		end)
 		thumbs[slot] = thumb
 	end
@@ -622,11 +738,35 @@ local KIND_DESCRIPTIONS = {
 	ready = L["Custom alert: appears as soon as the spell is ready."],
 }
 
+-- Der Satz im Kopf der Seite. Die Alarme der Klassen (Classes.lua) bekommen
+-- ihn aus ihrer Art und dem Namen ihres Zaubers.
+local function describe(alert)
+	local def = alert.def
+	if DESCRIPTIONS[alert.key] then return DESCRIPTIONS[alert.key] end
+	if def.custom or not def.noteName then return KIND_DESCRIPTIONS[def.kind] or "" end
+	local kind, text = def.kind, nil
+	if kind == "weapon" then
+		text = L["Warns while a weapon carries no poison."]
+	elseif kind == "pet" then
+		text = L["Warns while your pet or demon is missing or dead."]
+	elseif kind == "ready" then
+		text = def.defaults.needCasting and L["%s: appears as soon as your target casts something that can be interrupted and the spell is ready."]
+			or def.strictUsable and L["%s: appears as soon as it can be used."]
+			or L["%s: appears as soon as it is ready."]
+	elseif kind == "missing" then
+		text = def.unit == "target" and L["%s: reminds you while it is missing on your target."] or L["%s: warns while it is missing on you."]
+	else
+		text = L["%s: shows while it is active."]
+	end
+	return (text:gsub("%%s", (def.noteName:gsub("%%", "%%%%"))))
+end
+
 -- Zustand eines Alarms für den Punkt in der Liste
 local STATE_COLORS = {
 	on = { 0.25, 0.9, 0.35 },
 	unknown = { 0.95, 0.75, 0.2 },
 	spec = { 0.95, 0.75, 0.2 },
+	other = { 0.35, 0.7, 1 },
 	off = { 0.4, 0.4, 0.4 },
 	class = { 0.4, 0.4, 0.4 },
 }
@@ -635,11 +775,16 @@ local STATE_TEXT = {
 	unknown = L["Switched on, but the spell is not in your spellbook. The alert therefore stays invisible."],
 	spec = L["Switched on, but not for your current specialization. The alert therefore stays invisible."],
 	off = L["Switched off."],
-	class = L["For shamans only. On this character the alert stays invisible."],
+	class = L["For another class. On this character the alert stays invisible."],
+	other = L["Switched on. It belongs to another class and only appears on a character of that class."],
 }
 
 local function alertState(alert)
-	if alert.def.class ~= nil and alert.def.class ~= ns.state.class then return "class" end
+	if alert.def.class ~= nil and alert.def.class ~= ns.state.class then
+		-- Alarm einer anderen Klasse, die gerade eingestellt wird: an oder aus, mehr lässt sich hier nicht sagen.
+		if alert.def.class ~= viewClass() then return "class" end
+		return alert.s.enabled and "other" or "off"
+	end
 	if not alert.s.enabled then return "off" end
 	if ns.internals.spellKnown(alert) == false then return "unknown" end
 	if ns.specAllows(alert) == false then return "spec" end
@@ -795,6 +940,7 @@ local function refreshSidebar()
 		end
 	end
 	view.scrollHint:SetShown(maxOffset > 0)
+	if view.classButton then view.classButton:Refresh() end
 	for _, row in ipairs(view.pageRows) do
 		local chosen = activePage == row.page
 		row.mark:SetShown(chosen)
@@ -840,6 +986,41 @@ local function createFrame()
 		window.Inset:SetPoint("TOPLEFT", window, "TOPLEFT", 4, -24)
 		window.Inset:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -6, 4)
 	end
+
+	-- Oben links: wessen Alarme und Vorräte das Fenster zeigt. So lässt sich jede
+	-- Klasse einstellen, auch wenn man gerade eine andere spielt.
+	local function chooseClass(class)
+		ns.setEditClass(class)
+		selected = nil
+		pickAlert()
+		showPage()
+	end
+	local classButton = tip(addButton(window, "", SIDE_W + 4, SIDE_X - 6, -2, function()
+		local order, current, index = ns.CLASS_ORDER, viewClass(), 0
+		for position, class in ipairs(order) do
+			if class == current then index = position end
+		end
+		chooseClass(order[index % #order + 1])
+	end), L["Shows the alerts and supplies of another class, so you can set them up while you play this one. Alerts of another class only appear on a character of that class; here you see their preview. The cooldown bar is always the one of the class you play."], L["Class"])
+	classButton:SetHeight(20)
+	classButton.classChoice = true
+	classButton.Refresh = function(self)
+		local class = viewClass()
+		local own = class == ns.state.class
+		self:SetText((own and L["Class: %s"] or L["Editing: %s"]):format(ns.className(class)))
+	end
+	addDropdown(classButton, function()
+		local list = {}
+		for _, class in ipairs(ns.CLASS_ORDER) do
+			local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+			local name = ns.className(class)
+			if type(color) == "table" and type(color.colorStr) == "string" then name = "|c" .. color.colorStr .. name .. "|r" end
+			list[#list + 1] = { class, name .. (class == ns.state.class and (" " .. L["(your class)"]) or "") }
+		end
+		return list
+	end, viewClass, chooseClass)
+	if classButton.dropdown then classButton.dropdown:SetSize(20, 20) end
+	view.classButton = classButton
 
 	-- Links: Liste der Alarme und der übrigen Seiten ---------------------------
 	local shade = window:CreateTexture(nil, "BORDER")
@@ -996,6 +1177,14 @@ local function createFrame()
 		self:SetText(L["Display: "] .. (cur().display == "icon" and L["Spell icon"] or L["Texture"]))
 	end
 	widgets[#widgets + 1] = displayButton
+	displayButton.displayMode = true
+	addDropdown(displayButton, function() return { { "texture", L["Texture"] }, { "icon", L["Spell icon"] } } end,
+		function() return cur().display == "icon" and "icon" or "texture" end,
+		function(key)
+			cur().display = key
+			ns.RefreshOptions(true)
+			changed()
+		end)
 
 	-- Textur: Auswahl, Farbe, Überblendung, eigener Pfad
 	local textureGroup = {}
@@ -1274,7 +1463,7 @@ local function createFrame()
 	addHeader(place, L["Layer"], 0, -336, CONTENT_W)
 	local layerText = addText(place, "", nil, 0, -364, 420)
 	layerText.Refresh = function(self)
-		self:SetText(L["Place %d of %d: the higher, the further in front."]:format(ns.layerPosition(selected) or 0, #ns.alerts))
+		self:SetText(L["Place %d of %d: the higher, the further in front."]:format(ns.layerPosition(selected) or 0, #ns.layerOrder()))
 	end
 	widgets[#widgets + 1] = layerText
 	tip(addButton(place, L["Order layers"], 190, 430, -359, function() showPage("layers") end),
@@ -1351,6 +1540,16 @@ local function createFrame()
 		end
 		button.visibleIf = function() return selected.def.kind == "weapon" and (index == 1 or cur().offhand == true) end
 		button.imbueField = field
+		addDropdown(button, function()
+			local list = { { "", ns.imbueName("") } }
+			for _, key in ipairs(ns.IMBUES) do list[#list + 1] = { key, ns.imbueName(key) } end
+			return list
+		end, function() return cur()[field] or "" end,
+		function(key)
+			ns.setImbue(selected, field, key)
+			ns.afterChange(selected)
+			ns.RefreshOptions()
+		end)
 		widgets[#widgets + 1] = button
 		left:add(button, 28, 0, 4)
 	end
@@ -1359,13 +1558,13 @@ local function createFrame()
 		function(value)
 			cur().needFireTotem = value
 			changed()
-		end, "ready"), L["The alert only appears while one of your fire totems stands."]), CHECK)
+		end, "ready"), L["The alert only appears while one of your fire totems stands."]), CHECK).visibleIf = function() return selected.def.class == "SHAMAN" or (selected.def.class == nil and isShaman()) end -- Totems hat nur der Schamane
 	left:add(tip(addCheck(rules, L["Without a fire totem show a totem instead"], 0, 0,
 		function() return cur().totemHint end,
 		function(value)
 			cur().totemHint = value
 			changed()
-		end, "ready"), L["While none of your fire totems stands, the alert shows the picture of a fire totem in place of its own: first place the totem, then cast. Meant for Fire Nova."]), CHECK)
+		end, "ready"), L["While none of your fire totems stands, the alert shows the picture of a fire totem in place of its own: first place the totem, then cast. Meant for Fire Nova."]), CHECK).visibleIf = function() return selected.def.class == "SHAMAN" or (selected.def.class == nil and isShaman()) end -- Totems hat nur der Schamane
 	local enemiesCheck = tip(addCheck(rules, "", 0, 0,
 		function() return cur().needEnemies end,
 		function(value)
@@ -1400,6 +1599,17 @@ local function createFrame()
 	rangeButton.kind = "ready"
 	rangeButton.Refresh = function(self) self:SetText((L["Radius: %d yd"]):format(cur().enemyRange or 10)) end
 	widgets[#widgets + 1] = rangeButton
+	rangeButton.enemyRange = true
+	addDropdown(rangeButton, function()
+		local list = {}
+		for _, yards in ipairs({ 5, 10, 20 }) do list[#list + 1] = { yards, (L["Radius: %d yd"]):format(yards) } end
+		return list
+	end, function() return cur().enemyRange or 10 end,
+	function(yards)
+		ns.FIELDS.enemyrange(selected, tostring(yards))
+		ns.RefreshOptions()
+		changed()
+	end)
 	left:add(rangeButton, 42, 214, RISE - 2)
 
 	-- Links Mitte: alles, was vom Ziel abhängt -----------------------------------
@@ -1475,24 +1685,35 @@ local function createFrame()
 	classCheck.visibleIf = function() return selected.def.custom == true end
 	local classRefresh = classCheck.Refresh
 	classCheck.Refresh = function(self)
-		self.label:SetText(L["Only for %s"]:format(ns.className(ns.state.class)))
+		self.label:SetText(L["Only for %s"]:format(ns.className(viewClass())))
 		if classRefresh then classRefresh(self) end
 	end
 	left:add(classCheck, CHECK)
 
 	-- Links unten: nur zeigen, solange einer der angehakten Talentbäume die meisten Punkte hat
 	left:section(L["Specialization"])
-	for index, key in ipairs(ns.SPECS) do
-		local check = tip(addCheck(rules, ns.SPEC_NAMES[key], 0, 0,
-			function() return ns.specWanted(selected, key) end,
+	for index = 1, 3 do
+		-- Die drei Bäume der Klasse, der der gewählte Alarm gehört
+		local function keyAt() return ns.specsOf(selected)[index] end
+		local check = tip(addCheck(rules, ns.SPEC_NAMES[ns.SPECS[index]] or "", 0, 0,
+			function()
+				local key = keyAt()
+				return key ~= nil and ns.specWanted(selected, key)
+			end,
 			function(value)
-				if not ns.setSpecWanted(selected, key, value) then ns.msg(L["At least one specialization must stay checked."]) end
+				if not ns.setSpecWanted(selected, keyAt(), value) then ns.msg(L["At least one specialization must stay checked."]) end
 				ns.RefreshOptions() -- kein Neuaufbau nötig: die Bedingung wird laufend geprüft
 			end), L["The alert only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /cla spec shows what the addon reads."])
 		check.hideFor = "stacks"
-		check.visibleIf = isShaman -- die Talentbäume kennt das Addon bisher nur beim Schamanen
-		check.specKey = key
-		left:add(check, index == #ns.SPECS and CHECK or 0, (index - 1) * 118) -- alle drei in einer Zeile
+		check.visibleIf = function() return not (selected.def.specClass and selected.def.specClass ~= ns.state.class) end
+		check.specKey = ns.SPECS[index]
+		local refreshSpec = check.Refresh
+		check.Refresh = function(self)
+			self.specKey = keyAt()
+			self.label:SetText(ns.specName(self.specKey or ""))
+			if refreshSpec then refreshSpec(self) end
+		end
+		left:add(check, index == 3 and CHECK or 0, (index - 1) * 118) -- alle drei in einer Zeile
 	end
 
 	-- Rechts: Zeitpunkt, Schwellen und Vorrang -----------------------------------
@@ -1568,6 +1789,20 @@ local function createFrame()
 	end
 	yieldButton.kind = "ready"
 	widgets[#widgets + 1] = yieldButton
+	yieldButton.yieldTo = true
+	addDropdown(yieldButton, function()
+		local list = {}
+		for _, key in ipairs(yieldChoices()) do
+			local partner = ns.alerts[key]
+			list[#list + 1] = { key, partner and partner.def.title or L["(none)"] }
+		end
+		return list
+	end, function() return cur().yieldTo or "" end,
+	function(key)
+		ns.FIELDS.yieldto(selected, key)
+		ns.afterChange(selected)
+		ns.RefreshOptions()
+	end)
 	right:add(yieldButton, 28, 0, 4)
 	right:add(tip(addCheck(rules, L["Priority while the target casts"], 0, 0,
 		function() return cur().castFirst end,
@@ -1740,7 +1975,9 @@ local function createFrame()
 		end
 		return list[1]
 	end
-	local function customButton(x, width, describe, advance)
+	-- choices() nennt alle Möglichkeiten für die Liste am Pfeil, current() die
+	-- gewählte, choose(key) stellt sie ein.
+	local function customButton(x, width, describe, advance, choices, current, choose)
 		local button = addButton(aura, "", width, x, -174, function()
 			advance()
 			ns.afterChange(selected)
@@ -1749,6 +1986,11 @@ local function createFrame()
 			if selected.def.custom then self:SetText(describe()) end
 		end
 		widgets[#widgets + 1] = button
+		button.customChoice = true
+		addDropdown(button, choices, current, function(key)
+			choose(key)
+			ns.afterChange(selected)
+		end)
 		return button
 	end
 	local AURA_TYPES = { "buff", "debuff", "mine" }
@@ -1774,16 +2016,25 @@ local function createFrame()
 
 	local customGroup = {
 		customHeader, customHeader.line, titleLabel, titleBox, deleteButton,
-		tip(customButton(0, 150, function() return L["Kind: "] .. ns.KIND_NAMES[selected.def.kind] end,
-			function() ns.FIELDS.kind(selected, nextOf(ns.CUSTOM_KINDS, selected.def.kind)) end),
+		tip(customButton(0, 200, function() return L["Kind: "] .. ns.KIND_NAMES[selected.def.kind] end,
+			function() ns.FIELDS.kind(selected, nextOf(ns.CUSTOM_KINDS, selected.def.kind)) end,
+			choicesOf(ns.CUSTOM_KINDS, ns.KIND_NAMES),
+			function() return selected.def.kind end,
+			function(key) ns.FIELDS.kind(selected, key) end),
 			L["When the alert appears: while the aura is active, while it is missing, from a number of stacks or as soon as a spell is ready."], L["Kind of alert"]),
 	}
 	-- Einheit und Aura-Typ gibt es nur bei Aura-Alarmen, nicht bei "Zauber bereit".
 	local auraOnly = {
-		customButton(154, 130, function() return L["Unit: "] .. (selected.def.unit == "player" and L["Player"] or L["Target"]) end,
-			function() ns.FIELDS.unit(selected, selected.def.unit == "player" and "target" or "player") end),
-		customButton(288, 150, function() return L["Type: "] .. AURA_TYPE_NAMES[auraType()] end,
-			function() ns.FIELDS.auratype(selected, nextOf(AURA_TYPES, auraType())) end),
+		customButton(204, 170, function() return L["Unit: "] .. (selected.def.unit == "player" and L["Player"] or L["Target"]) end,
+			function() ns.FIELDS.unit(selected, selected.def.unit == "player" and "target" or "player") end,
+			function() return { { "player", L["Player"] }, { "target", L["Target"] } } end,
+			function() return selected.def.unit end,
+			function(key) ns.FIELDS.unit(selected, key) end),
+		customButton(378, 200, function() return L["Type: "] .. AURA_TYPE_NAMES[auraType()] end,
+			function() ns.FIELDS.auratype(selected, nextOf(AURA_TYPES, auraType())) end,
+			choicesOf(AURA_TYPES, AURA_TYPE_NAMES),
+			function() return auraType() end,
+			function(key) ns.FIELDS.auratype(selected, key) end),
 	}
 	local customToggle = {}
 	customToggle.Refresh = function()
@@ -1793,9 +2044,10 @@ local function createFrame()
 	end
 	local auraToggle = {}
 	auraToggle.Refresh = function()
-		local usesAura = selected.def.kind ~= "weapon" and not selected.def.anyAura
+		local usesAura = selected.def.kind ~= "weapon" and selected.def.kind ~= "pet" and not selected.def.anyAura
 		for _, region in ipairs(auraSection) do region:SetShown(usesAura) end
 		auraNote:SetText(selected.def.anyAura and L["The game itself shows every buff on the target that you can purge. This alert needs no aura ID."]
+			or selected.def.kind == "pet" and L["This alert checks directly whether your pet is there and needs no aura."]
 			or L["This alert checks the weapons directly and needs no aura."])
 		auraNote:SetShown(not usesAura)
 	end
@@ -1817,7 +2069,7 @@ local function createFrame()
 		L["/cla set <alert> <field> <value> – change a setting by command"],
 		L["/cla new [title] and /cla delete <alert> – create and delete your own alerts"],
 		L["/cla scan – list your buffs and your debuffs on the target with their IDs"],
-		L["/cla totem – the page of the totem bar"],
+		ns.barText(L["/cla totem – the page of the totem bar"]),
 		L["/cla profile – save and load profiles, share settings"],
 		L["/cla minimap – show or hide the minimap button"],
 		L["/cla supplies – warnings when water, ankh and other supplies run low"],
@@ -1833,7 +2085,7 @@ local function createFrame()
 	addButton(help, L["Status to chat"], 190, 198, -316, function() ns.commands.status() end)
 
 	addHeader(help, L["Reset everything"], 0, -362, CONTENT_W)
-	addText(help, L["Resets all alerts and the totem bar to the defaults. Your own alerts stay but lose their settings. Saved profiles stay."], nil, 0, -386, CONTENT_W)
+	addText(help, ns.barText(L["Resets all alerts and the totem bar to the defaults. Your own alerts stay but lose their settings. Saved profiles stay."]), nil, 0, -386, CONTENT_W)
 	addButton(help, L["Reset everything"], 190, 0, -420, function()
 		confirm(L["Really reset all ClassAlerts settings?"], function() ns.commands.reset("") end)
 	end)
@@ -1883,7 +2135,7 @@ local function createFrame()
 		if not (ok and cx and cy and left and top) then return nil end
 		local scale = layers.GetEffectiveScale and layers:GetEffectiveScale() or 1
 		local x, y = cx / scale - left, top - cy / scale
-		local count = #ns.alerts
+		local count = #ns.layerOrder()
 		local column = math.max(0, math.min(math.floor((count - 1) / perColumn), math.floor(x / (LAYER_COL_W + LAYER_GAP))))
 		local line = math.max(0, math.min(perColumn, math.floor((y - LAYER_TOP) / LAYER_ROW_H + 0.5)))
 		return math.max(1, math.min(count + 1, column * perColumn + line + 1))
@@ -1917,8 +2169,8 @@ local function createFrame()
 					layers:SetScript("OnUpdate", function()
 						local gap = gapUnderCursor()
 						if not gap then return dropLine:Hide() end
-						local x, y = slot(math.min(gap, #ns.alerts))
-						if gap > #ns.alerts then y = y - LAYER_ROW_H end
+						local x, y = slot(math.min(gap, #ns.layerOrder()))
+						if gap > #ns.layerOrder() then y = y - LAYER_ROW_H end
 						dropLine:ClearAllPoints()
 						dropLine:SetPoint("TOPLEFT", layers, "TOPLEFT", x, y + 1)
 						dropLine:Show()
@@ -2041,7 +2293,7 @@ local function createFrame()
 
 	-- Schrift: gilt für die Totem-Leiste und für die Restzeit der Alarme
 	addHeader(general, L["Font"], 0, -162, CONTENT_W)
-	addText(general, L["Applies to the totem bar and to the time left on alerts."], "GameFontDisableSmall", 0, -184, CONTENT_W)
+	addText(general, ns.barText(L["Applies to the totem bar and to the time left on alerts."]), "GameFontDisableSmall", 0, -184, CONTENT_W)
 	local function setFace(key)
 		ns.db.font.face = key
 		ns.refreshTexts()
@@ -2085,6 +2337,13 @@ local function createFrame()
 	outlineButton.Refresh = function(self) self:SetText(L["Outline: "] .. ns.OUTLINE_NAMES[ns.db.font.outline]) end
 	outlineButton.fontOutline = true
 	widgets[#widgets + 1] = outlineButton
+	addDropdown(outlineButton, choicesOf(ns.OUTLINE_ORDER, ns.OUTLINE_NAMES),
+		function() return ns.db.font.outline end,
+		function(key)
+			ns.db.font.outline = key
+			ns.refreshTexts()
+			ns.RefreshOptions()
+		end)
 	sink.changed = ns.refreshTexts
 	addSlider(general, "TimerFontSize", L["Font size of the time left on alerts"], 4, -260, 6, 32, 1,
 		function(value) return ("%d"):format(value) end,
@@ -2096,7 +2355,7 @@ local function createFrame()
 		function() return ns.Minimap ~= nil and ns.Minimap.IsShown() end,
 		function(value)
 			if ns.Minimap then ns.Minimap.SetShown(value) end
-		end), L["A left click on the button opens this window, a right click the page of the totem bar. The addon is also listed in the addon menu of the minimap and under Options > AddOns."])
+		end), ns.barText(L["A left click on the button opens this window, a right click the page of the totem bar. The addon is also listed in the addon menu of the minimap and under Options > AddOns."]))
 	sink = alertSink
 
 	-- Seite "Vorräte": große Warnung, wenn Wasser, Ankh und anderes knapp werden ----
@@ -2126,9 +2385,11 @@ local function createFrame()
 		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."],
 		shards = L["Warns when you carry at most this many Soul Shards."],
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
+		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
+		healthstone = L["Warns in dungeons, raids and battlegrounds while you carry no Healthstone."],
 	}
 	-- nur die Vorräte, die für die gespielte Klasse gelten
-	local function kinds() return S and S.ShownKinds() or {} end
+	local function kinds() return S and S.ShownKinds(viewClass()) or {} end
 	local chosenKind = kinds()[1]
 	local function chosen() return S.kindSettings(chosenKind) end
 	local MEDIA_PATH = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
@@ -2147,7 +2408,7 @@ local function createFrame()
 
 	-- Gelöschter eigener Vorrat: zurück zum ersten
 	widgets[#widgets + 1] = { Refresh = function()
-		if not chosenKind or S.KINDS[chosenKind.key] ~= chosenKind or not S.ForClass(chosenKind) then chosenKind = kinds()[1] end
+		if not chosenKind or S.KINDS[chosenKind.key] ~= chosenKind or not S.ForClass(chosenKind, viewClass()) then chosenKind = kinds()[1] end
 	end }
 
 	-- Links: die Vorräte, je mit Haken zum Einschalten; ein Klick auf den Namen wählt ihn aus.
@@ -2398,7 +2659,7 @@ local function createFrame()
 	pages.profiles = prof
 	addText(prof, L["Profiles & sharing"], "GameFontNormalLarge", 0, -8)
 	addHeader(prof, L["Profiles"], 0, -44, CONTENT_W)
-	addText(prof, L["A profile is a saved state of all settings: alerts, your own alerts, totem bar and font. \"Save\" stores the current state under the name. \"Load\" replaces the current settings with the profile. Later changes only reach the profile with the next \"Save\"."],
+	addText(prof, ns.barText(L["A profile is a saved state of all settings: alerts, your own alerts, totem bar and font. \"Save\" stores the current state under the name. \"Load\" replaces the current settings with the profile. Later changes only reach the profile with the next \"Save\"."]),
 		nil, 0, -68, CONTENT_W)
 	local chosenProfile
 	local profileNote = addText(prof, "", "GameFontNormalSmall", 0, -186, CONTENT_W)
@@ -2513,6 +2774,14 @@ local function createFrame()
 		exchange:SetText("")
 		report(exchangeNote, true, "")
 	end), L["Clears the field."])
+	-- Alles aus ShamanAlerts auf einmal, wenn beide Addons geladen sind
+	local fromShaman = tip(addButton(prof, L["Import from ShamanAlerts"], 250, 378, -550, function()
+		if not ns.Profiles.ShamanAlertsLoaded() then return report(exchangeNote, ns.Profiles.ImportShamanAlerts()) end
+		confirm(L["Take over all settings from ShamanAlerts? This replaces the current settings of the shaman alerts, the totem bar and the supplies."], function()
+			report(exchangeNote, ns.Profiles.ImportShamanAlerts())
+		end)
+	end), L["Takes over everything from ShamanAlerts in one go: alerts, own alerts, totem bar, font, supplies and saved profiles. Both addons must be switched on for this. Without ShamanAlerts loaded, paste its export (/sha export) into the field and click \"Import\"."])
+	fromShaman.fromShamanAlerts = true
 	view.refreshProfiles = refreshProfiles
 
 	window.view = view
@@ -2541,7 +2810,7 @@ function ns.RefreshOptions(relocate)
 	local kind = selected.def.kind
 	view.title:SetText(selected.def.title)
 	view.kind:SetText(ns.KIND_NAMES[kind] or "")
-	view.desc:SetText(DESCRIPTIONS[selected.key] or KIND_DESCRIPTIONS[kind] or "")
+	view.desc:SetText(describe(selected))
 	for _, button in ipairs(view.tabs) do
 		local chosen = button.tabKey == activeTab
 		button:SetEnabled(not chosen) -- der offene Reiter ist ausgegraut und unterstrichen
@@ -2616,6 +2885,13 @@ function createTotemFrame(parent)
 	styleButton.Refresh = function(self) self:SetText(L["Display: "] .. totems.STYLE_NAMES[t().style]) end
 	totemOnly[#totemOnly + 1] = styleButton
 	totemWidgets[#totemWidgets + 1] = styleButton
+	addDropdown(styleButton, function() return { { "icons", totems.STYLE_NAMES.icons }, { "bars", totems.STYLE_NAMES.bars } } end,
+		function() return t().style end,
+		function(key)
+			t().style = key
+			totems.Apply()
+			ns.RefreshTotemOptions()
+		end)
 
 	local growthButton = addButton(window, "", 156, 178, -88, function()
 		local index = 1

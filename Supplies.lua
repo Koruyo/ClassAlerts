@@ -120,6 +120,20 @@ local MANA_CLASSES = { SHAMAN = true, MAGE = true, PRIEST = true, WARLOCK = true
 -- Klassen, die Wetz- und Gewichtssteine auf ihre Waffe tun. Schurken nehmen Gifte.
 local STONE_CLASSES = { SHAMAN = true, WARRIOR = true, PALADIN = true }
 local SOUL_SHARD = 6265
+-- Reagenzien je Klasse: { Gegenstand, ab Stufe, bis Stufe }. Gezählt wird nur,
+-- was der Charakter auf seiner Stufe braucht: Runen und Arkanes Pulver (Magier),
+-- Kerzen (Priester), Symbol der Könige (Paladin), Samen für die Wiedergeburt und
+-- Beeren oder Dornwurz für die Gabe der Wildnis (Druide), Blitzstrahl- und
+-- Blendpulver (Schurke).
+local REAGENTS = {
+	MAGE = { { 17031, 20 }, { 17032, 40 }, { 17020, 56 } },
+	PRIEST = { { 17028, 48, 55 }, { 17029, 56 } },
+	PALADIN = { { 21177, 52 } },
+	DRUID = { { 17034, 20, 29 }, { 17035, 30, 39 }, { 17036, 40, 49 }, { 17037, 50, 59 }, { 17038, 60 }, { 17021, 50, 59 }, { 17026, 60 } },
+	ROGUE = { { 5140, 22 }, { 5530, 34 } },
+}
+-- Gesundheitssteine aller Ränge, auch die verbesserten aus dem Talent
+local HEALTHSTONES = { 5512, 19004, 19005, 5511, 19006, 19007, 5509, 19008, 19009, 5510, 19010, 19011, 9421, 19012, 19013 }
 local AMMO_SLOT = 0 -- der Platz für Pfeile und Kugeln
 local AMMO_ICON = 2512 -- Raue Pfeile, falls keine Munition angelegt ist
 
@@ -354,6 +368,7 @@ Supplies.KINDS = {
 		-- Wetzsteine, Gewichtssteine (und Öle): nur dort, wo es darauf ankommt
 		key = "stones", icon = 12404, label = L["Weapon stones"], text = L["Apply a weapon stone!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
 		classes = STONE_CLASSES, enabled = true, missing = true, instanceOnly = true, poll = true,
+		specs = "elemental,enhancement", -- beim Schamanen: Heiler tragen die Flammenzunge
 		measure = function()
 			if not ns.weaponStone then return nil end
 			local absent, armed, info = {}, false, nil
@@ -376,6 +391,7 @@ Supplies.KINDS = {
 		-- Nachschub dafür: zählt, was zur angelegten Waffe und zur Spezialisierung passt
 		key = "weaponstock", icon = 12404, label = L["Weapon stone supply"], text = L["Buy weapon stones!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
 		classes = STONE_CLASSES, enabled = true, at = 2, max = 40, step = 1,
+		specs = "elemental,enhancement",
 		measure = function(level)
 			local best, seen
 			for _, slot in ipairs({ 16, 17 }) do
@@ -409,17 +425,48 @@ Supplies.KINDS = {
 			return itemCount(id), nil, nil, { icon = id }
 		end,
 	},
+	{
+		-- Reagenzien der Klasse: Es zählt das knappste, das auf dieser Stufe gebraucht wird.
+		key = "reagents", icon = 17020, label = L["Reagents"], text = L["Buy reagents!"], sound = "pop.ogg", color = { 0.8, 0.7, 1 },
+		classes = { MAGE = true, PRIEST = true, PALADIN = true, DRUID = true, ROGUE = true }, enabled = true, at = 2, max = 40, step = 1,
+		measure = function(level)
+			local least, item
+			for _, entry in ipairs(REAGENTS[playerClass() or ""] or {}) do
+				if level >= entry[2] and level <= (entry[3] or 999) then
+					local count = itemCount(entry[1])
+					if not least or count < least then least, item = count, entry[1] end
+				end
+			end
+			if not least then return nil end
+			return least, nil, nil, { icon = item }
+		end,
+	},
+	{
+		-- Hexenmeister: in Dungeons, Schlachtzügen und Schlachtfeldern einen Gesundheitsstein dabeihaben
+		key = "healthstone", icon = 5512, label = L["Healthstone"], text = L["Healthstone missing!"], sound = "gong.ogg", color = { 0.5, 1, 0.5 },
+		classes = { WARLOCK = true }, enabled = true, missing = true, instanceOnly = true,
+		measure = function(level)
+			if level < 10 then return nil end
+			for _, id in ipairs(HEALTHSTONES) do
+				if itemCount(id) > 0 then return 0 end
+			end
+			return 1
+		end,
+	},
 }
 for _, kind in ipairs(Supplies.KINDS) do Supplies.KINDS[kind.key] = kind end
 
 local DEFAULTS = {
-	sound = true, -- Klänge überhaupt abspielen
+	sound = false, -- Klänge überhaupt abspielen (ab Werk aus: die Warnung steht ohnehin im Bild)
 	pulse = true, -- Warnungen pulsieren lassen
 	size = 56,
 	icons = true, -- Symbol des Gegenstands vor dem Text
 	x = 0, y = -60, -- oben in der Mitte
 }
 Supplies.DEFAULTS = DEFAULTS
+-- Gilt je Vorrat und steht deshalb nicht in den gemeinsamen Einstellungen: wie
+-- oft der Klang ab Werk kommt (0 = immer wieder, bis es behoben ist).
+Supplies.DEFAULT_REPEATS = 1
 
 local settings
 local frame, detail
@@ -625,14 +672,14 @@ local function kindSettings(kind)
 	if stored.instanceOnly then stored.instanceHide = false end
 	-- Wie oft der Klang kommt (0 = immer wieder, bis es behoben ist), in welchem
 	-- Abstand, und ob der Text nach dem letzten Klang verschwindet
-	if type(stored.repeats) ~= "number" or stored.repeats < 0 or stored.repeats > 20 then stored.repeats = 0 end
+	if type(stored.repeats) ~= "number" or stored.repeats < 0 or stored.repeats > 20 then stored.repeats = Supplies.DEFAULT_REPEATS end
 	if type(stored.interval) ~= "number" or stored.interval < 5 or stored.interval > 120 then
 		local old = settings.interval -- gemeinsamer Abstand aus 2.57
 		stored.interval = (type(old) == "number" and old >= 5 and old <= 120) and old or 120
 	end
 	if type(stored.hideAfter) ~= "boolean" then stored.hideAfter = false end
 	-- nur in diesen Spezialisierungen ("" = in jeder), wie bei den Alarmen
-	if type(stored.specs) ~= "string" then stored.specs = "" end
+	if type(stored.specs) ~= "string" then stored.specs = kind.specs or "" end
 	if not kind.missing then
 		if type(stored.at) ~= "number" or stored.at < 0 or stored.at > kind.max then stored.at = kind.at end
 	end
@@ -642,17 +689,19 @@ Supplies.kindSettings = kindSettings
 
 -- Stand eines Vorrats: { kind, value, detail, applies, low }
 -- Gilt dieser Vorrat für die gespielte Klasse?
-function Supplies.ForClass(kind)
+-- "class": für diese Klasse statt der gespielten (das Optionsfenster zeigt auf
+-- Wunsch die Vorräte einer anderen Klasse).
+function Supplies.ForClass(kind, class)
 	if not kind.classes then return true end
-	local class = playerClass()
+	class = class or playerClass()
 	return class == nil or kind.classes[class] == true
 end
 
 -- Die Vorräte, die für die gespielte Klasse gelten, in ihrer Reihenfolge
-function Supplies.ShownKinds()
+function Supplies.ShownKinds(class)
 	local list = {}
 	for _, kind in ipairs(Supplies.KINDS) do
-		if Supplies.ForClass(kind) then list[#list + 1] = kind end
+		if Supplies.ForClass(kind, class) then list[#list + 1] = kind end
 	end
 	return list
 end
@@ -705,7 +754,8 @@ function Supplies.Allowed(kind)
 		if stored.combatHide and inCombat() then return false end
 		if stored.instanceHide and inGroupContent() then return false end
 		if stored.instanceOnly and not inGroupContent() then return false end
-		if ns.specAllows and not ns.specAllows({ s = stored }) then return false end
+		-- Die Spezialisierungen der Vorräte sind die des Schamanen; bei anderen Klassen gelten sie nicht.
+		if ns.specAllows and not ns.specAllows({ s = stored, def = { specClass = "SHAMAN" } }) then return false end
 	end
 	return true
 end
@@ -978,6 +1028,24 @@ end
 -------------------------------------------------------------------------------
 -- Start
 -------------------------------------------------------------------------------
+
+-- Übernimmt Vorrats-Einstellungen aus einer anderen Quelle (Import aus
+-- ShamanAlerts) und baut alles daraus neu auf. Was fehlt oder nicht passt,
+-- füllt Init mit den Voreinstellungen.
+function Supplies.Load(db, source)
+	if type(source) ~= "table" then return false end
+	local function copy(value)
+		if type(value) ~= "table" then
+			return type(value) == "string" and ns.ownMedia and ns.ownMedia(value) or value
+		end
+		local result = {}
+		for key, inner in pairs(value) do result[key] = copy(inner) end
+		return result
+	end
+	db.supplies = copy(source)
+	Supplies.Init(db)
+	return true
+end
 
 function Supplies.Init(db)
 	db.supplies = type(db.supplies) == "table" and db.supplies or {}

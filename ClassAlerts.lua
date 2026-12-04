@@ -1,6 +1,7 @@
 -- ClassAlerts (WoW Forever, Interface 16001)
 --
--- Zeigt Texturen für Schamanen-Ereignisse. Diese Alarme sind eingebaut:
+-- Zeigt Texturen für Ereignisse der eigenen Klasse. Die Alarme der übrigen
+-- Klassen stehen in Classes.lua, hier die des Schamanen:
 --   * Waffe des Mahlstroms hat eine einstellbare Stapelzahl erreicht.
 --   * Auf dem Ziel fehlt der eigene Flammenschock.
 --   * Auf dem Schamanen selbst fehlt das Schild (Blitzschlag- oder Wasserschild).
@@ -414,8 +415,9 @@ local SOUNDS = {
 -- kind "active": Textur erscheint, solange die Aura auf der Einheit aktiv ist.
 -- kind "weapon": Textur erscheint, solange eine Waffe keine zeitlich begrenzte Verzauberung hat.
 -- kind "ready": Textur erscheint, solange ein Zauber nicht abklingt, also bereit ist.
--- Die eingebauten Alarme gelten nur für Schamanen ("class"). Eigene Alarme legt
--- der Spieler selbst an, sie gelten für jede Klasse.
+-- Jeder eingebaute Alarm gehört einer Klasse ("class"); ohne Klasse gilt er für
+-- jede (Volksfähigkeiten, Buffs von anderen). Die Alarme hier sind die des
+-- Schamanen, die der übrigen Klassen stehen in Classes.lua.
 -- Ein Buff, den ein anderer Spieler auf den Schamanen wirkt: zeigt sich, solange er
 -- wirkt, mit einem Klang, wenn er ankommt, und der Restzeit.
 local function helpBuff(key, title, icon, texture, sound, ids)
@@ -423,7 +425,6 @@ local function helpBuff(key, title, icon, texture, sound, ids)
 	for _, id in ipairs(ids) do spellIDs[id] = true end
 	return {
 		key = key,
-		class = "SHAMAN",
 		title = title,
 		kind = "active",
 		unit = "player",
@@ -555,7 +556,7 @@ local ALERT_DEFS = {
 			enabled = true,
 			threshold = 1,
 			size = 120, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 280, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_shield_lightning",
 			textureRevision = 1,
@@ -596,7 +597,7 @@ local ALERT_DEFS = {
 			specs = "elemental,enhancement",
 			threshold = 1,
 			size = 140, x = 0, y = 0, alpha = 1,
-			layout = "top", count = 1, distance = 280, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_weapon_windfury",
 			textureRevision = 1,
@@ -674,7 +675,7 @@ local ALERT_DEFS = {
 			-- teilen Lage und Größe mit ihm, es wechselt nur das Bild.
 			size = 120, x = 0, y = 10, alpha = 1,
 			layout = "sides", count = 1, distance = 115, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
-			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
+			display = "texture", iconZoom = 3, iconBorder = 0, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_earth_shock_runearrow",
 			textureRevision = 4,
 			color = { 1, 1, 1 },
@@ -757,9 +758,9 @@ local ALERT_DEFS = {
 			reachDim = true, -- je weiter das Ziel weg ist, desto blasser
 			enabled = true,
 			threshold = 1,
-			-- Groß über dem Charakter, über dem Schild
+			-- Dicht unter dem Charakter, an der Stelle des Sturmschlags
 			size = 120, x = 0, y = 0, alpha = 1,
-			layout = "bottom", count = 1, distance = 230, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "bottom", count = 1, distance = 135, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_firenova_totem",
 			textureRevision = 2,
@@ -855,7 +856,7 @@ local ALERT_DEFS = {
 	},
 	{
 		key = "bloodfury",
-		class = "SHAMAN",
+		specClass = "SHAMAN", -- die voreingestellten Spezialisierungen sind die des Schamanen
 		title = L["Blood Fury ready"],
 		kind = "ready",
 		unit = "player",
@@ -897,7 +898,7 @@ local ALERT_DEFS = {
 	},
 	{
 		key = "berserking",
-		class = "SHAMAN",
+		specClass = "SHAMAN",
 		title = L["Berserking ready"],
 		kind = "ready",
 		unit = "player",
@@ -1310,18 +1311,52 @@ local ALERT_DEFS = {
 	},
 }
 
+-- Die Alarme der übrigen Klassen (Classes.lua) samt ihren Grafiken. Welche
+-- Grafik-Dateien es gibt, steht in ClassArt.lua. Solange einem Alarm die Grafik
+-- fehlt, zeigt er ab Werk das Symbol seines Zaubers.
+do
+	local STYLES = { { "Wow", "wow_", CATEGORY_WOW }, { "Art", "art_", CATEGORY_ART }, { "Simple", "simple_", TEXTURE_CATEGORIES[3] } }
+	local art, seen = ns.CLASS_ART or {}, {}
+	for _, def in ipairs(ns.CLASS_ALERTS or {}) do
+		if not seen[def.art] then
+			seen[def.art] = true
+			for _, style in ipairs(STYLES) do
+				if art[style[1]] and art[style[1]][def.art] then
+					registerTextures(style[3], style[1], style[2], { { def.art, def.artName or def.noteName } }, true, "BLEND")
+					TEXTURES[style[2] .. def.art].class = def.class
+				end
+			end
+		end
+		-- Ab Werk die Grafik im WoW-Stil, sonst die gemalte oder die schlichte.
+		local picture
+		for _, style in ipairs(STYLES) do
+			if not picture and TEXTURES[style[2] .. def.art] then picture = style[2] .. def.art end
+		end
+		if picture then
+			def.defaults.texture = picture
+		else
+			def.defaults.display = "icon"
+			def.defaults.size = math.min(def.defaults.size, 64)
+		end
+		ALERT_DEFS[#ALERT_DEFS + 1] = def
+	end
+end
+
 -- Voreinstellungen, die nicht in den einzelnen Einträgen stehen (2.69.0):
 -- die Reihenfolge der Ebenen (höher = weiter vorne) und Seele der Macht nur für Heiler und Elementare.
 do
 	local LAYERS = {
-		maelstrom = 25, stormstrike = 24, firenova = 23, watershield = 22, weapon = 21, riptide = 20,
-		clearcast = 19, flametongue = 18, bloodfury = 17, berserking = 16, flurry = 15, earthshock = 14,
-		flameshock = 13, frostshock = 12, interrupt = 11, swiftness = 10, manatide = 9, shield = 8,
+		stormstrike = 25, firenova = 24, watershield = 23, weapon = 22, riptide = 21,
+		clearcast = 20, flametongue = 19, bloodfury = 18, berserking = 17, flurry = 16, earthshock = 15,
+		flameshock = 14, frostshock = 13, maelstrom = 12, interrupt = 11, swiftness = 10, manatide = 9, shield = 8,
 		farseer = 7, purge = 6, totemrange = 5, innervate = 4, powerinfusion = 3, protection = 2, freedom = 1,
 	}
 	for _, def in ipairs(ALERT_DEFS) do
 		if LAYERS[def.key] then def.defaults.layer = LAYERS[def.key] end
-		if def.key == "powerinfusion" then def.defaults.specs = "elemental,restoration" end
+		if def.key == "powerinfusion" then
+			def.defaults.specs = "elemental,restoration"
+			def.specClass = "SHAMAN"
+		end
 	end
 end
 
@@ -1373,10 +1408,10 @@ local CUSTOM_DEFAULTS = {
 }
 
 local CUSTOM_KINDS = { "active", "missing", "stacks", "ready" }
-local KIND_NAMES = { active = L["Is active"], missing = L["Missing"], stacks = L["From X stacks"], ready = L["Spell ready"], weapon = L["Weapon"] }
+local KIND_NAMES = { active = L["Is active"], missing = L["Missing"], stacks = L["From X stacks"], ready = L["Spell ready"], weapon = L["Weapon"], pet = L["Pet"] }
 
 -- Alarme, die das Addon mit eigenen Frames zeigt und selbst ein- und ausblendet
-local PLAIN_KINDS = { weapon = true, ready = true }
+local PLAIN_KINDS = { weapon = true, ready = true, pet = true }
 
 -- Welche Auren zählen: eigene Buffs, alle Debuffs oder nur die selbst gewirkten
 local function customFilter(spec)
@@ -1450,6 +1485,15 @@ local function classOK(alert)
 	return alert.def.class == nil or alert.def.class == state.class
 end
 
+-- Gehört der Alarm zu dem, was das Optionsfenster gerade zeigt? Das ist die
+-- eigene Klasse oder die dort gewählte ("state.editClass"): So lassen sich die
+-- Alarme jeder Klasse einstellen, auch wenn man gerade eine andere spielt.
+-- Angezeigt werden im Spiel trotzdem nur die der eigenen Klasse (classOK).
+local function inView(alert)
+	local view = state.editClass or state.class
+	return alert.def.class == nil or view == nil or alert.def.class == view
+end
+
 -- Sind Auren gerade generell gesperrt (Kampf, Boss, M+ usw.)?
 local function aurasRestricted()
 	local check = C_Secrets and C_Secrets.ShouldAurasBeSecret
@@ -1466,6 +1510,13 @@ local function spellReadable(spellID)
 	if not check then return false end
 	local ok, secret = pcall(check, spellID)
 	return ok and secret == false
+end
+
+-- Pfade, die in den Ordner von ShamanAlerts zeigen (Klänge, eigene Bilder),
+-- zeigen nach einem Import auf dieselbe Datei in diesem Addon.
+function ns.ownMedia(path)
+	if type(path) ~= "string" then return path end
+	return (path:gsub("^([Ii]nterface[\\/][Aa]dd[Oo]ns[\\/])ShamanAlerts([\\/])", "%1" .. ADDON_NAME .. "%2"))
 end
 
 local function resolveTexture(settings)
@@ -1632,7 +1683,9 @@ local function learnSpellIDs()
 	state.lastScan = now
 	local changed = false
 	for _, alert in ipairs(alerts) do
-		local names = (alert.def.kind ~= "weapon" and not alert.def.anyAura) and auraNames(alert) or {}
+		-- Nur für die eigene Klasse lernen: Ein Alarm einer anderen Klasse, der gerade
+		-- eingestellt wird, soll keine gleichnamige Aura dieses Charakters aufnehmen.
+		local names = (classOK(alert) and alert.def.kind ~= "weapon" and alert.def.kind ~= "pet" and not alert.def.anyAura) and auraNames(alert) or {}
 		local learned
 		-- Bei "Zauber bereit" zählt nur das Zauberbuch, keine Aura mit gleichem Namen.
 		if next(names) and alert.def.kind ~= "ready" then
@@ -3202,8 +3255,41 @@ end
 -- Spezialisierung. WoW Forever kennt keine wählbare Spezialisierung: Die drei
 -- Talentbäume liegen als Gruppen in einem einzigen Baum, und als Spezialisierung
 -- gilt hier der Baum mit den meisten Punkten (bei Gleichstand der linke).
+-- Bis zur Anmeldung stehen hier die Bäume des Schamanen, danach die der Klasse
+-- des Charakters (ns.CLASS_SPECS in Classes.lua).
 ns.SPECS = { "elemental", "enhancement", "restoration" }
 ns.SPEC_NAMES = { elemental = L["Elemental"], enhancement = L["Enhancement"], restoration = L["Restoration"] }
+
+function ns.useClassSpecs(class)
+	local specs = ns.CLASS_SPECS and ns.CLASS_SPECS[class]
+	if not specs then return end
+	ns.SPECS, ns.SPEC_NAMES = specs, {}
+	for _, key in ipairs(specs) do ns.SPEC_NAMES[key] = (ns.ALL_SPEC_NAMES and ns.ALL_SPEC_NAMES[key]) or key end
+end
+
+-- Nennt die Beschränkung einen Baum dieser Klasse? Sonst stammt sie von einer
+-- anderen Klasse und gilt hier nicht.
+function ns.specsApply(alert)
+	local owner = alert.def and alert.def.specClass
+	if owner and state.class ~= nil and owner ~= state.class then return false end
+	local wanted = alert.s.specs
+	if type(wanted) ~= "string" or wanted == "" then return false end
+	for _, key in ipairs(ns.specsOf(alert)) do
+		if wanted:find(key, 1, true) then return true end
+	end
+	return false
+end
+
+-- Die Talentbäume, auf die sich ein Alarm beschränken lässt: die seiner Klasse,
+-- bei Alarmen für jede Klasse die der gespielten.
+function ns.specsOf(alert)
+	local class = alert and alert.def and alert.def.class
+	return (class and ns.CLASS_SPECS and ns.CLASS_SPECS[class]) or ns.SPECS
+end
+
+function ns.specName(key)
+	return ns.SPEC_NAMES[key] or (ns.ALL_SPEC_NAMES and ns.ALL_SPEC_NAMES[key]) or key
+end
 
 -- Liest die Punkte je Baum. Rückgabe: Schlüssel der Spezialisierung oder nil,
 -- dazu die Punkte je Baum (Tabelle) oder der Grund, warum es nicht ging (Text).
@@ -3249,7 +3335,7 @@ function ns.currentSpec()
 		local spec, points = ns.readSpec()
 		-- Punkte lesbar, aber noch keiner vergeben (unter Stufe 10): Dann gilt
 		-- Verstärkung, der Baum, mit dem die meisten Schamanen aufsteigen.
-		state.specAssumed = spec == nil and type(points) == "table"
+		state.specAssumed = spec == nil and type(points) == "table" and (state.class == nil or state.class == "SHAMAN")
 		if state.specAssumed then spec = "enhancement" end
 		state.spec, state.specPoints, state.specAt = spec or false, points, now
 	end
@@ -3575,7 +3661,7 @@ end
 -- Schlüssel, "" heißt: in jeder.
 function ns.specWanted(alert, key)
 	local wanted = alert.s.specs
-	return type(wanted) ~= "string" or wanted == "" or wanted:find(key, 1, true) ~= nil
+	return type(wanted) ~= "string" or wanted == "" or not ns.specsApply(alert) or wanted:find(key, 1, true) ~= nil
 end
 
 -- Darf der Alarm gerade erscheinen? Lässt sich die Spezialisierung nicht
@@ -3585,8 +3671,8 @@ end
 function ns.specAllows(alert)
 	local wanted = alert.s.specs
 	if type(wanted) ~= "string" or wanted == "" then return true end
-	-- Die Spezialisierungen kennt das Addon bisher nur beim Schamanen.
-	if state.class ~= nil and state.class ~= "SHAMAN" then return true end
+	-- Eine Beschränkung auf die Bäume einer anderen Klasse gilt hier nicht.
+	if not ns.specsApply(alert) then return true end
 	local spec = ns.currentSpec()
 	if not spec then return (GetTime and GetTime() or 0) - (state.loginAt or 0) >= 10 end
 	return wanted:find(spec, 1, true) ~= nil
@@ -3594,22 +3680,22 @@ end
 
 -- Hakt eine Spezialisierung für den Alarm an oder ab. Mindestens eine bleibt.
 function ns.setSpecWanted(alert, key, on)
-	local list = {}
-	for _, spec in ipairs(ns.SPECS) do
+	local list, specs = {}, ns.specsOf(alert)
+	for _, spec in ipairs(specs) do
 		local keep = ns.specWanted(alert, spec)
 		if spec == key then keep = on and true or false end
 		if keep then list[#list + 1] = spec end
 	end
 	if #list == 0 then return false end
-	alert.s.specs = #list == #ns.SPECS and "" or table.concat(list, ",")
+	alert.s.specs = #list == #specs and "" or table.concat(list, ",")
 	return true
 end
 
 -- Die erlaubten Spezialisierungen eines Alarms als Text.
 function ns.specText(alert)
 	local names = {}
-	for _, spec in ipairs(ns.SPECS) do
-		if ns.specWanted(alert, spec) then names[#names + 1] = ns.SPEC_NAMES[spec] end
+	for _, spec in ipairs(ns.specsOf(alert)) do
+		if ns.specWanted(alert, spec) then names[#names + 1] = ns.specName(spec) end
 	end
 	return table.concat(names, ", ")
 end
@@ -3808,6 +3894,11 @@ function conditionMet(alert)
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
 	if not spellKnown(alert) then return false end
+	-- Manche Alarme gelten erst ab einer Stufe (Gifte des Schurken ab 20).
+	if alert.def.minLevel and type(UnitLevel) == "function" then
+		local level = plain(UnitLevel("player"), nil)
+		if type(level) == "number" and level < alert.def.minLevel then return false end
+	end
 	-- Feuertotem-Hinweis: Ohne Feuertotem ist die Feuernova nicht wirkbar. Genau dann soll das Totem-Bild erscheinen.
 	local hintTotem = alert.current ~= nil and alert.current.hints ~= nil and ns.Totems ~= nil and ns.Totems.IsActive(1) == false
 	if alert.s.needUsable and spellUsable(alert, hintTotem) == false then return false end
@@ -3863,7 +3954,12 @@ local function updateAlert(alert)
 		local cooling = timed and ready == false and (alert.s.lead or 0) > 0
 		local met = conditionMet(alert)
 		-- Was außer den Bedingungen gelten muss: Waffe unverzaubert, Zauber bereit oder in der Vorlaufzeit.
-		local own = kind ~= "weapon" or (alert.weaponMissing == true and not ns.weaponCovered(alert))
+		local own = true
+		if kind == "weapon" then
+			own = alert.weaponMissing == true and not ns.weaponCovered(alert)
+		elseif kind == "pet" then
+			own = state.petMissing == true
+		end
 		if kind == "ready" then
 			own = own and (ready == true or cooling)
 		elseif timed then
@@ -3935,6 +4031,31 @@ local function updateAlert(alert)
 	end
 end
 
+-- "Begleiter fehlt": kein Begleiter da oder er ist tot. Verrät das Spiel es
+-- gerade nicht, gilt der zuletzt bekannte Stand. Der Klang kommt in dem Moment,
+-- in dem der Begleiter verschwindet.
+local function updatePetState()
+	local missing = state.petMissing
+	if type(UnitExists) == "function" then
+		local ok, exists = pcall(UnitExists, "pet")
+		if ok and not isSecret(exists) then
+			missing = not exists
+			if exists and type(UnitIsDeadOrGhost) == "function" then
+				local okDead, dead = pcall(UnitIsDeadOrGhost, "pet")
+				if okDead and not isSecret(dead) and dead then missing = true end
+			end
+		end
+	end
+	if state.petMissing == false and missing == true then
+		for _, alert in ipairs(alerts) do
+			if alert.def.kind == "pet" and alert.s.enabled and classOK(alert) and alert.current and alert.s.sound == "removed" and conditionMet(alert) then
+				playAlertSound(alert)
+			end
+		end
+	end
+	state.petMissing = missing
+end
+
 -- Jeder Alarm für sich: Ein Fehler bei einem darf die übrigen nicht anhalten.
 -- Er wird einmal gemeldet und steht danach in /cla status und /cla debug.
 local function updateConditions()
@@ -3943,6 +4064,7 @@ local function updateConditions()
 		pcall(ns.refreshHotkeys)
 	end
 	updateWeaponState()
+	pcall(updatePetState)
 	for _, alert in ipairs(alerts) do
 		local ok, err = pcall(updateAlert, alert)
 		pcall(ns.applyReach, alert)
@@ -4114,7 +4236,7 @@ ns.applyLayers = applyLayers
 
 -- Die Alarme von vorne nach hinten. Gleiche Ränge (neue Alarme, alte Werte)
 -- stehen in der Reihenfolge der Liste links.
-function ns.layerOrder()
+local function fullLayerOrder()
 	local listed, position = {}, {}
 	for _, group in ipairs(ns.groupedAlerts and ns.groupedAlerts() or {}) do
 		for _, alert in ipairs(group.alerts) do listed[#listed + 1] = alert end
@@ -4135,6 +4257,15 @@ function ns.layerOrder()
 	return listed
 end
 
+-- Dieselbe Reihenfolge, aber nur was das Optionsfenster gerade zeigt.
+function ns.layerOrder()
+	local order = {}
+	for _, alert in ipairs(fullLayerOrder()) do
+		if inView(alert) then order[#order + 1] = alert end
+	end
+	return order
+end
+
 -- Vergibt die Ränge lückenlos neu und hebt die Frames gleich an.
 local function setLayerOrder(order)
 	for index, alert in ipairs(order) do alert.s.layer = #order - index + 1 end
@@ -4147,12 +4278,22 @@ ns.setLayerOrder = setLayerOrder
 
 -- Schiebt einen Alarm an einen Platz der Reihenfolge (1 = ganz vorne).
 function ns.moveLayer(alert, position)
-	local order = ns.layerOrder()
+	local order = fullLayerOrder()
 	for index, other in ipairs(order) do
 		if other == alert then table.remove(order, index) break end
 	end
-	position = math.max(1, math.min(#order + 1, math.floor(position)))
-	table.insert(order, position, alert)
+	-- Die Plätze zählen unter den Alarmen, die gerade zu sehen sind. Was sonst
+	-- noch geladen ist (eigene Alarme anderer Klassen), behält seine Stelle.
+	position = math.max(1, math.floor(position))
+	local seen, at, afterLast = 0, nil, 1
+	for index, other in ipairs(order) do
+		if inView(other) then
+			seen = seen + 1
+			afterLast = index + 1
+			if seen == position and not at then at = index end
+		end
+	end
+	table.insert(order, at or afterLast, alert)
 	setLayerOrder(order)
 end
 
@@ -4189,7 +4330,7 @@ function Build(alert)
 		if not ensureContainerSupport() then return false end
 	end
 
-	local ok, err = pcall(kind == "ready" and buildReady or kind == "weapon" and buildPlain or kind == "stacks" and buildStacks or buildPresence, alert)
+	local ok, err = pcall(kind == "ready" and buildReady or (kind == "weapon" or kind == "pet") and buildPlain or kind == "stacks" and buildStacks or buildPresence, alert)
 	if not ok then
 		alert.initError = tostring(err)
 		disableCurrent(alert)
@@ -4366,6 +4507,7 @@ end
 
 -- Stellt die Liste der Alarme zusammen: erst die eingebauten, dann die eigenen.
 -- Bestehende Alarm-Objekte bleiben erhalten, damit ihre Anzeige weiterläuft.
+local alertPool = {}
 local function rebuildAlertList()
 	local byKey = {}
 	for index = #alerts, 1, -1 do
@@ -4377,19 +4519,39 @@ local function rebuildAlertList()
 		migrateSettings(def, db.alerts[def.key])
 		upgradeSettings(def, db.alerts[def.key])
 		db.alerts[def.key] = initSettings(def, db.alerts[def.key])
-		local alert = byKey[def.key] or { key = def.key, soundRegs = {} }
+		-- Eingebaute Alarme behalten ihr Objekt, auch wenn ihre Klasse zwischendurch nicht gezeigt wurde.
+		local alert = byKey[def.key] or (not def.custom and alertPool[def.key]) or { key = def.key, soundRegs = {} }
+		if not def.custom then alertPool[def.key] = alert end
 		alert.def = def
 		alert.s = db.alerts[def.key]
 		alerts[#alerts + 1] = alert
 		alerts[def.key] = alert
 	end
-	for _, def in ipairs(ALERT_DEFS) do add(def) end
+	-- Von den eingebauten nur die der eigenen Klasse und die für jede Klasse, dazu
+	-- die der Klasse, die im Optionsfenster gerade eingestellt wird. Die
+	-- Einstellungen der übrigen bleiben unberührt in der Datenbank liegen.
+	for _, def in ipairs(ALERT_DEFS) do
+		if def.class == nil or state.class == nil or def.class == state.class or def.class == state.editClass then add(def) end
+	end
 	for _, spec in ipairs(db.custom) do add(customDef(spec)) end
 	-- Wer seine Lage mit einem anderen teilt, steht von Anfang an dort.
 	for _, alert in ipairs(alerts) do joinPlacement(alert) end
 	-- Ebenen lückenlos durchzählen (neue Alarme kommen nach hinten)
-	if ns.layerOrder then setLayerOrder(ns.layerOrder()) end
+	setLayerOrder(fullLayerOrder())
 end
+
+-- Stellt um, wessen Alarme das Optionsfenster zeigt (nil oder die eigene Klasse = die eigene).
+function ns.setEditClass(class)
+	if class == state.class or not (ns.CLASS_SPECS and ns.CLASS_SPECS[class]) then class = nil end
+	if state.editClass == class then return false end
+	setMoving(nil)
+	state.editClass = class
+	rebuildAlertList()
+	if ns.RefreshOptions then ns.RefreshOptions(true) end
+	return true
+end
+
+function ns.viewClass() return state.editClass or state.class end
 
 local function initDB()
 	ClassAlertsDB = type(ClassAlertsDB) == "table" and ClassAlertsDB or {}
@@ -4457,11 +4619,22 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 	if event == "PLAYER_LOGIN" then
 		state.loginAt = GetTime and GetTime() or 0
-		initDB()
-		if ns.Minimap then pcall(ns.Minimap.Init) end
-		-- Auf anderen Klassen bleibt das Addon still.
+		-- Die Klasse entscheidet, welche Alarme und Talentbäume gelten.
 		local _, class = UnitClass("player")
 		state.class = class
+		ns.useClassSpecs(class)
+		if ns.refreshClassTitles then
+			pcall(ns.refreshClassTitles)
+			-- Die Grafiken der Klassen heißen wie ihr Zauber.
+			for _, def in ipairs(ns.CLASS_ALERTS or {}) do
+				for _, prefix in ipairs({ "wow_", "art_", "simple_" }) do
+					local entry = TEXTURES[prefix .. def.art]
+					if entry and not def.artName and def.noteName and def.art == def.key then entry.name = def.noteName end
+				end
+			end
+		end
+		initDB()
+		if ns.Minimap then pcall(ns.Minimap.Init) end
 		loadRangeItems()
 		state.isShaman = class == "SHAMAN"
 		self:RegisterEvent("SPELLS_CHANGED")
@@ -4784,18 +4957,18 @@ local FIELDS = {
 		local chosen, count = {}, 0
 		for word in lowered:gmatch("[^,%s]+") do
 			local match
-			for _, spec in ipairs(ns.SPECS) do
+			for _, spec in ipairs(ns.specsOf(alert)) do
 				if #word >= 3 and spec:sub(1, #word) == word then match = spec end
 			end
-			if not match then return false, L["Please enter all, or one or more of: elemental, enhancement, restoration."] end
+			if not match then return false, L["Please enter all, or one or more of: %s."]:format(table.concat(ns.specsOf(alert), ", ")) end
 			if not chosen[match] then chosen[match] = true; count = count + 1 end
 		end
-		if count == 0 then return false, L["Please enter all, or one or more of: elemental, enhancement, restoration."] end
-		local list = {}
-		for _, spec in ipairs(ns.SPECS) do
+		if count == 0 then return false, L["Please enter all, or one or more of: %s."]:format(table.concat(ns.specsOf(alert), ", ")) end
+		local list, specs = {}, ns.specsOf(alert)
+		for _, spec in ipairs(specs) do
 			if chosen[spec] then list[#list + 1] = spec end
 		end
-		alert.s.specs = count == #ns.SPECS and "" or table.concat(list, ",")
+		alert.s.specs = count == #specs and "" or table.concat(list, ",")
 		return true
 	end,
 	bossalways = function(alert, text)
@@ -4954,7 +5127,8 @@ local function createCustomAlert(title)
 	while db.alerts["custom" .. number] or alerts["custom" .. number] do number = number + 1 end
 	local key = "custom" .. number
 	if type(title) ~= "string" or title == "" then title = L["Custom alert "] .. number end
-	table.insert(db.custom, { key = key, title = title, kind = "active", unit = "player", harmful = false, mine = false, class = state.class })
+	-- Ein neuer eigener Alarm gehört der Klasse, die das Optionsfenster gerade zeigt.
+	table.insert(db.custom, { key = key, title = title, kind = "active", unit = "player", harmful = false, mine = false, class = state.editClass or state.class })
 	rebuildAlertList()
 	local alert = alerts[key]
 	Build(alert)
@@ -5011,7 +5185,6 @@ local function printStatus(rest)
 		local _, _, _, interface = GetBuildInfo()
 		msg(L["Client interface %s, AuraContainer: %s, auras restricted right now: %s."],
 			tostring(interface), state.containerOK == nil and L["not checked"] or yesNo(state.containerOK), yesNo(aurasRestricted()))
-		if not state.isShaman then msg(L["The built-in alerts exist for shamans only so far. Your own alerts, the supplies and the cooldown bar work for every class."]) end
 		if ns.Totems then ns.Totems.Status() end
 	end
 	for _, alert in ipairs(only and { only } or ns.sortedAlerts()) do
@@ -5296,7 +5469,7 @@ end
 -- Eigener Alarm: nur für die Klasse, für die er angelegt wurde, oder für jede.
 function ns.setAlertClass(alert, onlyThisClass)
 	if not alert.def.custom then return false end
-	local class = onlyThisClass and state.class or nil
+	local class = onlyThisClass and (state.editClass or state.class) or nil
 	alert.def.spec.class, alert.def.class = class, class
 	updateEngineSounds()
 	Build(alert)
@@ -5501,6 +5674,7 @@ commands.optionen = commands.options
 
 function ns.takeSnapshot()
 	return {
+		class = state.class, -- wessen Leiste und Alarme der Stand trägt
 		alerts = copyTable(db.alerts),
 		custom = copyTable(db.custom),
 		-- die Leiste der gespielten Klasse: Totem-Leiste oder Abklingzeit-Leiste
@@ -5530,9 +5704,9 @@ local function cleanSettings(def, source)
 				result[key] = { wanted[1], wanted[2], wanted[3] }
 			end
 		elseif key == "soundFile" then
-			if type(wanted) == "string" or type(wanted) == "number" then result[key] = wanted end
+			if type(wanted) == "string" or type(wanted) == "number" then result[key] = ns.ownMedia(wanted) end
 		elseif type(wanted) == type(value) and type(wanted) ~= "table" then
-			result[key] = wanted
+			result[key] = type(wanted) == "string" and ns.ownMedia(wanted) or wanted
 		end
 	end
 	for key, value in pairs(def.defaults) do take(key, value) end
@@ -5554,16 +5728,25 @@ function ns.applySnapshot(snapshot)
 		if alerts[index].def.custom then deleteCustomAlert(alerts[index]) end
 	end
 	for _, def in ipairs(ALERT_DEFS) do
+		-- Alarme anderer Klassen haben hier nur Einstellungen, wenn sie schon einmal
+		-- geladen waren oder der Stand welche mitbringt.
 		local stored = db.alerts[def.key]
-		for key in pairs(stored) do stored[key] = nil end
-		for key, value in pairs(cleanSettings(def, snapshot.alerts[def.key])) do stored[key] = value end
+		if stored == nil and type(snapshot.alerts[def.key]) == "table" then
+			stored = {}
+			db.alerts[def.key] = stored
+		end
+		if stored then
+			for key in pairs(stored) do stored[key] = nil end
+			for key, value in pairs(cleanSettings(def, snapshot.alerts[def.key])) do stored[key] = value end
+		end
 	end
 	if type(snapshot.custom) == "table" then
 		for _, spec in ipairs(snapshot.custom) do
 			local valid = type(spec) == "table" and type(spec.key) == "string" and spec.key:find("^custom%d+$") and not db.alerts[spec.key]
 				and KIND_NAMES[spec.kind] and spec.kind ~= "weapon" and (spec.unit == "player" or spec.unit == "target")
 			if valid and #db.custom < 40 then
-				local copy = { key = spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true, class = validClass(spec.class),
+				-- "customClass": Eigene Alarme aus ShamanAlerts kennen keine Klasse und gehören dem Schamanen.
+				local copy = { key = spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true, class = validClass(spec.class) or validClass(snapshot.customClass),
 					title = type(spec.title) == "string" and spec.title ~= "" and spec.title:sub(1, 60) or spec.key }
 				table.insert(db.custom, copy)
 				db.alerts[spec.key] = cleanSettings(customDef(copy), snapshot.alerts[spec.key])
@@ -5579,7 +5762,20 @@ function ns.applySnapshot(snapshot)
 	end
 	state.placement = nil -- die gemeinsame Lage richtet sich nach den neuen Werten
 	rebuildAlertList()
-	if ns.Totems and ns.Totems.Load and type(snapshot.totems) == "table" then ns.Totems.Load(snapshot.totems) end
+	if type(snapshot.totems) == "table" then
+		local owner = validClass(snapshot.class)
+		if owner and state.class and owner ~= state.class then
+			-- Die Leiste einer anderen Klasse: nur ablegen, sie gilt beim nächsten Charakter dieser Klasse.
+			if owner == "SHAMAN" then
+				db.totems = copyTable(snapshot.totems)
+			else
+				db.classBars = type(db.classBars) == "table" and db.classBars or {}
+				db.classBars[owner] = copyTable(snapshot.totems)
+			end
+		elseif ns.Totems and ns.Totems.Load then
+			ns.Totems.Load(snapshot.totems)
+		end
+	end
 	updateEngineSounds()
 	for _, alert in ipairs(alerts) do
 		alert.lastStacks, alert.castAt, alert.castTarget = nil, nil, nil
@@ -5604,13 +5800,28 @@ ns.ALERT_DEFS = ALERT_DEFS
 -- untereinander. Die letzte Gruppe ohne Schlüssel nimmt den Rest auf, also die
 -- eigenen Alarme.
 ns.ALERT_GROUPS = {
-	{ name = L["Attacks & procs"], keys = { "maelstrom", "stormstrike", "firenova", "clearcast", "flurry" } },
+	{ name = L["Attacks & procs"], keys = { "maelstrom", "stormstrike", "firenova", "clearcast", "flurry" }, class = "attacks" },
 	{ name = L["Shocks"], keys = { "earthshock", "flameshock", "frostshock", "interrupt", "purge" } },
 	{ name = L["Shields & weapons"], keys = { "shield", "watershield", "weapon", "flametongue", "totemrange" } },
-	{ name = L["Cooldowns"], keys = { "farseer", "swiftness", "manatide", "riptide", "bloodfury", "berserking" } },
+	{ name = L["On the target"], keys = {}, class = "target" },
+	{ name = L["Buffs & reminders"], keys = {}, class = "buffs" },
+	{ name = L["Cooldowns"], keys = { "farseer", "swiftness", "manatide", "riptide" }, class = "cooldowns" },
 	{ name = L["Buffs from others"], keys = { "innervate", "powerinfusion", "protection", "freedom" } },
 	{ name = L["Custom alerts"] },
 }
+-- Die Alarme der übrigen Klassen kommen in die Gruppe ihrer Art, die
+-- Volksfähigkeiten bei jeder Klasse ans Ende der Abklingzeiten.
+for _, group in ipairs(ns.ALERT_GROUPS) do
+	if group.class then
+		for _, def in ipairs(ns.CLASS_ALERTS or {}) do
+			if ns.CLASS_ALERT_GROUP[def.key] == group.class then group.keys[#group.keys + 1] = def.key end
+		end
+		if group.class == "cooldowns" then
+			group.keys[#group.keys + 1] = "bloodfury"
+			group.keys[#group.keys + 1] = "berserking"
+		end
+	end
+end
 
 -- Die Alarme nach Gruppen: { { name = ..., alerts = { ... } }, ... }. Leere Gruppen fehlen.
 function ns.groupedAlerts()
@@ -5618,7 +5829,7 @@ function ns.groupedAlerts()
 	-- auf dem Schamanen die eigenen Alarme eines Hexenmeisters.
 	local placed, result = {}, {}
 	for _, alert in ipairs(alerts) do
-		if not classOK(alert) and state.class ~= nil then placed[alert] = true end
+		if not inView(alert) then placed[alert] = true end
 	end
 	for _, group in ipairs(ns.ALERT_GROUPS) do
 		local entry = { name = group.name, alerts = {} }

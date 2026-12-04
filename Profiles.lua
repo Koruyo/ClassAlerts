@@ -190,17 +190,18 @@ end
 -- Lässt bei den eingebauten Alarmen und der Totem-Leiste weg, was der
 -- Voreinstellung entspricht.
 local function compact(snapshot)
-	local result = { alerts = {}, custom = snapshot.custom, font = snapshot.font, totems = {} }
+	local result = { class = snapshot.class, alerts = {}, custom = snapshot.custom, font = snapshot.font, totems = {} }
 	local builtIn = {}
 	for _, def in ipairs(ns.ALERT_DEFS) do
 		builtIn[def.key] = true
+		-- Alarme anderer Klassen, die hier nie geladen waren, haben keine Einstellungen und bleiben weg.
 		local stored, kept = snapshot.alerts[def.key], {}
 		if type(stored) == "table" then
 			for key, value in pairs(stored) do
 				if ALWAYS[key] or not sameValue(value, def.defaults[key]) then kept[key] = value end
 			end
+			result.alerts[def.key] = kept
 		end
-		result.alerts[def.key] = kept
 	end
 	for key, stored in pairs(snapshot.alerts) do
 		if not builtIn[key] then result.alerts[key] = stored end
@@ -234,13 +235,82 @@ function P.Read(text)
 	return value
 end
 
+-- Ein Export aus ShamanAlerts nennt keine Klasse, trägt aber die Alarme des
+-- Schamanen: Dann gehören Leiste und eigene Alarme dem Schamanen.
+local function fromShamanAlerts(snapshot)
+	return snapshot.class == nil and type(snapshot.alerts) == "table" and type(snapshot.alerts.maelstrom) == "table"
+end
+
 function P.Import(text)
 	local snapshot, problem = P.Read(text)
 	if not snapshot then return false, problem end
+	if fromShamanAlerts(snapshot) then snapshot.class, snapshot.customClass = "SHAMAN", "SHAMAN" end
 	local ok, reason = ns.applySnapshot(snapshot)
 	if not ok then return false, reason end
 	ns.db.profileName = nil
 	return true
+end
+
+-------------------------------------------------------------------------------
+-- Übernahme aus ShamanAlerts
+-------------------------------------------------------------------------------
+
+local function deepCopy(value)
+	if type(value) ~= "table" then return value end
+	local result = {}
+	for key, inner in pairs(value) do result[key] = deepCopy(inner) end
+	return result
+end
+
+-- Ist ShamanAlerts in dieser Sitzung geladen? Nur dann liegen seine
+-- Einstellungen im Speicher und lassen sich direkt übernehmen.
+function P.ShamanAlertsLoaded()
+	local source = _G.ShamanAlertsDB
+	return type(source) == "table" and type(source.alerts) == "table"
+end
+
+-- Übernimmt alles aus ShamanAlerts: Alarme, eigene Alarme, Totem-Leiste,
+-- Schrift, Vorräte, die allgemeinen Einstellungen und die gespeicherten
+-- Profile (gleichnamige eigene Profile bleiben). Ersetzt die jetzigen
+-- Einstellungen der Schamanen-Alarme.
+function P.ImportShamanAlerts()
+	if not P.ShamanAlertsLoaded() then
+		return false, L["ShamanAlerts is not loaded. Switch on both addons for this character, or paste an export from ShamanAlerts (/sha export) into the field and click \"Import\"."]
+	end
+	local source = _G.ShamanAlertsDB
+	local snapshot = {
+		class = "SHAMAN", customClass = "SHAMAN",
+		alerts = deepCopy(source.alerts),
+		custom = deepCopy(type(source.custom) == "table" and source.custom or {}),
+		font = deepCopy(source.font),
+		totems = deepCopy(source.totems),
+	}
+	local ok, reason = ns.applySnapshot(snapshot)
+	if not ok then return false, reason end
+	local db = ns.db
+	if type(source.fadeOut) == "number" and source.fadeOut >= 0 and source.fadeOut <= 15 then db.fadeOut = source.fadeOut end
+	if type(source.hotkeys) == "boolean" then db.hotkeys = source.hotkeys end
+	if ns.HOTKEY_PLACE_NAMES and ns.HOTKEY_PLACE_NAMES[source.hotkeyPlace] then db.hotkeyPlace = source.hotkeyPlace end
+	if ns.setStrata then ns.setStrata(source.strata) end
+	if ns.refreshHotkeys then pcall(ns.refreshHotkeys) end
+	if ns.Supplies and ns.Supplies.Load then ns.Supplies.Load(db, source.supplies) end
+	local taken = 0
+	if type(source.profiles) == "table" then
+		local db = ns.db
+		db.profiles = type(db.profiles) == "table" and db.profiles or {}
+		local profiles = db.profiles
+		for name, saved in pairs(source.profiles) do
+			if type(name) == "string" and type(saved) == "table" and type(saved.alerts) == "table" and profiles[name] == nil and #P.List() < MAX_PROFILES then
+				local copy = deepCopy(saved)
+				copy.class, copy.customClass = "SHAMAN", "SHAMAN"
+				profiles[name] = copy
+				taken = taken + 1
+			end
+		end
+	end
+	db.profileName = nil
+	if ns.RefreshOptions then pcall(ns.RefreshOptions, true) end
+	return true, (L["Settings taken over from ShamanAlerts: alerts, own alerts, totem bar, font, supplies and %d profiles."]):format(taken)
 end
 
 -------------------------------------------------------------------------------
@@ -319,7 +389,14 @@ ns.commands.profile = function(rest)
 end
 ns.commands.profil = ns.commands.profile
 ns.commands.export = function() if ns.ShowOptionsPage then ns.ShowOptionsPage("profiles", "export") end end
-ns.commands.import = function() if ns.ShowOptionsPage then ns.ShowOptionsPage("profiles") end end
+ns.commands.import = function(rest)
+	local what = tostring(rest or ""):lower():match("^%s*(%S*)")
+	if what == "shamanalerts" or what == "sha" then
+		local _, message = P.ImportShamanAlerts()
+		return ns.msg(message)
+	end
+	if ns.ShowOptionsPage then ns.ShowOptionsPage("profiles") end
+end
 
 -- für Tests
 P.internals = { serialize = serialize, parseValue = parseValue, encode64 = encode64, decode64 = decode64, compact = compact, PREFIX = PREFIX }
