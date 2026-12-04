@@ -1,4 +1,4 @@
--- ShamanAlerts: Knopf an der Minimap
+-- ClassAlerts: Knopf an der Minimap
 --
 -- Linksklick öffnet die Optionen, Rechtsklick die Seite der Totem-Leiste.
 -- Ist LibDataBroker geladen (Broker-Leisten wie Titan Panel oder ChocolateBar
@@ -12,8 +12,8 @@ local L = ns.L
 local M = {}
 ns.Minimap = M
 
-local NAME = "ShamanAlerts"
-local ICON = "Interface\\AddOns\\ShamanAlerts\\Media\\icon"
+local NAME = "ClassAlerts"
+local ICON = "Interface\\AddOns\\ClassAlerts\\Media\\icon"
 ns.ICON = ICON
 local DEFAULT_ANGLE = 215 -- unten links an der Minimap
 
@@ -76,7 +76,7 @@ local function followCursor()
 end
 
 local function createButton()
-	button = CreateFrame("Button", "ShamanAlertsMinimapButton", Minimap)
+	button = CreateFrame("Button", "ClassAlertsMinimapButton", Minimap)
 	button:SetSize(31, 31)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel(8)

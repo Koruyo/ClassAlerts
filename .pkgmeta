@@ -1,4 +1,4 @@
-package-as: ShamanAlerts
+package-as: ClassAlerts
 
 enable-nolib-creation: no
 

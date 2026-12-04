@@ -1,6 +1,6 @@
 # Veröffentlichen auf CurseForge
 
-Das Repo ist öffentlich: <https://github.com/Koruyo/ShamanAlerts>. Ein Tag wie `v2.41.0` baut
+Das Repo ist öffentlich: <https://github.com/Koruyo/ClassAlerts>. Ein Tag wie `v2.41.0` baut
 über GitHub Actions das Zip und legt es unter *Releases* ab.
 
 ## 1. CurseForge-Projekt anlegen
@@ -10,15 +10,15 @@ Das Repo ist öffentlich: <https://github.com/Koruyo/ShamanAlerts>. Ein Tag wie 
 
 | Feld | Inhalt |
 |---|---|
-| Name | `ShamanAlerts` |
+| Name | `ClassAlerts` |
 | Summary | Text aus [`curseforge-summary.txt`](curseforge-summary.txt) |
 | Description | Inhalt von [`curseforge-description.md`](curseforge-description.md) (Editor auf **Markdown** stellen) |
 | Logo / Avatar | [`assets/logo.png`](../assets/logo.png) (512×512) oder [`assets/logo-400.png`](../assets/logo-400.png) |
 | Primary Category | Combat |
 | Weitere Kategorien | Class, Buffs & Debuffs |
 | License | MIT |
-| Source | `https://github.com/Koruyo/ShamanAlerts` |
-| Issues | `https://github.com/Koruyo/ShamanAlerts/issues` |
+| Source | `https://github.com/Koruyo/ClassAlerts` |
+| Issues | `https://github.com/Koruyo/ClassAlerts/issues` |
 
 3. **Banner:** Die Beschreibung bindet das Banner direkt von GitHub ein. Zusätzlich kannst du
    [`assets/banner.png`](../assets/banner.png) unter *Images* hochladen.
@@ -29,7 +29,7 @@ Das Repo ist öffentlich: <https://github.com/Koruyo/ShamanAlerts>. Ein Tag wie 
 ## 2. Automatische Uploads einrichten (optional, empfohlen)
 
 1. Die **Project ID** steht rechts auf der CurseForge-Projektseite. Trag sie in
-   `ShamanAlerts.toc` ein:
+   `ClassAlerts.toc` ein:
    ```
    ## X-Curse-Project-ID: 123456
    ```
@@ -50,7 +50,7 @@ Das Repo ist öffentlich: <https://github.com/Koruyo/ShamanAlerts>. Ein Tag wie 
 
 ## Neue Version
 
-1. Änderungen oben in `CHANGELOG.md` eintragen (Englisch), die Version in `ShamanAlerts.toc`
+1. Änderungen oben in `CHANGELOG.md` eintragen (Englisch), die Version in `ClassAlerts.toc`
    anheben.
 2. Committen, dann `git tag vX.Y.Z` und `git push --tags`.
 

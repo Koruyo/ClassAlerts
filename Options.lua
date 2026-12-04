@@ -1,4 +1,4 @@
--- ShamanAlerts: Optionsfenster (/sha)
+-- ClassAlerts: Optionsfenster (/cla)
 --
 -- Links steht die Liste aller Alarme, nach Gruppen geordnet, darunter die
 -- übrigen Seiten: Totem-Leiste, Allgemein, Profile und Hilfe. Rechts gehört
@@ -12,7 +12,7 @@
 local ADDON_NAME, ns = ...
 local L = ns.L
 
-local FRAME_NAME = "ShamanAlertsOptionsFrame"
+local FRAME_NAME = "ClassAlertsOptionsFrame"
 local WIDTH, HEIGHT = 1000, 720
 local SIDE_X, SIDE_W = 14, 200 -- Liste links
 local ROW_H, MAX_ROWS = 16, 32
@@ -444,7 +444,7 @@ end
 
 local function openColorPicker(field)
 	if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then
-		return ns.msg(L["This client has no color picker. Use /sha set %s color 115 204 255."], selected.key)
+		return ns.msg(L["This client has no color picker. Use /cla set %s color 115 204 255."], selected.key)
 	end
 	local alert = selected
 	local color = alert.s[field]
@@ -630,7 +630,7 @@ end
 -- Fragt nach, bevor etwas verloren geht. Ohne Dialog des Spiels geht es sofort.
 local function confirm(text, action)
 	if not (StaticPopupDialogs and StaticPopup_Show) then return action() end
-	StaticPopupDialogs.SHAMANALERTS_CONFIRM = StaticPopupDialogs.SHAMANALERTS_CONFIRM or {
+	StaticPopupDialogs.CLASSALERTS_CONFIRM = StaticPopupDialogs.CLASSALERTS_CONFIRM or {
 		text = "%s",
 		button1 = YES or L["Yes"],
 		button2 = NO or L["No"],
@@ -641,7 +641,7 @@ local function confirm(text, action)
 			if type(run) == "function" then run() end
 		end,
 	}
-	StaticPopup_Show("SHAMANALERTS_CONFIRM", text, nil, action)
+	StaticPopup_Show("CLASSALERTS_CONFIRM", text, nil, action)
 end
 
 -- Zeigt die gewählte Seite: die Alarme oder eine der übrigen Seiten.
@@ -811,7 +811,7 @@ local function createFrame()
 	end
 	-- Die Version steht in der Titelzeile, das spart der Liste links eine Zeile.
 	local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
-	title:SetText("ShamanAlerts" .. (version and ("  |cff999999" .. tostring(version) .. "|r") or ""))
+	title:SetText("ClassAlerts" .. (version and ("  |cff999999" .. tostring(version) .. "|r") or ""))
 	-- Die Innenfläche der Vorlage reicht je nach Spielversion verschieden weit.
 	-- Hier füllt sie das ganze Fenster unter der Titelzeile.
 	if type(window.Inset) == "table" and window.Inset.ClearAllPoints then
@@ -1426,7 +1426,7 @@ local function createFrame()
 		function(value)
 			cur().reachDim = value
 			ns.RefreshOptions() -- kein Neuaufbau nötig: die Deckkraft wird laufend nachgestellt
-		end), L["The farther away your target is, the fainter the graphic. It has full strength while the target is within reach of the spell of this alert. Beyond that it gets fainter in steps: melee, 20 yards, the reach of your damage spell with the longest range, usually Lightning Bolt. Farther away than that, or without a target, it is invisible. When it fades out after combat or without a target, it keeps the strength it had last. /sha reach on switches this on for all alerts at once."]), CHECK)
+		end), L["The farther away your target is, the fainter the graphic. It has full strength while the target is within reach of the spell of this alert. Beyond that it gets fainter in steps: melee, 20 yards, the reach of your damage spell with the longest range, usually Lightning Bolt. Farther away than that, or without a target, it is invisible. When it fades out after combat or without a target, it keeps the strength it had last. /cla reach on switches this on for all alerts at once."]), CHECK)
 
 	-- Links unten: nur zeigen, solange einer der angehakten Talentbäume die meisten Punkte hat
 	left:section(L["Specialization"])
@@ -1436,7 +1436,7 @@ local function createFrame()
 			function(value)
 				if not ns.setSpecWanted(selected, key, value) then ns.msg(L["At least one specialization must stay checked."]) end
 				ns.RefreshOptions() -- kein Neuaufbau nötig: die Bedingung wird laufend geprüft
-			end), L["The alert only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."])
+			end), L["The alert only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /cla spec shows what the addon reads."])
 		check.hideFor = "stacks"
 		check.specKey = key
 		left:add(check, index == #ns.SPECS and CHECK or 0, (index - 1) * 118) -- alle drei in einer Zeile
@@ -1514,7 +1514,7 @@ local function createFrame()
 			cur().castFirst = value
 			changed()
 		end, "ready"), L["While your target casts something that can be interrupted and this spell is ready, this alert is shown, and the alerts it otherwise stands behind stay hidden."]), CHECK)
-	-- Rangfolge: nur zum Nachlesen, geändert wird sie mit /sha set <alarm> behind ...
+	-- Rangfolge: nur zum Nachlesen, geändert wird sie mit /cla set <alarm> behind ...
 	local function behindNames()
 		local names = {}
 		for key in tostring(cur().behind or ""):gmatch("[^,%s]+") do
@@ -1750,19 +1750,19 @@ local function createFrame()
 	addText(help, L["Help & diagnostics"], "GameFontNormalLarge", 0, -8)
 	addHeader(help, L["Commands"], 0, -44, CONTENT_W)
 	addText(help, table.concat({
-		L["/sha – open or close this window"],
-		L["/sha test [alert] – preview for three seconds, with the sound"],
-		L["/sha status – write the state of all alerts into the chat"],
-		L["/sha set <alert> <field> <value> – change a setting by command"],
-		L["/sha new [title] and /sha delete <alert> – create and delete your own alerts"],
-		L["/sha scan – list your buffs and your debuffs on the target with their IDs"],
-		L["/sha totem – the page of the totem bar"],
-		L["/sha profile – save and load profiles, share settings"],
-		L["/sha minimap – show or hide the minimap button"],
-		L["/sha supplies – warnings when water, ankh and other supplies run low"],
-		L["/sha reset [alert] – reset one alert or everything"],
-		L["/sha debug – record diagnostics"],
-		L["/sha help – all commands and fields"],
+		L["/cla – open or close this window"],
+		L["/cla test [alert] – preview for three seconds, with the sound"],
+		L["/cla status – write the state of all alerts into the chat"],
+		L["/cla set <alert> <field> <value> – change a setting by command"],
+		L["/cla new [title] and /cla delete <alert> – create and delete your own alerts"],
+		L["/cla scan – list your buffs and your debuffs on the target with their IDs"],
+		L["/cla totem – the page of the totem bar"],
+		L["/cla profile – save and load profiles, share settings"],
+		L["/cla minimap – show or hide the minimap button"],
+		L["/cla supplies – warnings when water, ankh and other supplies run low"],
+		L["/cla reset [alert] – reset one alert or everything"],
+		L["/cla debug – record diagnostics"],
+		L["/cla help – all commands and fields"],
 	}, "\n"), nil, 0, -68, CONTENT_W)
 
 	addHeader(help, L["Diagnostics"], 0, -234, CONTENT_W)
@@ -1774,7 +1774,7 @@ local function createFrame()
 	addHeader(help, L["Reset everything"], 0, -362, CONTENT_W)
 	addText(help, L["Resets all alerts and the totem bar to the defaults. Your own alerts stay but lose their settings. Saved profiles stay."], nil, 0, -386, CONTENT_W)
 	addButton(help, L["Reset everything"], 190, 0, -420, function()
-		confirm(L["Really reset all ShamanAlerts settings?"], function() ns.commands.reset("") end)
+		confirm(L["Really reset all ClassAlerts settings?"], function() ns.commands.reset("") end)
 	end)
 
 	-- Seite "Ebenen": alle Alarme in der Reihenfolge, in der sie übereinander liegen ----
@@ -2248,7 +2248,7 @@ local function createFrame()
 				root:CreateRadio(choice.name, function() return S.SoundFile(chosenKind) == choice.file end, function() chooseSound(chosenKind, choice.file) end)
 			end
 		end)
-	end), L["The sound of this warning. Besides the sounds of ShamanAlerts you can pick every sound that other addons offer through LibSharedMedia."], L["Sound"])
+	end), L["The sound of this warning. Besides the sounds of ClassAlerts you can pick every sound that other addons offer through LibSharedMedia."], L["Sound"])
 	soundButton.Refresh = function(self) self:SetText(L["Sound"] .. ": " .. soundName(chosenKind)) end
 	soundButton.supplySound = true
 	widgets[#widgets + 1] = soundButton
@@ -2290,7 +2290,7 @@ local function createFrame()
 				if not ns.setSpecWanted({ s = chosen() }, key, value) then ns.msg(L["At least one specialization must stay checked."]) end
 				S.Update()
 				ns.RefreshOptions()
-			end), L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /sha spec shows what the addon reads."])
+			end), L["The warning only appears while one of the checked talent trees holds most of your talent points. All three checked: always. /cla spec shows what the addon reads."])
 		check.supplySpec = key
 	end
 
@@ -2515,7 +2515,7 @@ end
 -- Seite für die Totem-Leiste
 -------------------------------------------------------------------------------
 
-local TOTEM_FRAME_NAME = "ShamanAlertsTotemOptionsFrame"
+local TOTEM_FRAME_NAME = "ClassAlertsTotemOptionsFrame"
 local totemWidgets = {}
 
 function createTotemFrame(parent)
@@ -2716,25 +2716,25 @@ function ns.ShowOptionsPage(key, action)
 end
 
 -- Symbol im Addon-Menü an der Minimap (siehe .toc)
-function ShamanAlerts_OnAddonCompartmentClick()
+function ClassAlerts_OnAddonCompartmentClick()
 	ns.ToggleOptions()
 end
 
 -- Eintrag unter Optionen > AddOns, der das Fenster öffnet
 do
 	local panel = CreateFrame("Frame")
-	panel.name = "ShamanAlerts"
+	panel.name = "ClassAlerts"
 	local logo = panel:CreateTexture(nil, "ARTWORK")
 	logo:SetSize(48, 48)
 	logo:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -16)
-	logo:SetTexture("Interface\\AddOns\\ShamanAlerts\\Media\\icon")
+	logo:SetTexture("Interface\\AddOns\\ClassAlerts\\Media\\icon")
 	local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -4)
-	title:SetText("ShamanAlerts")
+	title:SetText("ClassAlerts")
 	local versionText = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 	versionText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 	local number = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
-	versionText:SetText(L["Version "] .. tostring(number or "?") .. "  ·  /sha")
+	versionText:SetText(L["Version "] .. tostring(number or "?") .. "  ·  /cla")
 	local text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	text:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -14)
 	text:SetJustifyH("LEFT")
@@ -2772,7 +2772,7 @@ do
 	ns.settingsPanel = { panel = panel, open = open, buttons = panelButtons, minimap = minimapCheck }
 
 	if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-		local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, panel, "ShamanAlerts")
+		local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, panel, "ClassAlerts")
 		if ok and category then pcall(Settings.RegisterAddOnCategory, category) end
 	end
 end

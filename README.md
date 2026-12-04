@@ -1,159 +1,20 @@
-<p align="center">
-  <img src="assets/banner.png" alt="ShamanAlerts" width="100%">
-</p>
+# ClassAlerts
 
-<p align="center">
-  <b>Keep your eyes on the fight. ShamanAlerts tells you when it is time.</b><br>
-  World of Warcraft · WoW Forever · Enhancement Shaman · 10 languages
-</p>
+**Alerts around your character for every class.** World of Warcraft · WoW Forever
 
----
+ClassAlerts grows out of [ShamanAlerts](https://github.com/Koruyo/ShamanAlerts): large, glowing
+symbols next to your character when a proc is up, a buff or debuff is missing, a spell is ready
+or a supply runs low. The goal is the same for every class, with alerts, graphics and a cooldown
+bar that fit the class you play.
 
-## What it does
+**Status: early development.** Right now it is a copy of ShamanAlerts 2.73.0 under its own
+name, so both addons can be installed side by side (`/cla` instead of `/sha`, own settings).
 
-ShamanAlerts shows large, glowing symbols next to your character at the moment something
-needs your attention: Maelstrom Weapon is full, Flame Shock is about to run out, Stormstrike is
-ready, Lightning Shield is gone. You keep your eyes on the fight instead of on the action bars.
+## Plan
 
-- **Maelstrom Weapon** at full stacks
-- **Flame Shock missing** on your target, already two seconds before it runs out
-- **Frost Shock missing** when your target is a player
-- **Shock ready** for everything else, and **Interrupt** when your target casts something you
-  can stop
-- **Stormstrike ready** and **Fire Nova ready** (only with enough enemies around you)
-- **Lightning Shield missing** (only with a target in Lightning Bolt range) and **weapon
-  enchant missing**, off hand included, with the enchant you expect on each hand
-- **Purge**: your target carries a buff you can remove
-- **Out of totem range**: you walked away from your totems and their buff is gone
-- **Clearcasting**, **Flurry**, **Blood Fury** and **Berserking**
-- **Rage of the Farseer ready** and **Nature's Swiftness ready**
-- For healing: **Flametongue Weapon missing**, **Mana Tide Totem ready** (only below a mana
-  threshold), **Water Shield missing** and **Riptide ready**
-- **Buffs from others**: Innervate, Power Infusion, Blessing of Protection and Blessing of
-  Freedom received, each with a timer and a sound when it arrives
-- **Supplies**: a big warning with its own sound when something runs low that you should buy:
-  water, ankh, mana potions, totems, hearthstone, weapon stones and repair, plus healing
-  potions, food, bandages, full bags and up to six supplies of your own (arrows, reagents ...).
-  Drinks, potions and food count what suits your level. Per supply: threshold, how often the
-  sound comes, in or out of combat, in or out of instances, specialization.
-- **Totem bar** with your active totems and a row of totem cooldowns
-- **One place for the shocks**: they follow an order (Interrupt, Frost Shock against players,
-  Flame Shock, general shock), so only the most important one is shown and only the picture
-  changes.
-- **291 graphics** made for this addon: 141 painted ones, 85 in the style of WoW ability icons,
-  31 plain ones and 34 Maelstrom Weapon pictures that build up piece by piece with every stack.
-  Every alert has a painted, a WoW-style and a plain picture to choose from. Place every alert
-  in the center, as an arc, on both sides or all around your character, and set size, color,
-  glow, pulse, rotation and mirroring per alert.
-- **Layers**: drag the alerts into the order in which they overlap, and choose whether they lie
-  behind or in front of unit frames and bars.
-- **Sounds** per alert, with your LibSharedMedia sounds if you have them.
-- **Hotkeys**, optional: the key of the spell under the alert and on the cooldown icons.
-- **Fade out**: after combat or without a target the graphics fade out instead of vanishing.
-- **Conditions** per alert: in combat only, enough mana, own mana below a threshold, in range,
-  target is casting, number of enemies nearby, target health, only against players or never
-  against players, only with a target in attack range, only in certain specializations
-  (Elemental, Enhancement, Restoration). Optionally an alert grows fainter step by step the
-  farther away the target is.
-- **Your own alerts** for any buff, debuff or spell: "is active", "is missing", "from X stacks"
-  or "spell ready".
-- **Profiles and sharing**: save your setup as a profile, or export it as a short text and send
-  it to a friend. Importing never runs code.
-- **Minimap button**, **Addon Compartment** entry and an entry under **Options > AddOns**.
-  Broker displays (LibDataBroker) such as Titan Panel or ChocolateBar show the addon as a launcher.
-- **10 languages**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文
-
-## Languages
-
-German and English were written by the author. The other languages were translated by machine, and spell names may differ from the game client in places. Corrections are welcome as an issue or pull request; each language is one file in `Locales/`.
-
-## Usage
-
-| Command | Action |
-|---|---|
-| `/sha` | Open / close the options |
-| `/sha test <alert>` | Preview an alert for three seconds, with its sound |
-| `/sha status` | Write the state of every alert into the chat |
-| `/sha set <alert> <field> <value>` | Change a setting by command |
-| `/sha new [title]` | Create your own alert |
-| `/sha supplies` | Supply warnings: state, `test`, `move` |
-| `/sha strata <strata>` | Put all alerts behind or in front of the rest of the interface: background, low, medium, high |
-| `/sha fade <seconds>` | Fade out after combat (0 = off) |
-| `/sha profile` | Profiles and sharing |
-| `/sha minimap` | Show / hide the minimap button |
-| `/sha help` | All commands and fields |
-
-Or: **Esc → Options → AddOns → ShamanAlerts**, or click the minimap button (left click for the
-options, right click for the totem bar).
-
-## Using your own pictures
-
-You can use any picture as an alert, your own or one that another addon brings along.
-
-1. Save the picture as **TGA** (32 bit, with alpha channel) or **BLP**. Width and height must
-   be powers of two, for example 256 x 256 or 512 x 512.
-2. Put it into a folder of its own inside `Interface\AddOns`, for example
-   `Interface\AddOns\MyPictures\bolt.tga`. Do not put it into the ShamanAlerts folder: an update
-   of the addon replaces that folder.
-3. Restart the game completely. The game only notices new files when it starts; `/reload` is
-   not enough.
-4. Open `/sha`, pick the alert, go to the graphics tab and type the path into the field
-   "Custom path", for example `Interface\AddOns\MyPictures\bolt.tga`. Press Enter.
-
-Pictures that other addons offer through LibSharedMedia (backgrounds and status bars) are listed
-in the picture browser under "Other addons" and are chosen with one click. Any other picture of
-another addon works by its path: type the path of the file inside that addon's
-folder, for example `Interface\AddOns\OtherAddon\Media\ring.tga`. Icons of the game work too,
-for example `Interface\Icons\Spell_Nature_Lightning`.
-
-Pictures added this way are not listed in the picture browser; they are chosen by their path.
-The path is part of your profile and of an export, but the file itself is not: whoever imports
-your export needs the same file in the same place.
-
-## If something does not show
-
-Type `/sha status` for the state of every alert. For a closer look, get into the situation
-where it fails, type `/sha debug`, wait for the chat message that the diagnostics are done and
-type `/reload`. The recording is then stored with your settings.
-
-## Installation
-
-- **Manual**: download the latest zip from [Releases](../../releases) and extract it into
-  `World of Warcraft\_forever_\Interface\AddOns\`, so that the folder `ShamanAlerts` lies
-  directly inside `AddOns`. Restart the game completely.
-
-## Credits
-
-The graphics were made for ShamanAlerts with the image generation of ChatGPT (Codex). All sounds
-were computed for ShamanAlerts.
-
----
-
-## Deutsch
-
-**Alarme rund um den Charakter für Verstärker-Schamanen.** ShamanAlerts zeigt große, leuchtende
-Symbole neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Waffe des Mahlstroms
-ist voll, der Flammenschock läuft gleich aus, Sturmschlag ist bereit, das Blitzschlagschild fehlt.
-
-- `/sha` öffnet die Optionen, `/sha help` listet alle Befehle.
-- Die Schocks teilen sich eine Stelle und haben eine Rangfolge: Unterbrechen, Frostschock gegen
-  Spieler, Flammenschock, allgemeiner Schock. Es wechselt nur das Bild.
-- Eigene Alarme für beliebige Buffs, Debuffs und Zauber, dazu eine Totem-Leiste.
-- Alarme für Reinigen, Totem-Reichweite und Buffs von anderen (Anregen, Seele der Macht,
-  Segen des Schutzes, Segen der Freiheit).
-- Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Ankh, Manatränke, Totems,
-  Ruhestein, Wetzsteine oder die Haltbarkeit knapp werden, dazu bis zu sechs eigene Vorräte.
-- Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
-  Einheitenfenstern liegen.
-- 291 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht.
-- Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
-- Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel
-  neu starten und den Pfad im Reiter „Grafik" bei „Eigener Pfad" eintragen.
-- Optionen: **Esc → Optionen → AddOns → ShamanAlerts** oder der Knopf an der Minimap.
-
-Alle Änderungen im Einzelnen stehen in [docs/AENDERUNGEN.md](docs/AENDERUNGEN.md).
-
----
+1. Open the core to every class: own alerts, supply warnings and a cooldown bar.
+2. One class after another: built-in alerts, graphics in all styles and a class bar.
+3. A first release once two or three classes are done.
 
 ## License
 

@@ -1,4 +1,4 @@
--- ShamanAlerts: Diagnose-Aufzeichnung (/sha debug)
+-- ClassAlerts: Diagnose-Aufzeichnung (/cla debug)
 --
 -- Schreibt eine halbe Minute lang zweimal pro Sekunde auf, wie das Addon jeden
 -- Alarm gerade bewertet und was das Spiel dabei verrät. Die Aufzeichnung landet

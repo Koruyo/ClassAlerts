@@ -1,0 +1,34 @@
+## Interface: 16001
+## Title: |cff4db8ffClass|rAlerts
+## Notes: Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, a cooldown bar, supply warnings, custom alerts and profiles. Options: /cla
+## Notes-deDE: Alarme rund um den Charakter für jede Klasse: Procs, fehlende Buffs und Debuffs, bereite Zauber, eine Abklingzeit-Leiste, Vorratswarnungen, eigene Alarme und Profile. Optionen: /cla
+## Author: Koruyo
+## Version: 0.1.0
+## X-License: MIT
+## X-Website: https://github.com/Koruyo/ClassAlerts
+## IconTexture: Interface\AddOns\ClassAlerts\Media\icon
+## Category: Combat
+## Category-deDE: Kampf
+## SavedVariables: ClassAlertsDB
+## OptionalDeps: EllesmereUI
+## AddonCompartmentFunc: ClassAlerts_OnAddonCompartmentClick
+
+Locales\Locales.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+
+ClassAlerts.lua
+Hotkeys.lua
+Totems.lua
+Supplies.lua
+Profiles.lua
+Options.lua
+Minimap.lua
+Debug.lua

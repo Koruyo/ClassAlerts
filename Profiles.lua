@@ -1,4 +1,4 @@
--- ShamanAlerts: Profile und Austausch der Einstellungen
+-- ClassAlerts: Profile und Austausch der Einstellungen
 --
 -- Ein Profil ist ein gespeicherter Stand aller Einstellungen: Alarme, eigene
 -- Alarme, Totem-Leiste und Schrift. Speichern legt eine Kopie ab, Laden
@@ -223,14 +223,14 @@ function P.Read(text)
 	if type(text) ~= "string" then return nil, L["No text."] end
 	text = text:gsub("%s+", "")
 	if text == "" then return nil, L["The field is empty. Paste an export with Ctrl+V first."] end
-	if #text > MAX_TEXT then return nil, L["The text is too long for a ShamanAlerts export."] end
-	if text:sub(1, #PREFIX) ~= PREFIX then return nil, L["This is not a ShamanAlerts export. An export starts with "] .. PREFIX end
+	if #text > MAX_TEXT then return nil, L["The text is too long for a ClassAlerts export."] end
+	if text:sub(1, #PREFIX) ~= PREFIX then return nil, L["This is not a ClassAlerts export. An export starts with "] .. PREFIX end
 	local raw = decode64(text:sub(#PREFIX + 1))
 	if not raw then return nil, L["The text is damaged or was not copied completely."] end
 	local value, after = parseValue(raw, 1, 0)
 	if type(value) ~= "table" then return nil, L["The text is damaged ("] .. tostring(after) .. ")." end
 	if after ~= #raw + 1 then return nil, L["The text is damaged or was not copied completely."] end
-	if type(value.alerts) ~= "table" then return nil, L["There are no ShamanAlerts settings in it."] end
+	if type(value.alerts) ~= "table" then return nil, L["There are no ClassAlerts settings in it."] end
 	return value
 end
 
@@ -299,7 +299,7 @@ function P.Delete(name)
 	return true, (L["Profile \"%s\" deleted."]):format(name)
 end
 
--- /sha profile [save|load|delete <Name>] oder /sha profile list
+-- /cla profile [save|load|delete <Name>] oder /cla profile list
 ns.commands.profile = function(rest)
 	local action, name = (rest or ""):match("^(%S*)%s*(.-)$")
 	action = action:lower()

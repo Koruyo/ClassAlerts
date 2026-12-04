@@ -1,4 +1,4 @@
--- ShamanAlerts: Tasten zu Zaubern
+-- ClassAlerts: Tasten zu Zaubern
 --
 -- Sucht auf den Aktionsleisten, auf welcher Taste ein Zauber liegt, auch wenn
 -- er in einem Makro steckt. Die Alarme zeigen die Taste auf Wunsch unter ihrer

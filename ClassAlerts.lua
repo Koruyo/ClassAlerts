@@ -1,4 +1,4 @@
--- ShamanAlerts (WoW Forever, Interface 16001)
+-- ClassAlerts (WoW Forever, Interface 16001)
 --
 -- Zeigt Texturen für Schamanen-Ereignisse. Diese Alarme sind eingebaut:
 --   * Waffe des Mahlstroms hat eine einstellbare Stapelzahl erreicht.
@@ -26,7 +26,7 @@ local ADDON_NAME, ns = ...
 local L = ns.L
 ns = type(ns) == "table" and ns or {}
 local MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
-local TAG = "|cff4db8ffShamanAlerts|r: "
+local TAG = "|cff4db8ffClassAlerts|r: "
 
 local CONTAINER_ADDON = "Blizzard_AuraContainer"
 local CONTAINER_TEMPLATE = "CustomAuraContainerTemplate"
@@ -1919,7 +1919,7 @@ end
 
 local function getPreview(alert)
 	if alert.preview then return alert.preview end
-	local preview = CreateFrame("Frame", "ShamanAlertsPreview_" .. alert.key, UIParent)
+	local preview = CreateFrame("Frame", "ClassAlertsPreview_" .. alert.key, UIParent)
 	preview:Hide()
 	preview:SetFrameStrata("HIGH")
 	preview:SetClampedToScreen(true)
@@ -3029,7 +3029,7 @@ local function nearbyEnemies(yards)
 	return count, method
 end
 
--- Für die Diagnose (/sha debug): was das Spiel über die Namensplaketten und
+-- Für die Diagnose (/cla debug): was das Spiel über die Namensplaketten und
 -- ihre Entfernung verrät. Geheime Werte erscheinen nur als "<geheim>".
 local function enemyReport()
 	local function show(value)
@@ -3100,7 +3100,7 @@ local function targetCasting()
 	return nil
 end
 
--- Für die Diagnose (/sha debug): was das Spiel über den Zauber des Ziels verrät.
+-- Für die Diagnose (/cla debug): was das Spiel über den Zauber des Ziels verrät.
 local function castReport()
 	local function show(value)
 		if isSecret(value) then return "<geheim>" end
@@ -3230,7 +3230,7 @@ function ns.readSpec()
 end
 
 -- Die Spezialisierung des Schamanen oder nil, wenn sie sich nicht erkennen
--- lässt. Von Hand festgelegt (/sha spec) geht vor. Gemerkt bis zum nächsten
+-- lässt. Von Hand festgelegt (/cla spec) geht vor. Gemerkt bis zum nächsten
 -- Talent-Ereignis; ein Fehlschlag wird nach ein paar Sekunden neu versucht.
 function ns.currentSpec()
 	local forced = db and db.specOverride
@@ -3918,7 +3918,7 @@ local function updateAlert(alert)
 end
 
 -- Jeder Alarm für sich: Ein Fehler bei einem darf die übrigen nicht anhalten.
--- Er wird einmal gemeldet und steht danach in /sha status und /sha debug.
+-- Er wird einmal gemeldet und steht danach in /cla status und /cla debug.
 local function updateConditions()
 	if state.hotkeysDirty then
 		state.hotkeysDirty = nil
@@ -3930,7 +3930,7 @@ local function updateConditions()
 		pcall(ns.applyReach, alert)
 		if not ok and alert.runError == nil then
 			alert.runError = tostring(err)
-			msg(L["Error in \"%s\". Please record /sha debug. Reason: %s"], alert.def.title, alert.runError:sub(1, 200))
+			msg(L["Error in \"%s\". Please record /cla debug. Reason: %s"], alert.def.title, alert.runError:sub(1, 200))
 		end
 	end
 end
@@ -4374,8 +4374,8 @@ local function rebuildAlertList()
 end
 
 local function initDB()
-	ShamanAlertsDB = type(ShamanAlertsDB) == "table" and ShamanAlertsDB or {}
-	db = ShamanAlertsDB
+	ClassAlertsDB = type(ClassAlertsDB) == "table" and ClassAlertsDB or {}
+	db = ClassAlertsDB
 	db.alerts = type(db.alerts) == "table" and db.alerts or {}
 	db.custom = type(db.custom) == "table" and db.custom or {}
 	db.font = type(db.font) == "table" and db.font or {}
@@ -4470,7 +4470,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		for _, alert in ipairs(alerts) do
 			Build(alert)
 			if alert.initError and alert.initError ~= L["no aura ID known yet"] then
-				msg(L["\"%s\" could not be built. Please record /sha debug. Reason: %s"], alert.def.title, alert.initError:sub(1, 160))
+				msg(L["\"%s\" could not be built. Please record /cla debug. Reason: %s"], alert.def.title, alert.initError:sub(1, 160))
 			end
 		end
 		updateEngineSounds()
@@ -4977,7 +4977,7 @@ local function alertKeys()
 	return table.concat(keys, ", ")
 end
 
--- /sha status [alarm]: mit einem Schlüssel nur die Zeilen dieses einen Alarms
+-- /cla status [alarm]: mit einem Schlüssel nur die Zeilen dieses einen Alarms
 local function printStatus(rest)
 	local only = alerts[tostring(rest or ""):lower():match("^%s*(%a[%w_]*)") or ""]
 	if not only then
@@ -5094,7 +5094,7 @@ local function printStatus(rest)
 				if refresh <= 0 then
 					msg(L["  Early refresh: off."])
 				elseif duration <= 0 then
-					msg(L["  Early refresh: from %.1f s remaining, but the aura duration is unknown (/sha set %s duration 12)."], refresh, alert.key)
+					msg(L["  Early refresh: from %.1f s remaining, but the aura duration is unknown (/cla set %s duration 12)."], refresh, alert.key)
 				else
 					local remaining = refreshRemaining(alert)
 					msg(L["  Early refresh: from %.1f s remaining, aura duration %.1f s, own clock: %s."], refresh, duration,
@@ -5114,32 +5114,32 @@ end
 
 local function printHelp()
 	msg(L["Commands (alerts: %s):"], alertKeys())
-	print(L["  /sha - open or close the options window"])
-	print(L["  /sha test [alert] - preview for 3 seconds, with the sound"])
-	print(L["  /sha set <alert> <field> <value> - e.g. /sha set maelstrom threshold 4"])
+	print(L["  /cla - open or close the options window"])
+	print(L["  /cla test [alert] - preview for 3 seconds, with the sound"])
+	print(L["  /cla set <alert> <field> <value> - e.g. /cla set maelstrom threshold 4"])
 	print(L["     Fields: enabled, threshold, size, alpha, texture, color, additive, pulse, icon, combatonly, needusable, needaggro, needplayer, noplayer, needtarget, needrange, needenemies, minenemies, enemyrange, needfiretotem, needcasting, castfirst, needready, lead, refresh, duration, yieldto, behind, placelike, minhealth, maxmana, bossalways, specs, reachdim, needreach, totemhint, offhand, mainimbue, offimbue, sound, soundfile, name"])
 	print(L["     Display: display (icon, texture), iconzoom, iconborder, bordercolor, iconspell (spell ID, name, path or auto)"])
 	print(L["     Layout: layout (center, bottom, top, left, right, sides, topbottom, around), count, distance, spread, rotate, angle, flip, perstack, x, y"])
-	print(L["  /sha id <alert> <aura ID|-aura ID|reset> - add an aura ID, remove one (with a minus) or reset the IDs"])
-	print(L["  /sha new [title] - create your own alert; /sha delete <alert> - delete one of your own alerts"])
+	print(L["  /cla id <alert> <aura ID|-aura ID|reset> - add an aura ID, remove one (with a minus) or reset the IDs"])
+	print(L["  /cla new [title] - create your own alert; /cla delete <alert> - delete one of your own alerts"])
 	print(L["     Custom alerts: title, kind (active, missing, stacks, ready), unit (player, target), auratype (buff, debuff, mine), timer"])
-	print(L["  /sha scan - list your buffs and your debuffs on the target with their IDs"])
-	print(L["  /sha minimap [on|off] - show or hide the minimap button"])
-	print(L["  /sha hotkeys [on|off|bottomright|top|center ...] - show the key of the spell at the graphics; /sha totem hotkeys on for the cooldown icons"])
-	print(L["  /sha reach [on|off] - show all alerts fainter while no target is in attack range (per alert: reachdim)"])
-	print(L["  /sha fade <seconds> - let the graphics fade out after combat or without a target instead of vanishing (0 = off)"])
-	print(L["  /sha strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"])
-	print(L["  /sha supplies [test|move|<supply> on|off|<number>] - warnings when water, ankh and other supplies run low"])
-	print(L["  /sha supplies <supply> combat|instances|inside|hide on|off, repeat <0-20>, interval <5-120> - per supply: in combat, in instances, only in instances, hide the text after the last sound, how often and how far apart the sound comes"])
-	print(L["  /sha supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"])
-	print(L["  /sha supplies new [text], <supply> items <names, IDs or links>, <supply> text <text>, delete <supply> - your own supplies"])
-	print(L["  /sha spec [auto|elemental|enhancement|restoration] - show your specialization or set it by hand"])
-	print(L["  /sha profile - page for profiles and sharing; /sha profile save|load|delete <name>, /sha profile list"])
-	print(L["  /sha export - the settings as text to pass on"])
-	print(L["  /sha totem - settings of the totem bar; /sha totem <field> <value> or /sha totem reset"])
-	print(L["  /sha font <auto|font name>, /sha font outline <auto|none|outline|thick>, /sha font timersize <number>"])
-	print(L["  /sha status, /sha reset [alert]"])
-	print(L["  /sha debug - record 30 seconds of diagnostics (then /reload), /sha debug clear deletes them"])
+	print(L["  /cla scan - list your buffs and your debuffs on the target with their IDs"])
+	print(L["  /cla minimap [on|off] - show or hide the minimap button"])
+	print(L["  /cla hotkeys [on|off|bottomright|top|center ...] - show the key of the spell at the graphics; /cla totem hotkeys on for the cooldown icons"])
+	print(L["  /cla reach [on|off] - show all alerts fainter while no target is in attack range (per alert: reachdim)"])
+	print(L["  /cla fade <seconds> - let the graphics fade out after combat or without a target instead of vanishing (0 = off)"])
+	print(L["  /cla strata background|low|medium|high - put all alerts behind or in front of other parts of the interface, e.g. unit frames"])
+	print(L["  /cla supplies [test|move|<supply> on|off|<number>] - warnings when water, ankh and other supplies run low"])
+	print(L["  /cla supplies <supply> combat|instances|inside|hide on|off, repeat <0-20>, interval <5-120> - per supply: in combat, in instances, only in instances, hide the text after the last sound, how often and how far apart the sound comes"])
+	print(L["  /cla supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"])
+	print(L["  /cla supplies new [text], <supply> items <names, IDs or links>, <supply> text <text>, delete <supply> - your own supplies"])
+	print(L["  /cla spec [auto|elemental|enhancement|restoration] - show your specialization or set it by hand"])
+	print(L["  /cla profile - page for profiles and sharing; /cla profile save|load|delete <name>, /cla profile list"])
+	print(L["  /cla export - the settings as text to pass on"])
+	print(L["  /cla totem - settings of the totem bar; /cla totem <field> <value> or /cla totem reset"])
+	print(L["  /cla font <auto|font name>, /cla font outline <auto|none|outline|thick>, /cla font timersize <number>"])
+	print(L["  /cla status, /cla reset [alert]"])
+	print(L["  /cla debug - record 30 seconds of diagnostics (then /reload), /cla debug clear deletes them"])
 end
 
 local commands = {}
@@ -5149,7 +5149,7 @@ commands.set = function(rest)
 	local alert = findAlert(alertText)
 	local setter = field and FIELDS[field:lower()]
 	if not alert then return msg(L["Unknown alert. Available: %s."], alertKeys()) end
-	if not setter then return msg(L["Unknown field. /sha help shows the list."]) end
+	if not setter then return msg(L["Unknown field. /cla help shows the list."]) end
 	local ok, problem = setter(alert, value or "")
 	if not ok then return msg(problem) end
 	local built = afterChange(alert)
@@ -5172,7 +5172,7 @@ end
 commands.id = function(rest)
 	local alertText, value = (rest or ""):match("^(%S+)%s+(.-)%s*$")
 	local alert = findAlert(alertText)
-	if not alert or not value or value == "" then return msg(L["Example: /sha id flameshock 8050. Alerts: %s."], alertKeys()) end
+	if not alert or not value or value == "" then return msg(L["Example: /cla id flameshock 8050. Alerts: %s."], alertKeys()) end
 	local word, removeText = value:match("^(%S+)%s+(%S+)$")
 	if word and (word:lower() == "remove" or word:lower() == "del") then value = "-" .. removeText end
 	if value:lower() == "reset" then
@@ -5281,7 +5281,7 @@ local function refreshTexts()
 	state.hotkeysDirty = true
 end
 
--- /sha font <auto|Schriftname>, /sha font outline <auto|none|outline|thick>, /sha font timersize <Zahl>
+-- /cla font <auto|Schriftname>, /cla font outline <auto|none|outline|thick>, /cla font timersize <Zahl>
 commands.font = function(rest)
 	local first, value = rest:match("^(%S*)%s*(.-)$")
 	if first:lower() == "outline" then
@@ -5309,7 +5309,7 @@ commands.options = function()
 end
 commands.config = commands.options
 
--- /sha fade <Sekunden>: Grafiken nach Kampfende oder Zielverlust über diese Zeit ausblenden (0 = sofort)
+-- /cla fade <Sekunden>: Grafiken nach Kampfende oder Zielverlust über diese Zeit ausblenden (0 = sofort)
 commands.fade = function(rest)
 	local word = (rest or ""):match("^%s*(%S*)")
 	if word ~= "" then
@@ -5322,7 +5322,7 @@ commands.fade = function(rest)
 end
 commands.ausblenden = commands.fade
 
--- /sha strata <background|low|medium|high>: alle Alarme vor oder hinter andere Teile der Oberfläche legen
+-- /cla strata <background|low|medium|high>: alle Alarme vor oder hinter andere Teile der Oberfläche legen
 local STRATA_WORDS = {
 	background = "BACKGROUND", hintergrund = "BACKGROUND", ["1"] = "BACKGROUND",
 	low = "LOW", niedrig = "LOW", ["2"] = "LOW",
@@ -5351,7 +5351,7 @@ commands.strata = function(rest)
 end
 commands.schicht = commands.strata
 
--- /sha reach <on|off>: "außer Angriffsreichweite blasser" bei allen Alarmen auf einmal ein- oder ausschalten
+-- /cla reach <on|off>: "außer Angriffsreichweite blasser" bei allen Alarmen auf einmal ein- oder ausschalten
 commands.reach = function(rest)
 	local word = (rest or ""):lower():match("^%s*(%S*)")
 	if word ~= "" then
@@ -5371,7 +5371,7 @@ commands.reach = function(rest)
 end
 commands.reichweite = commands.reach
 
--- /sha hotkeys [on|off|Lage]: die Taste des Zaubers an den Grafiken zeigen
+-- /cla hotkeys [on|off|Lage]: die Taste des Zaubers an den Grafiken zeigen
 local HOTKEY_WORDS = {
 	bottomright = "BOTTOMRIGHT", untenrechts = "BOTTOMRIGHT", bottom = "BOTTOM", unten = "BOTTOM", bottomleft = "BOTTOMLEFT", untenlinks = "BOTTOMLEFT",
 	left = "LEFT", links = "LEFT", topleft = "TOPLEFT", obenlinks = "TOPLEFT", top = "TOP", oben = "TOP", topright = "TOPRIGHT", obenrechts = "TOPRIGHT",
@@ -5393,7 +5393,7 @@ commands.hotkeys = function(rest)
 end
 commands.tasten = commands.hotkeys
 
--- /sha minimap [on|off]: Knopf an der Minimap zeigen oder verbergen
+-- /cla minimap [on|off]: Knopf an der Minimap zeigen oder verbergen
 commands.minimap = function(rest)
 	if not ns.Minimap then return end
 	ns.Minimap.SetShown(toBoolean(rest, ns.Minimap.IsShown()))
@@ -5401,7 +5401,7 @@ commands.minimap = function(rest)
 	if ns.RefreshOptions then ns.RefreshOptions(true) end
 end
 
--- /sha spec [auto|elemental|enhancement|restoration]: Spezialisierung zeigen
+-- /cla spec [auto|elemental|enhancement|restoration]: Spezialisierung zeigen
 -- oder von Hand festlegen, falls das Spiel sie nicht verrät.
 commands.spec = function(rest)
 	local word = (rest or ""):lower():match("^%s*(%S*)")
@@ -5424,7 +5424,7 @@ commands.spec = function(rest)
 		if ns.RefreshOptions then ns.RefreshOptions() end
 	end
 	if db.specOverride and ns.SPEC_NAMES[db.specOverride] then
-		msg(L["Specialization set by hand: %s. /sha spec auto reads it from your talents again."], ns.SPEC_NAMES[db.specOverride])
+		msg(L["Specialization set by hand: %s. /cla spec auto reads it from your talents again."], ns.SPEC_NAMES[db.specOverride])
 		return
 	end
 	state.spec = nil
@@ -5445,7 +5445,7 @@ commands.spec = function(rest)
 	elseif spec then
 		msg(L["Specialization: %s (talent points: %s)."], ns.SPEC_NAMES[spec], detail)
 	else
-		msg(L["Specialization: not recognizable (%s). Alerts limited to a specialization show in every one then. /sha spec enhancement sets it by hand."], detail)
+		msg(L["Specialization: not recognizable (%s). Alerts limited to a specialization show in every one then. /cla spec enhancement sets it by hand."], detail)
 	end
 end
 commands.spezialisierung = commands.spec
@@ -5503,7 +5503,7 @@ end
 -- eingebauten Alarme bleiben dieselben, damit jeder Verweis gültig bleibt.
 function ns.applySnapshot(snapshot)
 	if inCombat() then return false, L["That does not work in combat. Please try again after combat."] end
-	if type(snapshot) ~= "table" or type(snapshot.alerts) ~= "table" then return false, L["There are no ShamanAlerts settings in it."] end
+	if type(snapshot) ~= "table" or type(snapshot.alerts) ~= "table" then return false, L["There are no ClassAlerts settings in it."] end
 	setMoving(nil)
 	for index = #alerts, 1, -1 do
 		if alerts[index].def.custom then deleteCustomAlert(alerts[index]) end
@@ -5555,7 +5555,7 @@ ns.LAYOUTS = LAYOUTS
 -- für Debug.lua
 ns.ALERT_DEFS = ALERT_DEFS
 
--- Reihenfolge im Fenster und bei /sha status: nach Themen, die Schocks
+-- Reihenfolge im Fenster und bei /cla status: nach Themen, die Schocks
 -- untereinander. Die letzte Gruppe ohne Schlüssel nimmt den Rest auf, also die
 -- eigenen Alarme.
 ns.ALERT_GROUPS = {
@@ -5631,10 +5631,9 @@ ns.refreshTexts = refreshTexts
 ns.OUTLINE_ORDER = OUTLINE_ORDER
 ns.OUTLINE_NAMES = OUTLINE_NAMES
 
-SLASH_SHAMANALERTS1 = "/sha"
-SLASH_SHAMANALERTS2 = "/shamanalerts"
-SLASH_SHAMANALERTS3 = "/mwa"
-SlashCmdList.SHAMANALERTS = function(input)
+SLASH_CLASSALERTS1 = "/cla"
+SLASH_CLASSALERTS2 = "/classalerts"
+SlashCmdList.CLASSALERTS = function(input)
 	if not db then return end
 	local command, rest = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	command = (command or ""):lower()

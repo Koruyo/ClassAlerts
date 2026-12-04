@@ -1,4 +1,4 @@
--- ShamanAlerts: Sprachen
+-- ClassAlerts: Sprachen
 --
 -- Die Texte im Code sind Englisch und dienen zugleich als Schlüssel. Die
 -- Dateien in diesem Ordner tragen für ihre Sprache die Übersetzungen ein.

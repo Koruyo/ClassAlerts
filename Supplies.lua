@@ -1,4 +1,4 @@
--- ShamanAlerts: Vorräte
+-- ClassAlerts: Vorräte
 --
 -- Warnt mit großem Text und eigenem Klang, wenn etwas zur Neige geht, das man
 -- beim Händler oder aus der Bank mitnehmen sollte: Wasser, Ankh, Tränke, Essen,
@@ -747,11 +747,11 @@ local function registerSounds()
 	local media = sharedMedia()
 	if not (media and media.Register) then return end
 	for _, kind in ipairs(Supplies.KINDS) do
-		if not kind.sharedSound then pcall(media.Register, media, "sound", "ShamanAlerts: " .. kind.text, MEDIA .. kind.sound) end
+		if not kind.sharedSound then pcall(media.Register, media, "sound", "ClassAlerts: " .. kind.text, MEDIA .. kind.sound) end
 	end
 	for _, sound in ipairs(ns.SOUNDS or {}) do
 		if type(sound.file) == "string" and sound.file:find(ADDON_NAME, 1, true) then
-			pcall(media.Register, media, "sound", "ShamanAlerts: " .. sound.name, sound.file)
+			pcall(media.Register, media, "sound", "ClassAlerts: " .. sound.name, sound.file)
 		end
 	end
 end
@@ -952,7 +952,7 @@ function Supplies.Init(db)
 
 	if not frame then
 		registerSounds()
-		frame = CreateFrame("Frame", "ShamanAlertsSupplies", UIParent)
+		frame = CreateFrame("Frame", "ClassAlertsSupplies", UIParent)
 		frame:SetFrameStrata("HIGH")
 		frame:SetClampedToScreen(true)
 		frame:RegisterForDrag("LeftButton")
@@ -1059,7 +1059,7 @@ function Supplies.MarkReady()
 end
 
 -------------------------------------------------------------------------------
--- Befehle: /sha supplies
+-- Befehle: /cla supplies
 -------------------------------------------------------------------------------
 
 local function onOff(word)
@@ -1116,7 +1116,7 @@ local function supplyCommand(rest)
 		return Supplies.Test()
 	elseif word == "move" or word == "place" then
 		Supplies.SetUnlocked(not unlocked)
-		return msg(unlocked and L["Supplies warning unlocked: drag it with the mouse, then /sha supplies move again."] or L["Supplies warning locked."])
+		return msg(unlocked and L["Supplies warning unlocked: drag it with the mouse, then /cla supplies move again."] or L["Supplies warning locked."])
 	elseif word == "sound" or word == "pulse" or word == "combat" or word == "instances" then
 		local flag = onOff(value)
 		if flag == nil then return msg(L["Please enter on or off."]) end
@@ -1134,7 +1134,7 @@ local function supplyCommand(rest)
 	if word == "new" then
 		local kind = Supplies.AddCustom(value)
 		if not kind then return msg(L["At most %d own supplies."], Supplies.MAX_CUSTOM) end
-		msg(L["Own supply \"%s\" created (key %s). Add its items with /sha supplies %s items <names, IDs or links>."], kind.text, kind.key, kind.key)
+		msg(L["Own supply \"%s\" created (key %s). Add its items with /cla supplies %s items <names, IDs or links>."], kind.text, kind.key, kind.key)
 		if ns.RefreshOptions then ns.RefreshOptions() end
 		return
 	elseif word == "delete" then

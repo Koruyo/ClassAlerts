@@ -1,8 +1,8 @@
-![ShamanAlerts](https://raw.githubusercontent.com/Koruyo/ShamanAlerts/main/assets/banner.png)
+![ClassAlerts](https://raw.githubusercontent.com/Koruyo/ClassAlerts/main/assets/banner.png)
 
 ## Keep your eyes on the fight
 
-ShamanAlerts shows large, glowing symbols next to your character at the moment something
+ClassAlerts shows large, glowing symbols next to your character at the moment something
 needs your attention: Maelstrom Weapon is full, Flame Shock is about to run out, Stormstrike is
 ready, Lightning Shield is gone. You keep your eyes on the fight instead of on the action bars.
 
@@ -62,17 +62,17 @@ German and English were written by the author. The other languages were translat
 
 | Command | Action |
 |---|---|
-| `/sha` | Open / close the options |
-| `/sha test <alert>` | Preview an alert for three seconds, with its sound |
-| `/sha status` | Write the state of every alert into the chat |
-| `/sha set <alert> <field> <value>` | Change a setting by command |
-| `/sha new [title]` | Create your own alert |
-| `/sha supplies` | Supply warnings: state, `test`, `move` |
-| `/sha strata <strata>` | Put all alerts behind or in front of the rest of the interface: background, low, medium, high |
-| `/sha fade <seconds>` | Fade out after combat (0 = off) |
-| `/sha profile` | Profiles and sharing |
-| `/sha minimap` | Show / hide the minimap button |
-| `/sha help` | All commands and fields |
+| `/cla` | Open / close the options |
+| `/cla test <alert>` | Preview an alert for three seconds, with its sound |
+| `/cla status` | Write the state of every alert into the chat |
+| `/cla set <alert> <field> <value>` | Change a setting by command |
+| `/cla new [title]` | Create your own alert |
+| `/cla supplies` | Supply warnings: state, `test`, `move` |
+| `/cla strata <strata>` | Put all alerts behind or in front of the rest of the interface: background, low, medium, high |
+| `/cla fade <seconds>` | Fade out after combat (0 = off) |
+| `/cla profile` | Profiles and sharing |
+| `/cla minimap` | Show / hide the minimap button |
+| `/cla help` | All commands and fields |
 
 ### Using your own pictures
 
@@ -81,11 +81,11 @@ You can use any picture as an alert, your own or one that another addon brings a
 1. Save the picture as **TGA** (32 bit, with alpha channel) or **BLP**. Width and height must
    be powers of two, for example 256 x 256 or 512 x 512.
 2. Put it into a folder of its own inside `Interface\AddOns`, for example
-   `Interface\AddOns\MyPictures\bolt.tga`. Do not put it into the ShamanAlerts folder: an update
+   `Interface\AddOns\MyPictures\bolt.tga`. Do not put it into the ClassAlerts folder: an update
    of the addon replaces that folder.
 3. Restart the game completely. The game only notices new files when it starts; `/reload` is
    not enough.
-4. Open `/sha`, pick the alert, go to the graphics tab and type the path into the field
+4. Open `/cla`, pick the alert, go to the graphics tab and type the path into the field
    "Custom path", for example `Interface\AddOns\MyPictures\bolt.tga`. Press Enter.
 
 Pictures that other addons offer through LibSharedMedia (backgrounds and status bars) are listed
@@ -100,24 +100,24 @@ your export needs the same file in the same place.
 
 ### If something does not show
 
-Type `/sha status` for the state of every alert. For a closer look, get into the situation
-where it fails, type `/sha debug`, wait for the chat message that the diagnostics are done and
+Type `/cla status` for the state of every alert. For a closer look, get into the situation
+where it fails, type `/cla debug`, wait for the chat message that the diagnostics are done and
 type `/reload`. The recording is then stored with your settings.
 
 ### Credits
 
-The graphics were made for ShamanAlerts with the image generation of ChatGPT (Codex). All sounds
-were computed for ShamanAlerts.
+The graphics were made for ClassAlerts with the image generation of ChatGPT (Codex). All sounds
+were computed for ClassAlerts.
 
 ---
 
 ## Deutsch
 
-**Alarme rund um den Charakter für Verstärker-Schamanen.** ShamanAlerts zeigt große, leuchtende
+**Alarme rund um den Charakter für Verstärker-Schamanen.** ClassAlerts zeigt große, leuchtende
 Symbole neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Waffe des Mahlstroms
 ist voll, der Flammenschock läuft gleich aus, Sturmschlag ist bereit, das Blitzschlagschild fehlt.
 
-- `/sha` öffnet die Optionen, `/sha help` listet alle Befehle.
+- `/cla` öffnet die Optionen, `/cla help` listet alle Befehle.
 - Die Schocks teilen sich eine Stelle und haben eine Rangfolge: Unterbrechen, Frostschock gegen
   Spieler, Flammenschock, allgemeiner Schock. Es wechselt nur das Bild.
 - Eigene Alarme für beliebige Buffs, Debuffs und Zauber, dazu eine Totem-Leiste.
@@ -131,9 +131,9 @@ ist voll, der Flammenschock läuft gleich aus, Sturmschlag ist bereit, das Blitz
 - Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
 - Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel
   neu starten und den Pfad im Reiter „Grafik" bei „Eigener Pfad" eintragen.
-- Optionen: **Esc → Optionen → AddOns → ShamanAlerts** oder der Knopf an der Minimap.
+- Optionen: **Esc → Optionen → AddOns → ClassAlerts** oder der Knopf an der Minimap.
 
 
 ---
 
-Bugs & ideas: please open an issue on [GitHub](https://github.com/Koruyo/ShamanAlerts/issues) or leave a comment on this page.
+Bugs & ideas: please open an issue on [GitHub](https://github.com/Koruyo/ClassAlerts/issues) or leave a comment on this page.

@@ -1,4 +1,4 @@
--- ShamanAlerts: Totem-Leiste
+-- ClassAlerts: Totem-Leiste
 --
 -- Zeigt die gestellten Totems mit ihrer Restzeit, als Symbole nebeneinander
 -- oder als Balken untereinander. Die Leiste lässt sich frei platzieren.
@@ -646,7 +646,7 @@ function Totems.Init(db)
 	Totems.settings = settings
 
 	if not frame then
-		frame = CreateFrame("Frame", "ShamanAlertsTotemBar", UIParent)
+		frame = CreateFrame("Frame", "ClassAlertsTotemBar", UIParent)
 		frame:SetFrameStrata("MEDIUM")
 		frame:SetClampedToScreen(true)
 		frame:RegisterForDrag("LeftButton")
@@ -757,7 +757,7 @@ local NUMBER_FIELDS = {
 local BOOLEAN_FIELDS = { enabled = "enabled", names = "showNames", empty = "showEmpty", cooldowns = "cooldowns", hotkeys = "hotkeys", locked = "locked", lock = "locked" }
 local CD_SIDE_WORDS = { bottom = "BOTTOM", unten = "BOTTOM", top = "TOP", oben = "TOP", left = "LEFT", links = "LEFT", right = "RIGHT", rechts = "RIGHT" }
 
--- Setzt ein Feld aus dem Befehl /sha totem <Feld> <Wert>. Liefert false und einen Hinweis bei Fehlern.
+-- Setzt ein Feld aus dem Befehl /cla totem <Feld> <Wert>. Liefert false und einen Hinweis bei Fehlern.
 function Totems.SetField(field, value)
 	field = (field or ""):lower()
 	if NUMBER_FIELDS[field] then
