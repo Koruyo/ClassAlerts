@@ -2554,9 +2554,18 @@ function createTotemFrame(parent)
 			totems.Apply()
 		end)
 
-	local position = addText(window, "", nil, 18, -408, 310)
+	tip(addCheck(window, L["Lock position"], 16, -398,
+		function() return t().locked end,
+		function(value)
+			t().locked = value
+			totems.Apply()
+			ns.RefreshTotemOptions()
+		end), L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."])
+	local position = addText(window, "", nil, 18, -428, 310)
 	position.Refresh = function(self)
-		self:SetText((L["Position X %d, Y %d. While this page is open the bar shows examples and can be dragged with the mouse."]):format(t().x, t().y))
+		local text = t().locked and L["Position X %d, Y %d. While this page is open the bar shows examples and can be dragged with the mouse."]
+			or L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."]
+		self:SetText(text:format(t().x, t().y))
 	end
 	totemWidgets[#totemWidgets + 1] = position
 

@@ -361,7 +361,7 @@ L["Totem bar: drag to move"] = "圖騰列：拖曳以移動"
 L["Allowed: icons or bars."] = "允許：icons 或 bars。"
 L["Allowed: right, left, down, up."] = "允許：right、left、down、up。"
 L["Allowed: bottom, top, left, right."] = "允許：bottom、top、left、right。"
-L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."] = "欄位：enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."
+L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."] = "欄位：enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."
 L["Totem bar: enabled %s, style %s, position %d/%d, interface for totem duration: %s."] = "圖騰列：已啟用 %s，樣式 %s，位置 %d/%d，圖騰持續時間介面：%s。"
 L["only the older one"] = "僅限較舊的"
 L["  Cooldowns: %s."] = "  冷卻：%s。"
@@ -1025,3 +1025,7 @@ L["Decides for all alerts together whether they lie in front of or behind other 
 -- 2.70.0: nur in Angriffsreichweite
 L["Only with a target in attack range"] = "僅當目標在攻擊範圍內"
 L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "僅當可攻擊的目標位於你射程最遠的傷害法術（通常是閃電箭）範圍內時才顯示提醒。沒有目標時不可見。"
+
+-- 2.71.0: Totem-Leiste sperren
+L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "未鎖定時，圖騰條可隨時用滑鼠拖動。鎖定後，僅在此頁面開啟時可拖動。"
+L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "位置 X %d，Y %d。可用滑鼠拖動此條。此頁面開啟時會顯示範例。"

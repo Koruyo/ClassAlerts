@@ -246,7 +246,7 @@ L["expired"] = "abgelaufen"
 L["Export"] = "Exportieren"
 L["Export done, %d characters. The text is selected: Ctrl+C copies it."] = "Export fertig, %d Zeichen. Der Text ist markiert: Strg+C kopiert ihn."
 L["Eye"] = "Auge"
-L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."] = "Felder: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."
+L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."] = "Felder: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."
 L["Fire"] = "Feuer"
 L["Fire blast"] = "Feuerstoß"
 L["Fire Nova"] = "Feuernova"
@@ -1010,3 +1010,7 @@ L["Decides for all alerts together whether they lie in front of or behind other 
 -- 2.70.0: nur in Angriffsreichweite
 L["Only with a target in attack range"] = "Nur mit Ziel in Angriffsreichweite"
 L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "Der Alarm erscheint nur, solange ein angreifbares Ziel in Reichweite deines am weitesten reichenden Schadenszaubers steht, meist Blitzschlag. Ohne Ziel bleibt er unsichtbar."
+
+-- 2.71.0: Totem-Leiste sperren
+L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Entsperrt lässt sich die Totem-Leiste jederzeit mit der Maus ziehen. Gesperrt nur, solange diese Seite offen ist."
+L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Position X %d, Y %d. Die Leiste lässt sich mit der Maus ziehen. Solange diese Seite offen ist, zeigt sie Beispiele."

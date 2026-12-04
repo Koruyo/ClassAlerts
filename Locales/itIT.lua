@@ -1010,3 +1010,7 @@ L["Decides for all alerts together whether they lie in front of or behind other 
 -- 2.70.0: nur in Angriffsreichweite
 L["Only with a target in attack range"] = "Solo con un bersaglio a portata d'attacco"
 L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "L'avviso compare solo finché un bersaglio attaccabile è a portata del tuo incantesimo di danno con la portata maggiore, di solito Dardo Fulminante. Senza bersaglio resta invisibile."
+
+-- 2.71.0: Totem-Leiste sperren
+L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Sbloccata, la barra dei totem si può trascinare con il mouse in qualsiasi momento. Bloccata, solo finché questa pagina è aperta."
+L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Posizione X %d, Y %d. La barra si può trascinare con il mouse. Finché questa pagina è aperta mostra degli esempi."

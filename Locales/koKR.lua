@@ -1021,3 +1021,7 @@ L["Decides for all alerts together whether they lie in front of or behind other 
 -- 2.70.0: nur in Angriffsreichweite
 L["Only with a target in attack range"] = "공격 사거리 안에 대상이 있을 때만"
 L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "공격 가능한 대상이 가장 멀리 닿는 피해 주문(대개 번개 화살)의 사거리 안에 있을 때만 알림이 나타납니다. 대상이 없으면 보이지 않습니다."
+
+-- 2.71.0: Totem-Leiste sperren
+L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "잠금 해제 시 토템 바를 언제든 마우스로 끌 수 있습니다. 잠그면 이 페이지가 열려 있을 때만 가능합니다."
+L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "위치 X %d, Y %d. 바를 마우스로 끌 수 있습니다. 이 페이지가 열려 있는 동안 예시를 보여 줍니다."

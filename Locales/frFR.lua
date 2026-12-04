@@ -355,7 +355,7 @@ L["Totem bar: drag to move"] = "Barre de totems : glisser pour déplacer"
 L["Allowed: icons or bars."] = "Valeurs autorisées : icons ou bars."
 L["Allowed: right, left, down, up."] = "Valeurs autorisées : right, left, down, up."
 L["Allowed: bottom, top, left, right."] = "Valeurs autorisées : bottom, top, left, right."
-L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."] = "Champs : enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."
+L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."] = "Champs : enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."
 L["Totem bar: enabled %s, style %s, position %d/%d, interface for totem duration: %s."] = "Barre de totems : activée %s, style %s, position %d/%d, interface pour la durée des totems : %s."
 L["only the older one"] = "seulement l'ancienne"
 L["  Cooldowns: %s."] = "  Temps de recharge : %s."
@@ -1007,3 +1007,7 @@ L["Decides for all alerts together whether they lie in front of or behind other 
 -- 2.70.0: nur in Angriffsreichweite
 L["Only with a target in attack range"] = "Seulement avec une cible à portée d'attaque"
 L["The alert only appears while an attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt. Without a target it stays invisible."] = "L'alerte n'apparaît que tant qu'une cible attaquable est à portée de votre sort de dégâts le plus lointain, le plus souvent Éclair. Sans cible, elle reste invisible."
+
+-- 2.71.0: Totem-Leiste sperren
+L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Déverrouillée, la barre de totems peut être déplacée à la souris à tout moment. Verrouillée, seulement tant que cette page est ouverte."
+L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Position X %d, Y %d. La barre peut être déplacée à la souris. Tant que cette page est ouverte, elle affiche des exemples."

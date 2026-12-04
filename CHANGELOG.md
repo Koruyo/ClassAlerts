@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.71.0
+- The totem bar can be dragged with the mouse at any time, not only while its options page is
+  open. New checkbox "Lock position" on the "Totem bar" page (or `/sha totem lock on|off`)
+  keeps it in place; locked, it moves only while the page is open, as before. Unlocked by
+  default
+
 ## 2.70.0
 - New condition "Only with a target in attack range" for every alert: it only appears while an
   attackable target stands within reach of your farthest damage spell, mostly Lightning Bolt.

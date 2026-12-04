@@ -48,6 +48,7 @@ local DEFAULTS = {
 	cdSpells = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"],
 	hotkeys = true, -- die Taste des Zaubers auf den Symbolen der Abklingzeit-Reihe zeigen
 	hotkeySize = 0, -- Schriftgröße dieser Tasten (0 = passend zur Symbolgröße)
+	locked = false, -- gesperrt lässt sich die Leiste nur verschieben, solange ihre Seite offen ist
 }
 
 -- In anderen Sprachen als Deutsch und Englisch kommen die Namen der drei
@@ -584,12 +585,15 @@ function Totems.Update()
 	Totems.UpdateCooldowns()
 end
 
+local applyMouse -- steht unten bei „Verschieben“
+
 -- Nach jeder Änderung der Einstellungen
 function Totems.Apply()
 	if not frame then return end
 	refreshCooldownSpells()
 	layout()
 	layoutCooldowns()
+	applyMouse()
 	Totems.Update()
 end
 
@@ -602,12 +606,23 @@ end
 -- Verschieben
 -------------------------------------------------------------------------------
 
+-- Ziehen lässt sich die Leiste, solange ihre Seite offen ist, und sonst, solange
+-- sie nicht gesperrt ist.
+local function canMove()
+	return unlocked or not (settings and settings.locked)
+end
+
+applyMouse = function()
+	if not frame then return end
+	local movable = canMove()
+	frame:SetMovable(movable)
+	frame:EnableMouse(movable)
+end
+
 -- Entsperrt zeigt die Leiste Beispiel-Totems und lässt sich mit der Maus ziehen.
 function Totems.SetUnlocked(value)
 	if not frame then return end
 	unlocked = value and true or false
-	frame:SetMovable(unlocked)
-	frame:EnableMouse(unlocked)
 	frame.label:SetShown(unlocked)
 	frame.backdrop:SetShown(unlocked)
 	Totems.Apply()
@@ -645,9 +660,14 @@ function Totems.Init(db)
 		frame.label:SetText(L["Totem bar: drag to move"])
 		frame.label:Hide()
 		frame:SetScript("OnDragStart", function(self)
-			if unlocked then self:StartMoving() end
+			if canMove() then
+				self.dragging = true
+				self:StartMoving()
+			end
 		end)
 		frame:SetScript("OnDragStop", function(self)
+			if not self.dragging then return end
+			self.dragging = false
 			self:StopMovingOrSizing()
 			local centerX, centerY = self:GetCenter()
 			local parentX, parentY = UIParent:GetCenter()
@@ -734,7 +754,7 @@ local NUMBER_FIELDS = {
 	alpha = { "alpha", 0.1, 1 },
 	cdsize = { "cdSize", 12, 60 },
 }
-local BOOLEAN_FIELDS = { enabled = "enabled", names = "showNames", empty = "showEmpty", cooldowns = "cooldowns", hotkeys = "hotkeys" }
+local BOOLEAN_FIELDS = { enabled = "enabled", names = "showNames", empty = "showEmpty", cooldowns = "cooldowns", hotkeys = "hotkeys", locked = "locked", lock = "locked" }
 local CD_SIDE_WORDS = { bottom = "BOTTOM", unten = "BOTTOM", top = "TOP", oben = "TOP", left = "LEFT", links = "LEFT", right = "RIGHT", rechts = "RIGHT" }
 
 -- Setzt ein Feld aus dem Befehl /sha totem <Feld> <Wert>. Liefert false und einen Hinweis bei Fehlern.
@@ -767,7 +787,7 @@ function Totems.SetField(field, value)
 		local list = (value or ""):match("^%s*(.-)%s*$")
 		settings.cdSpells = list ~= "" and list or DEFAULTS.cdSpells
 	else
-		return false, L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys."]
+		return false, L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."]
 	end
 	Totems.Apply()
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
