@@ -1024,3 +1024,7 @@ L["The alert only appears while an attackable target stands within reach of your
 -- 2.71.0: Totem-Leiste sperren
 L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Без блокировки панель тотемов можно перетаскивать мышью в любой момент. С блокировкой — только пока открыта эта страница."
 L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Позиция X %d, Y %d. Панель можно перетаскивать мышью. Пока открыта эта страница, она показывает примеры."
+
+-- 2.73.0: Bilder aus LibSharedMedia
+L["Other addons"] = "Другие аддоны"
+L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "Другие аддоны не предлагают изображений через LibSharedMedia. Изображение другого аддона всё равно можно использовать: впишите его путь в поле «Свой путь»."

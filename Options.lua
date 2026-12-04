@@ -275,13 +275,53 @@ end
 -- Textur-Auswahl: Kategorien, Seiten und ein Raster aus Vorschaubildern
 -------------------------------------------------------------------------------
 
+-- Bilder, die andere Addons bei LibSharedMedia anmelden (Hintergründe und
+-- Leisten). Gewählt wird ihr Pfad, wie bei einem eigenen Pfad: So bleibt er im
+-- Profil und im Export lesbar. Wer importiert, braucht das andere Addon auch.
+local SHARED_TYPES = { "background", "statusbar" }
+local sharedCategory = { name = L["Other addons"], keys = {}, shared = true }
+local sharedEntries = {} -- Pfad -> { name, path }
+
+local function refreshShared()
+	for index = #sharedCategory.keys, 1, -1 do sharedCategory.keys[index] = nil end
+	for path in pairs(sharedEntries) do sharedEntries[path] = nil end
+	local media = LibStub and LibStub("LibSharedMedia-3.0", true)
+	if not media then return end
+	for _, kind in ipairs(SHARED_TYPES) do
+		local ok, names = pcall(media.List, media, kind)
+		if ok and type(names) == "table" then
+			for _, name in ipairs(names) do
+				local fetched, path = pcall(media.Fetch, media, kind, name, true)
+				if fetched and type(path) == "string" and path ~= "" and name ~= "None" and not sharedEntries[path] then
+					sharedEntries[path] = { name = name, path = path }
+					sharedCategory.keys[#sharedCategory.keys + 1] = path
+				end
+			end
+		end
+	end
+end
+
+-- Alle Kategorien des Bild-Browsers: die eigenen und zuletzt die anderer Addons.
+local function textureCategories()
+	local list = {}
+	for index, category in ipairs(ns.TEXTURE_CATEGORIES) do list[index] = category end
+	list[#list + 1] = sharedCategory
+	return list
+end
+
+-- Was ein Eintrag zeigt: eine eigene Grafik oder ein Bild eines anderen Addons.
+local function textureEntry(key)
+	return key and (ns.TEXTURES[key] or sharedEntries[key]) or nil
+end
+
 local function pageCount(categoryIndex)
-	return math.max(1, math.ceil(#ns.TEXTURE_CATEGORIES[categoryIndex].keys / PER_PAGE))
+	return math.max(1, math.ceil(#textureCategories()[categoryIndex].keys / PER_PAGE))
 end
 
 -- Kategorie und Seite aufschlagen, auf der die gewählte Textur liegt.
 local function locateSelection()
-	for categoryIndex, category in ipairs(ns.TEXTURE_CATEGORIES) do
+	refreshShared()
+	for categoryIndex, category in ipairs(textureCategories()) do
 		for position, key in ipairs(category.keys) do
 			if key == cur().texture then
 				browser.category = categoryIndex
@@ -294,9 +334,10 @@ end
 
 local function addTextureBrowser(parent, x, y)
 	local categoryButtons = {}
-	local count = #ns.TEXTURE_CATEGORIES
+	local categories = textureCategories()
+	local count = #categories
 	local buttonWidth = math.floor((BROWSER_W - (count - 1) * 4) / count)
-	for index, category in ipairs(ns.TEXTURE_CATEGORIES) do
+	for index, category in ipairs(categories) do
 		categoryButtons[index] = addButton(parent, category.name, buttonWidth, x + (index - 1) * (buttonWidth + 4), y, function()
 			browser.category, browser.page = index, 1
 			ns.RefreshOptions()
@@ -331,10 +372,11 @@ local function addTextureBrowser(parent, x, y)
 			changed()
 		end)
 		thumb:SetScript("OnEnter", function(self)
-			local preset = self.key and ns.TEXTURES[self.key]
+			local preset = textureEntry(self.key)
 			if not (GameTooltip and preset) then return end
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(preset.name)
+			if sharedEntries[self.key] then GameTooltip:AddLine(self.key, 0.7, 0.7, 0.7, true) end
 			GameTooltip:Show()
 		end)
 		thumb:SetScript("OnLeave", function()
@@ -355,18 +397,23 @@ local function addTextureBrowser(parent, x, y)
 	end)
 	local selection = addText(parent, "", nil, x + 140, navY - 5, BROWSER_W - 140)
 	previous.pager, following.pager = -1, 1
+	-- Ohne Bilder anderer Addons steht an Stelle des Rasters ein Hinweis.
+	local empty = addText(parent, L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."], nil, x + 2, gridY - 4, BROWSER_W - 4)
 
-	local view = { thumbs = thumbs, regions = { previous, pageText, following, selection } }
+	local view = { thumbs = thumbs, empty = empty, regions = { previous, pageText, following, selection } }
 	for _, button in ipairs(categoryButtons) do view.regions[#view.regions + 1] = button end
 	view.Refresh = function()
 		local settings = cur()
+		refreshShared()
 		local pages = pageCount(browser.category)
 		browser.page = math.min(math.max(1, browser.page), pages)
-		local keys = ns.TEXTURE_CATEGORIES[browser.category].keys
+		local category = textureCategories()[browser.category]
+		local keys = category.keys
+		empty:SetShown(category.shared and #keys == 0 and settings.display ~= "icon" or false)
 		local color = settings.color
 		for slot, thumb in ipairs(thumbs) do
 			local key = keys[(browser.page - 1) * PER_PAGE + slot]
-			local preset = key and ns.TEXTURES[key]
+			local preset = textureEntry(key)
 			thumb.key = key
 			if preset then
 				thumb.texture:SetTexture(preset.path)
@@ -388,7 +435,7 @@ local function addTextureBrowser(parent, x, y)
 		pageText:SetText((L["Page %d/%d"]):format(browser.page, pages))
 		previous:SetEnabled(browser.page > 1)
 		following:SetEnabled(browser.page < pages)
-		local preset = ns.TEXTURES[settings.texture]
+		local preset = textureEntry(settings.texture)
 		selection:SetText(L["Selected: "] .. (preset and preset.name or L["custom path"]))
 	end
 	widgets[#widgets + 1] = view
@@ -1024,6 +1071,7 @@ local function createFrame()
 		for _, region in ipairs(iconGroup) do region:SetShown(icon) end
 		if icon then
 			for _, thumb in ipairs(browserView.thumbs) do thumb:Hide() end
+			browserView.empty:Hide()
 		end
 	end
 	widgets[#widgets + 1] = displayToggle

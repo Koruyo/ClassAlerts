@@ -1025,3 +1025,7 @@ L["The alert only appears while an attackable target stands within reach of your
 -- 2.71.0: Totem-Leiste sperren
 L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "잠금 해제 시 토템 바를 언제든 마우스로 끌 수 있습니다. 잠그면 이 페이지가 열려 있을 때만 가능합니다."
 L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "위치 X %d, Y %d. 바를 마우스로 끌 수 있습니다. 이 페이지가 열려 있는 동안 예시를 보여 줍니다."
+
+-- 2.73.0: Bilder aus LibSharedMedia
+L["Other addons"] = "다른 애드온"
+L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "LibSharedMedia로 그림을 제공하는 다른 애드온이 없습니다. 다른 애드온의 그림도 사용자 지정 경로 칸에 경로를 입력하면 쓸 수 있습니다."

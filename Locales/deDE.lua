@@ -1014,3 +1014,7 @@ L["The alert only appears while an attackable target stands within reach of your
 -- 2.71.0: Totem-Leiste sperren
 L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."] = "Entsperrt lässt sich die Totem-Leiste jederzeit mit der Maus ziehen. Gesperrt nur, solange diese Seite offen ist."
 L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."] = "Position X %d, Y %d. Die Leiste lässt sich mit der Maus ziehen. Solange diese Seite offen ist, zeigt sie Beispiele."
+
+-- 2.73.0: Bilder aus LibSharedMedia
+L["Other addons"] = "Andere Addons"
+L["No other addon offers pictures through LibSharedMedia. A picture of another addon can still be used: type its path into the custom path field."] = "Kein anderes Addon bietet Bilder über LibSharedMedia an. Ein Bild eines anderen Addons lässt sich trotzdem nutzen: seinen Pfad ins Feld für den eigenen Pfad eintragen."

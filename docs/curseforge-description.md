@@ -88,7 +88,9 @@ You can use any picture as an alert, your own or one that another addon brings a
 4. Open `/sha`, pick the alert, go to the graphics tab and type the path into the field
    "Custom path", for example `Interface\AddOns\MyPictures\bolt.tga`. Press Enter.
 
-Pictures from other addons work the same way: type the path of the file inside that addon's
+Pictures that other addons offer through LibSharedMedia (backgrounds and status bars) are listed
+in the picture browser under "Other addons" and are chosen with one click. Any other picture of
+another addon works by its path: type the path of the file inside that addon's
 folder, for example `Interface\AddOns\OtherAddon\Media\ring.tga`. Icons of the game work too,
 for example `Interface\Icons\Spell_Nature_Lightning`.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.73.0
+- The picture browser has a new group "Other addons": every background and status bar picture
+  that another addon offers through LibSharedMedia, chosen with one click like the own
+  graphics. It is stored by its path, like a custom path, so whoever imports such a setup
+  needs that addon too. Without such pictures the group says how to type a path instead
+
 ## 2.72.0
 - Stack alerts (Maelstrom Weapon, own "from X stacks" alerts) no longer offer the sound "At the
   threshold": in combat the game hides the number of stacks from addons, so that sound stayed
