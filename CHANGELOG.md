@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+- New condition "Own mana at least" for spell-ready and missing alerts on yourself: the alert only
+  appears while your mana is at or above this share. It works together with "Own mana at most"
+  and in combat, because the game evaluates the secret mana itself. Also by command:
+  /cla set <alert> minmana <0-100>
+
 ## 0.2.1
 - A right-click on an alert in the list on the left switches it on or off, without leaving the
   page you are on. The tooltip of each alert says so

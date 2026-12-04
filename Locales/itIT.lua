@@ -1040,3 +1040,8 @@ L["Warns when the ammunition you have equipped runs low. Without ammunition equi
 
 -- 0.2.1: Rechtsklick in der Alarmliste
 L["Right-click: switch on or off."] = "Clic destro: attiva o disattiva."
+
+-- 0.2.2: Mindest-Mana
+L["Own mana at least"] = "Mana proprio almeno"
+L["  Only with at least %d %% mana: %s."] = "  Solo con almeno %d %% di mana: %s."
+L["The alert only appears while your own mana is at or above this share, so it does not ask for a spell you cannot afford. 0 switches the condition off."] = "L'avviso compare solo finché il tuo mana è pari o superiore a questa quota, così non chiede un incantesimo che non puoi permetterti. 0 disattiva la condizione."

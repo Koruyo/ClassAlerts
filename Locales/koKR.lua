@@ -1051,3 +1051,8 @@ L["Warns when the ammunition you have equipped runs low. Without ammunition equi
 
 -- 0.2.1: Rechtsklick in der Alarmliste
 L["Right-click: switch on or off."] = "오른쪽 클릭: 켜기 또는 끄기."
+
+-- 0.2.2: Mindest-Mana
+L["Own mana at least"] = "자신의 마나 최소"
+L["  Only with at least %d %% mana: %s."] = "  마나 %d %% 이상일 때만: %s."
+L["The alert only appears while your own mana is at or above this share, so it does not ask for a spell you cannot afford. 0 switches the condition off."] = "자신의 마나가 이 비율 이상일 때만 알림이 나타나, 마나가 부족한 주문을 요구하지 않습니다. 0이면 조건이 꺼집니다."

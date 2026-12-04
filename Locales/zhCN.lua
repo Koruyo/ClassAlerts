@@ -1050,3 +1050,8 @@ L["Warns when the ammunition you have equipped runs low. Without ammunition equi
 
 -- 0.2.1: Rechtsklick in der Alarmliste
 L["Right-click: switch on or off."] = "右键：开启或关闭。"
+
+-- 0.2.2: Mindest-Mana
+L["Own mana at least"] = "自身法力不低于"
+L["  Only with at least %d %% mana: %s."] = "  仅在法力不低于 %d %% 时：%s。"
+L["The alert only appears while your own mana is at or above this share, so it does not ask for a spell you cannot afford. 0 switches the condition off."] = "仅当自身法力不低于此比例时才显示警报，以免提示你施放法力不足的法术。0 关闭此条件。"

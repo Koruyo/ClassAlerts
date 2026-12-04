@@ -1050,3 +1050,8 @@ L["Warns when the ammunition you have equipped runs low. Without ammunition equi
 
 -- 0.2.1: Rechtsklick in der Alarmliste
 L["Right-click: switch on or off."] = "Правый клик: включить или выключить."
+
+-- 0.2.2: Mindest-Mana
+L["Own mana at least"] = "Своя мана не менее"
+L["  Only with at least %d %% mana: %s."] = "  Только при мане не менее %d %%: %s."
+L["The alert only appears while your own mana is at or above this share, so it does not ask for a spell you cannot afford. 0 switches the condition off."] = "Оповещение появляется, только пока ваша мана не ниже этой доли, чтобы не требовать заклинание, на которое не хватает маны. 0 отключает условие."
