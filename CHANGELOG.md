@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0
+- 46 more built-in alerts, so the important abilities of every class and tree are covered:
+  - Warrior: Whirlwind, Rend, Spearing Strike, Reckless Swings, Last Stand, Concussion Blow
+  - Paladin: Holy Shield, Repentance, Divine Favor, Oath of Light, Light's Vigil, Templar's
+    Bulwark, Swift Judgement
+  - Hunter: Sniper Shot, Strider Kick, Summon Hawk, Intimidation, Scatter Shot
+  - Rogue: Death Mark, Ghostly Strike, Premeditation, Preparation
+  - Priest: Prayer of Mending, Power Infusion, Desperate Prayer, Devouring Plague
+  - Mage: Fire Blast, Blast Wave, Arcane Wrath, Cold Snap, Ice Block
+  - Warlock: Siphon Life, Wrack, Bane of Havoc, Amplify Curse, Fel Domination
+  - Druid: Moonkin Form, Swiftmend, Wild Growth, Primal Bite, Shifting Power, Barkskin
+  Most of the cooldowns among them start switched off
+- Racial abilities: War Stomp against casts, Will of the Forsaken, Stoneform and Escape Artist,
+  next to Blood Fury and Berserking. A racial alert is only listed on a character whose race
+  has the ability. The racial cooldowns are also part of the default cooldown bar
+- 17 new sounds that fit the classes (blade slash, blade whirl, shield block, hammer strike,
+  holy choir, arrow shot, hawk cry, beast growl, kick, dagger stab, poison bubbles, shadow
+  whisper, arcane chime, fel burst, nature bloom, spell break, moon chime). Every class alert
+  now has a fitting sound prepared; sounds stay off until you switch them on
+- Own graphics in all three styles for the new alerts
+
+## 0.3.1
+- The class picker at the top left of the options window now also covers the cooldown bar: on
+  the bar's page you set up the bar of the chosen class, its spells, size and position. While
+  that page is open, the bar on screen is a preview of that class's bar with the icons of its
+  spells; leaving the page brings your own bar back. From another class the shaman's totem
+  bar can be set up the same way
+
 ## 0.3.0
 - Built-in alerts for every class, not only shamans. Each class gets its own list, grouped into
   attacks and procs, alerts on the target, buffs and reminders, and cooldowns:

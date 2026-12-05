@@ -120,6 +120,7 @@ local function add(class, key, kind, o, defaults, title, group)
 		strictUsable = o.strict,
 		castIDs = o.cast,
 		minLevel = o.minLevel,
+		race = class == nil or nil, -- Volksfähigkeit: steht nur in der Liste, wenn der Charakter sie hat
 		art = o.art or key, -- Dateiname der Grafik in Media/Wow, Media/Art und Media/Simple
 		artName = o.artName,
 		note = o.note,
@@ -221,97 +222,123 @@ end
 -- Krieger
 -------------------------------------------------------------------------------
 
-ready("WARRIOR", "war_overpower", { ids = { 7384, 7887, 11584, 11585 }, names = { "Overpower", "Überwältigen" }, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "zap2.ogg" })
-ready("WARRIOR", "war_revenge", { ids = { 6572, 6574, 7379, 11600, 11601, 25288 }, names = { "Revenge", "Rache" }, strict = true, slot = "left", range = true, pulse = true, sound = "earth_thud.ogg" })
-ready("WARRIOR", "war_execute", { ids = { 5308, 20658, 20660, 20661, 20662 }, names = { "Execute", "Hinrichten" }, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "war_horn.ogg" })
+ready("WARRIOR", "war_overpower", { ids = { 7384, 7887, 11584, 11585 }, names = { "Overpower", "Überwältigen" }, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_revenge", { ids = { 6572, 6574, 7379, 11600, 11601, 25288 }, names = { "Revenge", "Rache" }, strict = true, slot = "left", range = true, pulse = true, sound = "shield_block.ogg" })
+ready("WARRIOR", "war_execute", { ids = { 5308, 20658, 20660, 20661, 20662 }, names = { "Execute", "Hinrichten" }, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
 ready("WARRIOR", "war_victoryrush", { ids = { 402927, 34428 }, names = { "Victory Rush", "Siegesrausch" }, strict = true, slot = "right", range = true, sound = "powerup.ogg" })
-ready("WARRIOR", "war_bloodthirst", { ids = { 23881, 23892, 23893, 23894 }, names = { "Bloodthirst", "Blutdurst" }, range = true, sound = "zap2.ogg" })
-ready("WARRIOR", "war_mortalstrike", { ids = { 12294, 21551, 21552, 21553 }, names = { "Mortal Strike", "Tödlicher Stoß" }, range = true, sound = "zap2.ogg" })
-ready("WARRIOR", "war_shieldslam", { ids = { 23922, 23923, 23924, 23925 }, names = { "Shield Slam", "Schildschlag" }, strict = true, range = true, sound = "earth_thud.ogg" })
+ready("WARRIOR", "war_bloodthirst", { ids = { 23881, 23892, 23893, 23894 }, names = { "Bloodthirst", "Blutdurst" }, range = true, sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_mortalstrike", { ids = { 12294, 21551, 21552, 21553 }, names = { "Mortal Strike", "Tödlicher Stoß" }, range = true, sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_shieldslam", { ids = { 23922, 23923, 23924, 23925 }, names = { "Shield Slam", "Schildschlag" }, strict = true, range = true, sound = "shield_block.ogg" })
 missing("WARRIOR", "war_battleshout", { ids = { 6673, 5242, 6192, 11549, 11550, 11551, 25289 }, names = { "Battle Shout", "Schlachtruf" }, usable = true, sound = "war_horn.ogg" })
-ready("WARRIOR", "war_pummel", { ids = { 6552, 6554 }, names = { "Pummel", "Zuschlagen" }, art = "war_interrupt", artName = L["Interrupt"], casting = true, strict = true, slot = "above", range = true, pulse = true, sound = "alarm.ogg" })
-ready("WARRIOR", "war_shieldbash", { ids = { 72, 1671, 1672 }, names = { "Shield Bash", "Schildhieb" }, art = "war_interrupt", artName = L["Interrupt"], casting = true, strict = true, slot = "above", range = true, pulse = true, sound = "alarm.ogg" })
-active("WARRIOR", "war_enrage", { ids = { 12880, 14201, 14202, 14203, 14204 }, names = { "Enrage", "Wutanfall" }, slot = "lowLeft", off = true, sound = "fire_whoosh.ogg" })
-active("WARRIOR", "war_bloodthrill", { ids = { 1289681 }, names = { "Bloodthrill" }, slot = "inner", size = 120, sound = "power_surge.ogg" })
-ready("WARRIOR", "war_bloodrage", { ids = { 2687 }, names = { "Bloodrage", "Blutrausch" }, cd = true, usable = false, needTarget = false, slot = "lowRight", off = true, sound = "war_horn.ogg" })
-ready("WARRIOR", "war_sweepingstrikes", { ids = { 12292 }, names = { "Sweeping Strikes", "Weitreichende Stöße" }, cd = true, slot = "lowLeft", enemies = 2, off = true, sound = "wind_gust.ogg" })
+ready("WARRIOR", "war_pummel", { ids = { 6552, 6554 }, names = { "Pummel", "Zuschlagen" }, art = "war_interrupt", artName = L["Interrupt"], casting = true, strict = true, slot = "above", range = true, pulse = true, sound = "boot_kick.ogg" })
+ready("WARRIOR", "war_shieldbash", { ids = { 72, 1671, 1672 }, names = { "Shield Bash", "Schildhieb" }, art = "war_interrupt", artName = L["Interrupt"], casting = true, strict = true, slot = "above", range = true, pulse = true, sound = "shield_block.ogg" })
+active("WARRIOR", "war_enrage", { ids = { 12880, 14201, 14202, 14203, 14204 }, names = { "Enrage", "Wutanfall" }, slot = "lowLeft", off = true, sound = "beast_growl.ogg" })
+active("WARRIOR", "war_bloodthrill", { ids = { 1289681 }, names = { "Bloodthrill" }, slot = "inner", size = 120, sound = "beast_growl.ogg" })
+ready("WARRIOR", "war_bloodrage", { ids = { 2687 }, names = { "Bloodrage", "Blutrausch" }, cd = true, usable = false, needTarget = false, slot = "lowRight", off = true, sound = "beast_growl.ogg" })
+ready("WARRIOR", "war_sweepingstrikes", { ids = { 12292 }, names = { "Sweeping Strikes", "Weitreichende Stöße" }, cd = true, slot = "lowLeft", enemies = 2, off = true, sound = "blade_whirl.ogg" })
 ready("WARRIOR", "war_deathwish", { ids = { 12328 }, names = { "Death Wish", "Todeswunsch" }, cd = true, sound = "war_horn.ogg" })
+ready("WARRIOR", "war_whirlwind", { ids = { 1680 }, names = { "Whirlwind", "Wirbelwind" }, strict = true, slot = "lowLeft", sound = "blade_whirl.ogg" })
+missing("WARRIOR", "war_rend", { ids = { 772, 6546, 6547, 6548, 11572, 11573, 11574 }, names = { "Rend", "Verwunden" }, target = true, mine = true, slot = "right", minHealth = 40, duration = 21, sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_spearingstrike", { ids = { 1310222 }, names = { "Spearing Strike" }, range = true, off = true, slot = "left", sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_recklessswings", { ids = { 1329555 }, names = { "Reckless Swings" }, cd = true, off = true, slot = "lowRight", sound = "blade_whirl.ogg" })
+ready("WARRIOR", "war_laststand", { ids = { 12975 }, names = { "Last Stand", "Letztes Gefecht" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "shield_block.ogg" })
+ready("WARRIOR", "war_concussionblow", { ids = { 12809 }, names = { "Concussion Blow", "Erschütternder Schlag" }, cd = true, range = true, off = true, slot = "lowLeft", sound = "hammer_strike.ogg" })
 
 -------------------------------------------------------------------------------
 -- Paladin
 -------------------------------------------------------------------------------
 
-missing("PALADIN", "pal_seal", { word = L["Seal"], combat = true, slot = "high", sound = "shield_chime.ogg",
+missing("PALADIN", "pal_seal", { word = L["Seal"], combat = true, slot = "high", sound = "holy_choir.ogg",
 	ids = { 20154, 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293, 21082, 20162, 20305, 20306, 20307, 20308, 20375, 20915, 20918, 20919, 20920, 20166, 20356, 20357, 20165, 20347, 20348, 20349, 20164, 407798 },
 	names = { "Seal of Righteousness", "Siegel der Rechtschaffenheit", "Seal of the Crusader", "Siegel des Kreuzfahrers", "Seal of Command", "Siegel des Befehls", "Seal of Wisdom", "Siegel der Weisheit", "Seal of Light", "Siegel des Lichts", "Seal of Justice", "Siegel der Gerechtigkeit", "Seal of Martyrdom" } })
-missing("PALADIN", "pal_aura", { word = L["Aura"], mine = true, slot = "highLeft", sound = "shield_chime.ogg",
+missing("PALADIN", "pal_aura", { word = L["Aura"], mine = true, slot = "highLeft", sound = "holy_choir.ogg",
 	ids = { 465, 10290, 643, 10291, 1032, 10292, 10293, 7294, 10298, 10299, 10300, 10301, 19746, 20218, 19891, 19899, 19900, 19888, 19897, 19898, 19876, 19895, 19896 },
 	names = { "Devotion Aura", "Aura der Hingabe", "Retribution Aura", "Aura der Vergeltung", "Concentration Aura", "Aura der Konzentration", "Sanctity Aura", "Aura der Heiligkeit", "Fire Resistance Aura", "Aura des Feuerwiderstands", "Frost Resistance Aura", "Aura des Frostwiderstands", "Shadow Resistance Aura", "Aura des Schattenwiderstands" } })
-missing("PALADIN", "pal_blessing", { word = L["Blessing"], slot = "highRight", sound = "chime.ogg",
+missing("PALADIN", "pal_blessing", { word = L["Blessing"], slot = "highRight", sound = "holy_choir.ogg",
 	ids = { 19740, 19834, 19835, 19836, 19837, 19838, 25291, 19742, 19850, 19852, 19853, 19854, 25290, 20217, 1038, 20911, 20912, 20913, 20914, 19977, 19978, 19979, 25782, 25916, 25894, 25918, 25898, 25895, 25899, 25890 },
 	names = { "Blessing of Might", "Segen der Macht", "Blessing of Wisdom", "Segen der Weisheit", "Blessing of Kings", "Segen der Könige", "Blessing of Salvation", "Segen der Rettung", "Blessing of Sanctuary", "Segen des Refugiums", "Blessing of Light", "Segen des Lichts",
 		"Greater Blessing of Might", "Großer Segen der Macht", "Greater Blessing of Wisdom", "Großer Segen der Weisheit", "Greater Blessing of Kings", "Großer Segen der Könige", "Greater Blessing of Salvation", "Großer Segen der Rettung", "Greater Blessing of Sanctuary", "Großer Segen des Refugiums", "Greater Blessing of Light", "Großer Segen des Lichts" } })
 missing("PALADIN", "pal_righteousfury", { ids = { 25780 }, names = { "Righteous Fury", "Zorn der Gerechtigkeit" }, slot = "higher", off = true, specs = "protection", sound = "fire_whoosh.ogg" })
-ready("PALADIN", "pal_judgement", { ids = { 20271 }, names = { "Judgement", "Richturteil" }, strict = true, slot = "sides", size = 120, range = true, sound = "bell.ogg" })
-ready("PALADIN", "pal_hammerofwrath", { ids = { 24275, 24274, 24239 }, names = { "Hammer of Wrath", "Hammer des Zorns" }, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "war_horn.ogg" })
-ready("PALADIN", "pal_exorcism", { ids = { 879, 5614, 5615, 10312, 10313, 10314 }, names = { "Exorcism", "Exorzismus" }, strict = true, slot = "left", range = true, sound = "power_surge.ogg" })
+ready("PALADIN", "pal_judgement", { ids = { 20271 }, names = { "Judgement", "Richturteil" }, strict = true, slot = "sides", size = 120, range = true, sound = "hammer_strike.ogg" })
+ready("PALADIN", "pal_hammerofwrath", { ids = { 24275, 24274, 24239 }, names = { "Hammer of Wrath", "Hammer des Zorns" }, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "hammer_strike.ogg" })
+ready("PALADIN", "pal_exorcism", { ids = { 879, 5614, 5615, 10312, 10313, 10314 }, names = { "Exorcism", "Exorzismus" }, strict = true, slot = "left", range = true, sound = "holy_choir.ogg" })
 ready("PALADIN", "pal_holyshock", { ids = { 1311606, 20473, 20929, 20930 }, names = { "Holy Shock", "Heiliger Schock" }, slot = "right", needTarget = false, combat = true, off = true, sound = "zap.ogg" })
 ready("PALADIN", "pal_consecration", { ids = { 26573, 20116, 20922, 20923, 20924 }, names = { "Consecration", "Weihe" }, enemies = 3, combat = true, sound = "flame_ignite.ogg" })
-active("PALADIN", "pal_infusion", { ids = { 53672, 437063 }, names = { "Infusion of Light", "Lichtenergie" }, slot = "inner", size = 120, sound = "chime.ogg" })
+active("PALADIN", "pal_infusion", { ids = { 53672, 437063 }, names = { "Infusion of Light", "Lichtenergie" }, slot = "inner", size = 120, sound = "holy_choir.ogg" })
 active("PALADIN", "pal_unsealedwrath", { ids = { 1311703, 1311701, 1311704, 1311705, 1328198, 1328206 }, names = { "Unsealed Wrath" }, title = L["%s active"]:format("Unsealed Wrath"), sound = "power_surge.ogg" })
-ready("PALADIN", "pal_hammerofjustice", { ids = { 853, 5588, 5589, 10308 }, names = { "Hammer of Justice", "Hammer der Gerechtigkeit" }, casting = true, slot = "above", range = true, pulse = true, sound = "alarm.ogg" })
+ready("PALADIN", "pal_hammerofjustice", { ids = { 853, 5588, 5589, 10308 }, names = { "Hammer of Justice", "Hammer der Gerechtigkeit" }, casting = true, slot = "above", range = true, pulse = true, sound = "hammer_strike.ogg" })
+ready("PALADIN", "pal_holyshield", { ids = { 20925, 20927, 20928 }, names = { "Holy Shield", "Heiliger Schild" }, needTarget = false, combat = true, specs = "protection", slot = "higher", sound = "shield_block.ogg" })
+ready("PALADIN", "pal_repentance", { ids = { 20066 }, names = { "Repentance", "Buße" }, cd = true, range = true, off = true, slot = "lowLeft", sound = "holy_choir.ogg" })
+ready("PALADIN", "pal_divinefavor", { ids = { 20216 }, names = { "Divine Favor", "Göttliche Gunst" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "holy_choir.ogg" })
+ready("PALADIN", "pal_oathoflight", { ids = { 1328548 }, names = { "Oath of Light" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "holy_choir.ogg" })
+ready("PALADIN", "pal_lightsvigil", { ids = { 1310911 }, names = { "Light's Vigil" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "holy_choir.ogg" })
+ready("PALADIN", "pal_templarsbulwark", { ids = { 1311015 }, names = { "Templar's Bulwark" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "shield_block.ogg" })
+ready("PALADIN", "pal_swiftjudgement", { ids = { 1310994 }, names = { "Swift Judgement" }, cd = true, range = true, off = true, slot = "low", sound = "hammer_strike.ogg" })
 
 -------------------------------------------------------------------------------
 -- Jäger
 -------------------------------------------------------------------------------
 
-missing("HUNTER", "hun_aspect", { word = L["Aspect"], slot = "high", sound = "wind_gust.ogg",
+missing("HUNTER", "hun_aspect", { word = L["Aspect"], slot = "high", sound = "hawk_cry.ogg",
 	ids = { 13165, 14318, 14319, 14320, 14321, 14322, 25296, 13163, 5118, 13159, 13161, 20043, 20190 },
 	names = { "Aspect of the Hawk", "Aspekt des Falken", "Aspect of the Monkey", "Aspekt des Affen", "Aspect of the Cheetah", "Aspekt des Geparden", "Aspect of the Pack", "Aspekt des Rudels", "Aspect of the Beast", "Aspekt des Wildtiers", "Aspect of the Wild", "Aspekt der Wildnis", "Aspect of the Viper" } })
-missing("HUNTER", "hun_huntersmark", { ids = { 1130, 14323, 14324, 14325 }, names = { "Hunter's Mark", "Mal des Jägers" }, target = true, slot = "above", minHealth = 30, combat = true, sound = "pop.ogg" })
-missing("HUNTER", "hun_serpentsting", { ids = { 1978, 13549, 13550, 13551, 13552, 13553, 13554, 13555, 25295 }, names = { "Serpent Sting", "Schlangenbiss" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 40, duration = 15, reach = true, sound = "pop.ogg" })
-ready("HUNTER", "hun_mongoosebite", { ids = { 1495, 14269, 14270, 14271 }, names = { "Mongoose Bite", "Mungobiss" }, strict = true, slot = "left", range = true, pulse = true, sound = "zap2.ogg" })
-ready("HUNTER", "hun_counterattack", { ids = { 19306, 20909, 20910 }, names = { "Counterattack", "Gegenangriff" }, strict = true, slot = "right", range = true, pulse = true, sound = "zap2.ogg" })
-ready("HUNTER", "hun_aimedshot", { ids = { 19434, 20900, 20901, 20902, 20903, 20904 }, names = { "Aimed Shot", "Gezielter Schuss" }, range = true, sound = "pop.ogg" })
-ready("HUNTER", "hun_multishot", { ids = { 2643, 14288, 14289, 14290, 25294 }, names = { "Multi-Shot", "Mehrfachschuss" }, slot = "lowLeft", range = true, off = true, sound = "pop.ogg" })
-ready("HUNTER", "hun_rapidfire", { ids = { 3045 }, names = { "Rapid Fire", "Schnellfeuer" }, cd = true, usable = false, sound = "war_horn.ogg" })
-ready("HUNTER", "hun_bestialwrath", { ids = { 19574 }, names = { "Bestial Wrath", "Zorn des Wildtiers" }, cd = true, slot = "lowRight", sound = "war_horn.ogg" })
-missing("HUNTER", "hun_trueshot", { ids = { 1299346, 19506, 20905, 20906 }, names = { "Trueshot Aura", "Aura des Volltreffers" }, slot = "highRight", sound = "chime.ogg" })
+missing("HUNTER", "hun_huntersmark", { ids = { 1130, 14323, 14324, 14325 }, names = { "Hunter's Mark", "Mal des Jägers" }, target = true, slot = "above", minHealth = 30, combat = true, sound = "arrow_shot.ogg" })
+missing("HUNTER", "hun_serpentsting", { ids = { 1978, 13549, 13550, 13551, 13552, 13553, 13554, 13555, 25295 }, names = { "Serpent Sting", "Schlangenbiss" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 40, duration = 15, reach = true, sound = "poison_bubble.ogg" })
+ready("HUNTER", "hun_mongoosebite", { ids = { 1495, 14269, 14270, 14271 }, names = { "Mongoose Bite", "Mungobiss" }, strict = true, slot = "left", range = true, pulse = true, sound = "beast_growl.ogg" })
+ready("HUNTER", "hun_counterattack", { ids = { 19306, 20909, 20910 }, names = { "Counterattack", "Gegenangriff" }, strict = true, slot = "right", range = true, pulse = true, sound = "blade_slash.ogg" })
+ready("HUNTER", "hun_aimedshot", { ids = { 19434, 20900, 20901, 20902, 20903, 20904 }, names = { "Aimed Shot", "Gezielter Schuss" }, range = true, sound = "arrow_shot.ogg" })
+ready("HUNTER", "hun_multishot", { ids = { 2643, 14288, 14289, 14290, 25294 }, names = { "Multi-Shot", "Mehrfachschuss" }, slot = "lowLeft", range = true, off = true, sound = "arrow_shot.ogg" })
+ready("HUNTER", "hun_rapidfire", { ids = { 3045 }, names = { "Rapid Fire", "Schnellfeuer" }, cd = true, usable = false, sound = "arrow_shot.ogg" })
+ready("HUNTER", "hun_bestialwrath", { ids = { 19574 }, names = { "Bestial Wrath", "Zorn des Wildtiers" }, cd = true, slot = "lowRight", sound = "beast_growl.ogg" })
+missing("HUNTER", "hun_trueshot", { ids = { 1299346, 19506, 20905, 20906 }, names = { "Trueshot Aura", "Aura des Volltreffers" }, slot = "highRight", sound = "arrow_shot.ogg" })
 active("HUNTER", "hun_rapidkilling", { ids = { 415407 }, names = { "Rapid Killing" }, slot = "inner", size = 120, sound = "power_surge.ogg" })
-pet("HUNTER", "hun_pet", { word = L["Pet"], names = { "Call Pet", "Tier rufen" }, cast = { 883 }, sound = "alarm.ogg" })
+pet("HUNTER", "hun_pet", { word = L["Pet"], names = { "Call Pet", "Tier rufen" }, cast = { 883 }, sound = "beast_growl.ogg" })
+ready("HUNTER", "hun_snipershot", { ids = { 1310687 }, names = { "Sniper Shot" }, range = true, off = true, slot = "lowLeft", sound = "arrow_shot.ogg" })
+ready("HUNTER", "hun_striderkick", { ids = { 1317257 }, names = { "Strider Kick" }, strict = true, range = true, off = true, slot = "left", sound = "boot_kick.ogg" })
+ready("HUNTER", "hun_summonhawk", { ids = { 1293241 }, names = { "Summon Hawk" }, cd = true, off = true, slot = "lowRight", sound = "hawk_cry.ogg" })
+ready("HUNTER", "hun_intimidation", { ids = { 19577 }, names = { "Intimidation", "Einschüchterung" }, cd = true, off = true, slot = "lowLeft", sound = "beast_growl.ogg" })
+ready("HUNTER", "hun_scattershot", { ids = { 19503 }, names = { "Scatter Shot", "Streuschuss" }, cd = true, range = true, off = true, slot = "lowRight", sound = "arrow_shot.ogg" })
 
 -------------------------------------------------------------------------------
 -- Schurke
 -------------------------------------------------------------------------------
 
-weapon("ROGUE", "rog_poison", { word = L["Poison"], known = false, minLevel = 20, sound = "pop.ogg" })
-missing("ROGUE", "rog_sliceanddice", { ids = { 5171, 6774 }, names = { "Slice and Dice", "Zerhäckseln" }, usable = true, combat = true, slot = "above", sound = "wind_gust.ogg" })
-ready("ROGUE", "rog_riposte", { ids = { 14251 }, names = { "Riposte", "Riposte" }, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "zap2.ogg" })
-ready("ROGUE", "rog_shank", { ids = { 1329283 }, names = { "Shank" }, strict = true, slot = "left", range = true, pulse = true, sound = "zap2.ogg" })
-ready("ROGUE", "rog_kick", { ids = { 1766, 1767, 1768, 1769 }, names = { "Kick", "Tritt" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "alarm.ogg" })
-ready("ROGUE", "rog_coldblood", { ids = { 14177 }, names = { "Cold Blood", "Kaltblütigkeit" }, cd = true, usable = false, slot = "lowLeft", sound = "frost_crack.ogg" })
+weapon("ROGUE", "rog_poison", { word = L["Poison"], known = false, minLevel = 20, sound = "poison_bubble.ogg" })
+missing("ROGUE", "rog_sliceanddice", { ids = { 5171, 6774 }, names = { "Slice and Dice", "Zerhäckseln" }, usable = true, combat = true, slot = "above", sound = "blade_whirl.ogg" })
+ready("ROGUE", "rog_riposte", { ids = { 14251 }, names = { "Riposte", "Riposte" }, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
+ready("ROGUE", "rog_shank", { ids = { 1329283 }, names = { "Shank" }, strict = true, slot = "left", range = true, pulse = true, sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_kick", { ids = { 1766, 1767, 1768, 1769 }, names = { "Kick", "Tritt" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "boot_kick.ogg" })
+ready("ROGUE", "rog_coldblood", { ids = { 14177 }, names = { "Cold Blood", "Kaltblütigkeit" }, cd = true, usable = false, slot = "lowLeft", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_adrenalinerush", { ids = { 13750 }, names = { "Adrenaline Rush", "Adrenalinrausch" }, cd = true, usable = false, sound = "power_surge.ogg" })
-ready("ROGUE", "rog_bladeflurry", { ids = { 13877 }, names = { "Blade Flurry", "Klingenwirbel" }, cd = true, slot = "lowRight", sound = "wind_gust.ogg" })
-missing("ROGUE", "rog_rupture", { ids = { 1943, 8639, 8640, 11273, 11274, 11275 }, names = { "Rupture", "Blutung" }, target = true, mine = true, slot = "right", off = true, minHealth = 40, sound = "pop.ogg" })
-active("ROGUE", "rog_remorseless", { ids = { 14143, 14149 }, names = { "Remorseless Attacks", "Gnadenlose Angriffe" }, title = L["%s active"]:format(spellName(14143, "Remorseless")), slot = "inner", size = 120, sound = "power_surge.ogg" })
-active("ROGUE", "rog_cutthroat", { ids = { 462707 }, names = { "Cutthroat" }, slot = "low", sound = "zap.ogg" })
+ready("ROGUE", "rog_bladeflurry", { ids = { 13877 }, names = { "Blade Flurry", "Klingenwirbel" }, cd = true, slot = "lowRight", sound = "blade_whirl.ogg" })
+missing("ROGUE", "rog_rupture", { ids = { 1943, 8639, 8640, 11273, 11274, 11275 }, names = { "Rupture", "Blutung" }, target = true, mine = true, slot = "right", off = true, minHealth = 40, sound = "dagger_stab.ogg" })
+active("ROGUE", "rog_remorseless", { ids = { 14143, 14149 }, names = { "Remorseless Attacks", "Gnadenlose Angriffe" }, title = L["%s active"]:format(spellName(14143, "Remorseless")), slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
+active("ROGUE", "rog_cutthroat", { ids = { 462707 }, names = { "Cutthroat" }, slot = "low", sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_deathmark", { ids = { 1316709 }, names = { "Death Mark" }, cd = true, range = true, off = true, slot = "low", sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_ghostlystrike", { ids = { 14278 }, names = { "Ghostly Strike", "Geisterhafter Stoß" }, range = true, off = true, slot = "right", sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_premeditation", { ids = { 14183 }, names = { "Premeditation", "Konzentration" }, cd = true, strict = true, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
+ready("ROGUE", "rog_preparation", { ids = { 14185 }, names = { "Preparation", "Vorbereitung" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "shadow_whisper.ogg" })
 
 -------------------------------------------------------------------------------
 -- Priester
 -------------------------------------------------------------------------------
 
-missing("PRIEST", "pri_fortitude", { ids = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, names = { "Power Word: Fortitude", "Machtwort: Seelenstärke", "Prayer of Fortitude", "Gebet der Seelenstärke" }, slot = "highLeft", sound = "chime.ogg" })
-missing("PRIEST", "pri_innerfire", { ids = { 588, 7128, 602, 1006, 10951, 10952 }, names = { "Inner Fire", "Inneres Feuer" }, slot = "highRight", sound = "flame_ignite.ogg" })
-missing("PRIEST", "pri_shadowform", { ids = { 15473 }, names = { "Shadowform", "Schattengestalt" }, slot = "higher", specs = "shadow", sound = "gong.ogg" })
-missing("PRIEST", "pri_swpain", { ids = { 589, 594, 970, 992, 2767, 10892, 10893, 10894 }, names = { "Shadow Word: Pain", "Schattenwort: Schmerz" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 30, duration = 18, reach = true, sound = "pop.ogg" })
-missing("PRIEST", "pri_vampiricembrace", { ids = { 15286 }, names = { "Vampiric Embrace", "Vampirumarmung" }, target = true, mine = true, slot = "right", off = true, minHealth = 30, sound = "pop.ogg" })
-ready("PRIEST", "pri_mindblast", { ids = { 8092, 8102, 8103, 8104, 8105, 8106, 10945, 10946, 10947 }, names = { "Mind Blast", "Gedankenschlag" }, range = true, reach = true, sound = "zap.ogg" })
-ready("PRIEST", "pri_penance", { ids = { 402174 }, names = { "Penance", "Sühne" }, needTarget = false, combat = true, slot = "left", sound = "chime.ogg" })
-ready("PRIEST", "pri_innerfocus", { ids = { 14751 }, names = { "Inner Focus", "Innerer Fokus" }, cd = true, usable = false, needTarget = false, off = true, sound = "chime.ogg" })
-ready("PRIEST", "pri_silence", { ids = { 15487 }, names = { "Silence", "Stille" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "alarm.ogg" })
-active("PRIEST", "pri_focusedcasting", { ids = { 27828, 14743 }, names = { "Focused Casting", "Fokussiertes Zauberwirken" }, slot = "lowLeft", sound = "chime.ogg" })
-active("PRIEST", "pri_searinglight", { ids = { 1284536 }, names = { "Holy Purpose" }, slot = "inner", size = 120, sound = "power_surge.ogg" })
+missing("PRIEST", "pri_fortitude", { ids = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, names = { "Power Word: Fortitude", "Machtwort: Seelenstärke", "Prayer of Fortitude", "Gebet der Seelenstärke" }, slot = "highLeft", sound = "holy_choir.ogg" })
+missing("PRIEST", "pri_innerfire", { ids = { 588, 7128, 602, 1006, 10951, 10952 }, names = { "Inner Fire", "Inneres Feuer" }, slot = "highRight", sound = "holy_choir.ogg" })
+missing("PRIEST", "pri_shadowform", { ids = { 15473 }, names = { "Shadowform", "Schattengestalt" }, slot = "higher", specs = "shadow", sound = "shadow_whisper.ogg" })
+missing("PRIEST", "pri_swpain", { ids = { 589, 594, 970, 992, 2767, 10892, 10893, 10894 }, names = { "Shadow Word: Pain", "Schattenwort: Schmerz" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 30, duration = 18, reach = true, sound = "shadow_whisper.ogg" })
+missing("PRIEST", "pri_vampiricembrace", { ids = { 15286 }, names = { "Vampiric Embrace", "Vampirumarmung" }, target = true, mine = true, slot = "right", off = true, minHealth = 30, sound = "shadow_whisper.ogg" })
+ready("PRIEST", "pri_mindblast", { ids = { 8092, 8102, 8103, 8104, 8105, 8106, 10945, 10946, 10947 }, names = { "Mind Blast", "Gedankenschlag" }, range = true, reach = true, sound = "shadow_whisper.ogg" })
+ready("PRIEST", "pri_penance", { ids = { 402174 }, names = { "Penance", "Sühne" }, needTarget = false, combat = true, slot = "left", sound = "holy_choir.ogg" })
+ready("PRIEST", "pri_innerfocus", { ids = { 14751 }, names = { "Inner Focus", "Innerer Fokus" }, cd = true, usable = false, needTarget = false, off = true, sound = "arcane_chime.ogg" })
+ready("PRIEST", "pri_silence", { ids = { 15487 }, names = { "Silence", "Stille" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "spell_break.ogg" })
+active("PRIEST", "pri_focusedcasting", { ids = { 27828, 14743 }, names = { "Focused Casting", "Fokussiertes Zauberwirken" }, slot = "lowLeft", sound = "holy_choir.ogg" })
+active("PRIEST", "pri_searinglight", { ids = { 1284536 }, names = { "Holy Purpose" }, slot = "inner", size = 120, sound = "holy_choir.ogg" })
 active("PRIEST", "pri_spirittap", { ids = { 15271 }, names = { "Spirit Tap", "Willensentzug" }, slot = "lowRight", sound = "powerup.ogg" })
+ready("PRIEST", "pri_prayerofmending", { ids = { 401859 }, names = { "Prayer of Mending", "Gebet der Besserung" }, needTarget = false, combat = true, slot = "right", sound = "holy_choir.ogg" })
+ready("PRIEST", "pri_powerinfusion", { ids = { 10060 }, names = { "Power Infusion", "Seele der Macht" }, cd = true, usable = false, needTarget = false, off = true, slot = "low", sound = "holy_choir.ogg" })
+ready("PRIEST", "pri_desperateprayer", { ids = { 13908, 19236, 19238, 19240, 19241, 19242, 19243 }, names = { "Desperate Prayer", "Verzweifeltes Gebet" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "holy_choir.ogg" })
+ready("PRIEST", "pri_devouringplague", { ids = { 2944, 19276, 19277, 19278, 19279, 19280 }, names = { "Devouring Plague", "Verschlingende Seuche" }, cd = true, range = true, off = true, slot = "left", sound = "shadow_whisper.ogg" })
 
 -------------------------------------------------------------------------------
 -- Magier
@@ -320,56 +347,83 @@ active("PRIEST", "pri_spirittap", { ids = { 15271 }, names = { "Spirit Tap", "Wi
 missing("MAGE", "mag_armor", { word = L["Armor"], slot = "highLeft", sound = "frost_crack.ogg",
 	ids = { 168, 7300, 7301, 7302, 7320, 10219, 10220, 6117, 22782, 22783, 428741 },
 	names = { "Frost Armor", "Frostrüstung", "Ice Armor", "Eisrüstung", "Mage Armor", "Magische Rüstung", "Molten Armor" } })
-missing("MAGE", "mag_intellect", { ids = { 1459, 1460, 1461, 10156, 10157, 23028 }, names = { "Arcane Intellect", "Arkane Intelligenz", "Arcane Brilliance", "Arkane Brillanz" }, slot = "highRight", sound = "chime.ogg" })
-ready("MAGE", "mag_counterspell", { ids = { 2139 }, names = { "Counterspell", "Gegenzauber" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "alarm.ogg" })
-active("MAGE", "mag_clearcasting", { ids = { 12536 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "chime.ogg" })
+missing("MAGE", "mag_intellect", { ids = { 1459, 1460, 1461, 10156, 10157, 23028 }, names = { "Arcane Intellect", "Arkane Intelligenz", "Arcane Brilliance", "Arkane Brillanz" }, slot = "highRight", sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_counterspell", { ids = { 2139 }, names = { "Counterspell", "Gegenzauber" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "spell_break.ogg" })
+active("MAGE", "mag_clearcasting", { ids = { 12536 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "arcane_chime.ogg" })
 active("MAGE", "mag_fingersoffrost", { ids = { 400670, 44544 }, names = { "Fingers of Frost", "Eisige Finger" }, slot = "inner", size = 120, sound = "frost_crack.ogg" })
 active("MAGE", "mag_heatingup", { ids = { 400625, 48108 }, names = { "Hot Streak", "Kampfeshitze", "Heating Up" }, slot = "sides", size = 120, sound = "fire_whoosh.ogg" })
-active("MAGE", "mag_missilebarrage", { ids = { 400589, 44401 }, names = { "Missile Barrage", "Geschosssalve" }, slot = "left", sound = "power_surge.ogg" })
-active("MAGE", "mag_witsend", { ids = { 1300140 }, names = { "Wit's End" }, slot = "right", sound = "zap.ogg" })
-ready("MAGE", "mag_evocation", { ids = { 12051 }, names = { "Evocation", "Hervorrufung" }, cd = true, usable = false, needTarget = false, maxMana = 30, slot = "lowLeft", sound = "water_splash.ogg" })
+active("MAGE", "mag_missilebarrage", { ids = { 400589, 44401 }, names = { "Missile Barrage", "Geschosssalve" }, slot = "left", sound = "arcane_chime.ogg" })
+active("MAGE", "mag_witsend", { ids = { 1300140 }, names = { "Wit's End" }, slot = "right", sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_evocation", { ids = { 12051 }, names = { "Evocation", "Hervorrufung" }, cd = true, usable = false, needTarget = false, maxMana = 30, slot = "lowLeft", sound = "arcane_chime.ogg" })
 missing("MAGE", "mag_icebarrier", { ids = { 11426, 13031, 13032, 13033 }, names = { "Ice Barrier", "Eisbarriere" }, needReady = true, usable = true, combat = true, slot = "higher", sound = "frost_crack.ogg" })
-ready("MAGE", "mag_arcanepower", { ids = { 12042 }, names = { "Arcane Power", "Arkane Macht" }, cd = true, usable = false, sound = "power_surge.ogg" })
-ready("MAGE", "mag_presenceofmind", { ids = { 12043 }, names = { "Presence of Mind", "Geistesgegenwart" }, cd = true, usable = false, slot = "lowRight", off = true, sound = "chime.ogg" })
+ready("MAGE", "mag_arcanepower", { ids = { 12042 }, names = { "Arcane Power", "Arkane Macht" }, cd = true, usable = false, sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_presenceofmind", { ids = { 12043 }, names = { "Presence of Mind", "Geistesgegenwart" }, cd = true, usable = false, slot = "lowRight", off = true, sound = "arcane_chime.ogg" })
 ready("MAGE", "mag_combustion", { ids = { 11129 }, names = { "Combustion", "Verbrennung" }, cd = true, usable = false, sound = "fire_whoosh.ogg" })
+ready("MAGE", "mag_fireblast", { ids = { 2136, 2137, 2138, 8412, 8413, 10197, 10199 }, names = { "Fire Blast", "Feuerschlag" }, range = true, off = true, slot = "below", sound = "fire_whoosh.ogg" })
+ready("MAGE", "mag_blastwave", { ids = { 11113, 13018, 13019, 13020, 13021 }, names = { "Blast Wave", "Druckwelle" }, enemies = 3, combat = true, off = true, slot = "below", sound = "fire_whoosh.ogg" })
+ready("MAGE", "mag_arcanewrath", { ids = { 1326079 }, names = { "Arcane Wrath" }, range = true, off = true, slot = "below", sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_coldsnap", { ids = { 12472 }, names = { "Cold Snap", "Kälteeinbruch" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "frost_crack.ogg" })
+ready("MAGE", "mag_iceblock", { ids = { 11958 }, names = { "Ice Block", "Eisblock" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "frost_crack.ogg" })
 
 -------------------------------------------------------------------------------
 -- Hexenmeister
 -------------------------------------------------------------------------------
 
-missing("WARLOCK", "wlk_armor", { word = L["Armor"], slot = "highLeft", sound = "gong.ogg",
+missing("WARLOCK", "wlk_armor", { word = L["Armor"], slot = "highLeft", sound = "fel_burst.ogg",
 	ids = { 687, 696, 706, 1086, 11733, 11734, 11735 },
 	names = { "Demon Skin", "Dämonenhaut", "Demon Armor", "Dämonenrüstung", "Fel Armor" } })
-missing("WARLOCK", "wlk_curse", { word = L["Curse"], target = true, mine = true, slot = "left", minHealth = 30, reach = true, sound = "pop.ogg",
+missing("WARLOCK", "wlk_curse", { word = L["Curse"], target = true, mine = true, slot = "left", minHealth = 30, reach = true, sound = "shadow_whisper.ogg",
 	ids = { 980, 1014, 6217, 11711, 11712, 11713, 1490, 11721, 11722, 17862, 17937, 704, 7658, 7659, 11717, 1714, 11719, 702, 1108, 6205, 7646, 11707, 11708, 603, 18223 },
 	names = { "Curse of Agony", "Fluch der Pein", "Curse of the Elements", "Fluch der Elemente", "Curse of Shadow", "Schattenfluch", "Curse of Recklessness", "Fluch der Tollkühnheit", "Curse of Tongues", "Fluch der Sprachen", "Curse of Weakness", "Fluch der Schwäche", "Curse of Doom", "Fluch der Verdammnis", "Curse of Exhaustion", "Fluch der Erschöpfung" } })
-missing("WARLOCK", "wlk_corruption", { ids = { 172, 6222, 6223, 7648, 11671, 11672, 25311 }, names = { "Corruption", "Verderbnis" }, target = true, mine = true, slot = "right", minHealth = 30, reach = true, sound = "pop.ogg" })
+missing("WARLOCK", "wlk_corruption", { ids = { 172, 6222, 6223, 7648, 11671, 11672, 25311 }, names = { "Corruption", "Verderbnis" }, target = true, mine = true, slot = "right", minHealth = 30, reach = true, sound = "shadow_whisper.ogg" })
 missing("WARLOCK", "wlk_immolate", { ids = { 348, 707, 1094, 2941, 11665, 11667, 11668, 25309 }, names = { "Immolate", "Feuerbrand" }, target = true, mine = true, slot = "below", off = true, minHealth = 30, reach = true, sound = "flame_ignite.ogg" })
-active("WARLOCK", "wlk_nightfall", { ids = { 17941 }, names = { "Shadow Trance", "Schattentrance" }, slot = "inner", size = 120, sound = "power_surge.ogg" })
-active("WARLOCK", "wlk_decimation", { ids = { 440873 }, names = { "Decimation" }, slot = "above", size = 120, sound = "fire_whoosh.ogg" })
-ready("WARLOCK", "wlk_lifetap", { ids = { 1454, 1455, 1456, 11687, 11688, 11689 }, names = { "Life Tap", "Aderlass" }, usable = false, needTarget = false, maxMana = 25, slot = "lowLeft", sound = "water_splash.ogg" })
-ready("WARLOCK", "wlk_conflagrate", { ids = { 1293817, 17962, 18930, 18931, 18932 }, names = { "Conflagrate", "Feuersbrunst" }, strict = true, range = true, slot = "sides", size = 120, pulse = true, sound = "fire_whoosh.ogg" })
-ready("WARLOCK", "wlk_shadowburn", { ids = { 17877, 18867, 18868, 18869, 18870, 18871 }, names = { "Shadowburn", "Schattenbrand" }, range = true, off = true, slot = "low", sound = "zap.ogg" })
-ready("WARLOCK", "wlk_deathcoil", { ids = { 6789, 17925, 17926 }, names = { "Death Coil", "Todesmantel" }, cd = true, range = true, off = true, slot = "lowRight", sound = "gong.ogg" })
-missing("WARLOCK", "wlk_soullink", { ids = { 19028, 25228 }, names = { "Soul Link", "Seelenverbindung" }, slot = "highRight", sound = "chime.ogg" })
-pet("WARLOCK", "wlk_pet", { word = L["Demon"], names = { "Summon Imp", "Wichtel beschwören" }, cast = { 688 }, sound = "alarm.ogg" })
+active("WARLOCK", "wlk_nightfall", { ids = { 17941 }, names = { "Shadow Trance", "Schattentrance" }, slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
+active("WARLOCK", "wlk_decimation", { ids = { 440873 }, names = { "Decimation" }, slot = "above", size = 120, sound = "fel_burst.ogg" })
+ready("WARLOCK", "wlk_lifetap", { ids = { 1454, 1455, 1456, 11687, 11688, 11689 }, names = { "Life Tap", "Aderlass" }, usable = false, needTarget = false, maxMana = 25, slot = "lowLeft", sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_conflagrate", { ids = { 1293817, 17962, 18930, 18931, 18932 }, names = { "Conflagrate", "Feuersbrunst" }, strict = true, range = true, slot = "sides", size = 120, pulse = true, sound = "fel_burst.ogg" })
+ready("WARLOCK", "wlk_shadowburn", { ids = { 17877, 18867, 18868, 18869, 18870, 18871 }, names = { "Shadowburn", "Schattenbrand" }, range = true, off = true, slot = "low", sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_deathcoil", { ids = { 6789, 17925, 17926 }, names = { "Death Coil", "Todesmantel" }, cd = true, range = true, off = true, slot = "lowRight", sound = "shadow_whisper.ogg" })
+missing("WARLOCK", "wlk_soullink", { ids = { 19028, 25228 }, names = { "Soul Link", "Seelenverbindung" }, slot = "highRight", sound = "fel_burst.ogg" })
+pet("WARLOCK", "wlk_pet", { word = L["Demon"], names = { "Summon Imp", "Wichtel beschwören" }, cast = { 688 }, sound = "fel_burst.ogg" })
+missing("WARLOCK", "wlk_siphonlife", { ids = { 18265, 18879, 18880, 18881 }, names = { "Siphon Life", "Lebensentzug" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 30, duration = 30, reach = true, sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_wrack", { ids = { 1316697 }, names = { "Wrack" }, range = true, off = true, slot = "below", sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_baneofhavoc", { ids = { 1225228 }, names = { "Bane of Havoc" }, cd = true, range = true, off = true, slot = "low", sound = "fel_burst.ogg" })
+ready("WARLOCK", "wlk_amplifycurse", { ids = { 18288 }, names = { "Amplify Curse", "Fluch verstärken" }, cd = true, usable = false, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_feldomination", { ids = { 18708 }, names = { "Fel Domination", "Teufelsbeherrschung" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "fel_burst.ogg" })
 
 -------------------------------------------------------------------------------
 -- Druide
 -------------------------------------------------------------------------------
 
-missing("DRUID", "dru_motw", { ids = { 1126, 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850 }, names = { "Mark of the Wild", "Mal der Wildnis", "Gift of the Wild", "Gabe der Wildnis" }, slot = "highLeft", sound = "chime.ogg" })
-missing("DRUID", "dru_thorns", { ids = { 467, 782, 1075, 8914, 9756, 9910 }, names = { "Thorns", "Dornen" }, slot = "highRight", off = true, sound = "pop.ogg" })
-active("DRUID", "dru_omen", { ids = { 16870 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "chime.ogg" })
-active("DRUID", "dru_eclipse", { ids = { 408255, 408250, 441260 }, names = { "Eclipse", "Finsternis" }, slot = "inner", size = 120, sound = "power_surge.ogg" })
-active("DRUID", "dru_naturesgrace", { ids = { 16886 }, names = { "Nature's Grace", "Anmut der Natur" }, slot = "lowLeft", sound = "wind_gust.ogg" })
-ready("DRUID", "dru_naturesswiftness", { ids = { 17116 }, names = { "Nature's Swiftness", "Schnelligkeit der Natur" }, cd = true, usable = false, needTarget = false, slot = "lowRight", sound = "wind_gust.ogg" })
-ready("DRUID", "dru_innervate", { ids = { 29166 }, names = { "Innervate", "Anregen" }, cd = true, usable = false, needTarget = false, maxMana = 30, slot = "higher", sound = "powerup.ogg" })
-missing("DRUID", "dru_moonfire", { ids = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 }, names = { "Moonfire", "Mondfeuer" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 30, duration = 12, reach = true, specs = "balance", sound = "pop.ogg" })
-missing("DRUID", "dru_insectswarm", { ids = { 5570, 24974, 24975, 24976, 24977 }, names = { "Insect Swarm", "Insektenschwarm" }, target = true, mine = true, slot = "left", minHealth = 30, duration = 12, reach = true, sound = "pop.ogg" })
-missing("DRUID", "dru_faeriefire", { ids = { 770, 778, 9749, 9907, 16857, 17390, 17391, 17392 }, names = { "Faerie Fire", "Feenfeuer", "Faerie Fire (Feral)", "Feenfeuer (Tiergestalt)" }, target = true, slot = "right", off = true, minHealth = 30, sound = "pop.ogg" })
-ready("DRUID", "dru_feralcharge", { ids = { 1238122, 16979 }, names = { "Feral Charge", "Wilde Attacke" }, casting = true, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "alarm.ogg" })
-ready("DRUID", "dru_tigersfury", { ids = { 5217, 6793, 9845, 9846 }, names = { "Tiger's Fury", "Tigerfuror" }, cd = true, strict = true, off = true, sound = "war_horn.ogg" })
+missing("DRUID", "dru_motw", { ids = { 1126, 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850 }, names = { "Mark of the Wild", "Mal der Wildnis", "Gift of the Wild", "Gabe der Wildnis" }, slot = "highLeft", sound = "nature_bloom.ogg" })
+missing("DRUID", "dru_thorns", { ids = { 467, 782, 1075, 8914, 9756, 9910 }, names = { "Thorns", "Dornen" }, slot = "highRight", off = true, sound = "nature_bloom.ogg" })
+active("DRUID", "dru_omen", { ids = { 16870 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "moon_chime.ogg" })
+active("DRUID", "dru_eclipse", { ids = { 408255, 408250, 441260 }, names = { "Eclipse", "Finsternis" }, slot = "inner", size = 120, sound = "moon_chime.ogg" })
+active("DRUID", "dru_naturesgrace", { ids = { 16886 }, names = { "Nature's Grace", "Anmut der Natur" }, slot = "lowLeft", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_naturesswiftness", { ids = { 17116 }, names = { "Nature's Swiftness", "Schnelligkeit der Natur" }, cd = true, usable = false, needTarget = false, slot = "lowRight", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_innervate", { ids = { 29166 }, names = { "Innervate", "Anregen" }, cd = true, usable = false, needTarget = false, maxMana = 30, slot = "higher", sound = "nature_bloom.ogg" })
+missing("DRUID", "dru_moonfire", { ids = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 }, names = { "Moonfire", "Mondfeuer" }, target = true, mine = true, slot = "sides", size = 120, minHealth = 30, duration = 12, reach = true, specs = "balance", sound = "moon_chime.ogg" })
+missing("DRUID", "dru_insectswarm", { ids = { 5570, 24974, 24975, 24976, 24977 }, names = { "Insect Swarm", "Insektenschwarm" }, target = true, mine = true, slot = "left", minHealth = 30, duration = 12, reach = true, sound = "nature_bloom.ogg" })
+missing("DRUID", "dru_faeriefire", { ids = { 770, 778, 9749, 9907, 16857, 17390, 17391, 17392 }, names = { "Faerie Fire", "Feenfeuer", "Faerie Fire (Feral)", "Feenfeuer (Tiergestalt)" }, target = true, slot = "right", off = true, minHealth = 30, sound = "moon_chime.ogg" })
+ready("DRUID", "dru_feralcharge", { ids = { 1238122, 16979 }, names = { "Feral Charge", "Wilde Attacke" }, casting = true, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "beast_growl.ogg" })
+ready("DRUID", "dru_tigersfury", { ids = { 5217, 6793, 9845, 9846 }, names = { "Tiger's Fury", "Tigerfuror" }, cd = true, strict = true, off = true, sound = "beast_growl.ogg" })
+missing("DRUID", "dru_moonkinform", { ids = { 24858 }, names = { "Moonkin Form", "Mondkingestalt" }, combat = true, specs = "balance", slot = "higher", sound = "moon_chime.ogg" })
+ready("DRUID", "dru_swiftmend", { ids = { 18562 }, names = { "Swiftmend", "Rasche Heilung" }, cd = true, usable = false, needTarget = false, off = true, slot = "left", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_wildgrowth", { ids = { 408120 }, names = { "Wild Growth", "Wildwuchs" }, cd = true, usable = false, needTarget = false, off = true, slot = "right", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_primalbite", { ids = { 407995 }, names = { "Primal Bite" }, strict = true, range = true, off = true, slot = "below", sound = "beast_growl.ogg" })
+ready("DRUID", "dru_shiftingpower", { ids = { 1322605 }, names = { "Shifting Power" }, cd = true, usable = false, needTarget = false, off = true, slot = "low", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_barkskin", { ids = { 22812 }, names = { "Barkskin", "Baumrinde" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "nature_bloom.ogg" })
+
+-------------------------------------------------------------------------------
+-- Volksfähigkeiten: ohne Klasse, also für jede. Wer das Volk nicht spielt, kennt
+-- den Zauber nicht, und der Alarm bleibt still. Kochendes Blut und Berserker
+-- stehen aus der Zeit von ShamanAlerts in ClassAlerts.lua.
+-------------------------------------------------------------------------------
+
+ready(nil, "race_warstomp", { ids = { 20549 }, names = { "War Stomp", "Kriegsdonner" }, casting = true, slot = "above", size = 120, pulse = true, sound = "earth_thud.ogg" })
+ready(nil, "race_willoftheforsaken", { ids = { 7744 }, names = { "Will of the Forsaken", "Wille der Verlassenen" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
+ready(nil, "race_stoneform", { ids = { 20594 }, names = { "Stoneform", "Steingestalt" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "earth_thud.ogg" })
+ready(nil, "race_escapeartist", { ids = { 20589 }, names = { "Escape Artist", "Entfesselungskünstler" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "wind_gust.ogg" })
 
 -------------------------------------------------------------------------------
 -- Schnittstelle für ClassAlerts.lua
@@ -392,6 +446,10 @@ end
 
 -- Voreingestellte Zauber der Abklingzeit-Leiste je Klasse (Namen oder IDs, das
 -- Spiel kennt beide). Unbekannte Zauber lässt die Leiste weg.
+-- Volksfähigkeiten mit Abklingzeit: Sie stehen bei jeder Klasse außer dem Schamanen
+-- ab Werk mit in der Leiste. Zu sehen ist nur die, die das Volk des Charakters hat.
+ns.RACIAL_COOLDOWNS = { 20572, 20554, 20549, 7744, 20594, 20589 } -- Kochendes Blut, Berserker, Kriegsdonner, Wille der Verlassenen, Steingestalt, Entfesselungskünstler
+
 ns.CLASS_COOLDOWNS = {
 	WARRIOR = { 2687, 12328, 1719, 871, 12975, 18499, 20230, 676, 5246, 1161 },
 	PALADIN = { 633, 642, 498, 1022, 1044, 853, 20216, 19752 },

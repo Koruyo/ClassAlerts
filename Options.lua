@@ -376,7 +376,8 @@ local function textureCategories()
 				end
 			end
 			for _, key in ipairs(general) do own[#own + 1] = key end
-			-- Die Bilder der übrigen Klassen stehen dahinter, Klasse für Klasse: Wer mag, nimmt auch sie.
+			-- Dahinter die Bilder der Volksfähigkeiten, dann die der übrigen Klassen, Klasse für Klasse: Wer mag, nimmt auch sie.
+			for _, key in ipairs(others.RACE or {}) do own[#own + 1] = key end
 			for _, other in ipairs(ns.CLASS_ORDER or {}) do
 				for _, key in ipairs(others[other] or {}) do own[#own + 1] = key end
 			end
@@ -505,7 +506,7 @@ local function addTextureBrowser(parent, x, y)
 			if not (GameTooltip and preset) then return end
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(preset.name)
-			if preset.class and preset.class ~= viewClass() then GameTooltip:AddLine(ns.className(preset.class), 0.7, 0.7, 0.7, true) end
+			if preset.class and preset.class ~= "RACE" and preset.class ~= viewClass() then GameTooltip:AddLine(ns.className(preset.class), 0.7, 0.7, 0.7, true) end
 			if sharedEntries[self.key] then GameTooltip:AddLine(self.key, 0.7, 0.7, 0.7, true) end
 			GameTooltip:Show()
 		end)
@@ -941,6 +942,10 @@ local function refreshSidebar()
 	end
 	view.scrollHint:SetShown(maxOffset > 0)
 	if view.classButton then view.classButton:Refresh() end
+	for index, row in ipairs(view.pageRows) do
+		local page = PAGES[index]
+		if page and page.otherName then row.label:SetText(viewClass() == "SHAMAN" and page.name or page.otherName) end
+	end
 	for _, row in ipairs(view.pageRows) do
 		local chosen = activePage == row.page
 		row.mark:SetShown(chosen)
@@ -1001,7 +1006,7 @@ local function createFrame()
 			if class == current then index = position end
 		end
 		chooseClass(order[index % #order + 1])
-	end), L["Shows the alerts and supplies of another class, so you can set them up while you play this one. Alerts of another class only appear on a character of that class; here you see their preview. The cooldown bar is always the one of the class you play."], L["Class"])
+	end), L["Shows the alerts, supplies and cooldown bar of another class, so you can set them up while you play this one. They only apply on a character of that class; here you see their preview."], L["Class"])
 	classButton:SetHeight(20)
 	classButton.classChoice = true
 	classButton.Refresh = function(self)
@@ -2862,7 +2867,7 @@ function createTotemFrame(parent)
 	window:Hide()
 	window:SetSize(690, 600) -- links die Leiste, rechts die Abklingzeiten
 	window:SetPoint("TOPLEFT", parent, "TOPLEFT", CONTENT_X - 16, -26)
-	addText(window, isShaman() and L["Totem bar"] or L["Cooldown bar"], "GameFontNormalLarge", 16, -10)
+	local barTitle = addText(window, isShaman() and L["Totem bar"] or L["Cooldown bar"], "GameFontNormalLarge", 16, -10)
 	local totemOnly = {} -- nur für Schamanen: alles, was die Totem-Plätze betrifft
 
 	local previous = sink
@@ -2870,7 +2875,7 @@ function createTotemFrame(parent)
 
 	-- Linke Spalte: die Leiste selbst
 	addHeader(window, L["Appearance"], 16, -36, 318)
-	addCheck(window, isShaman() and L["Show totem bar"] or L["Show cooldown bar"], 16, -58,
+	local showCheck = addCheck(window, isShaman() and L["Show totem bar"] or L["Show cooldown bar"], 16, -58,
 		function() return t().enabled end,
 		function(value)
 			t().enabled = value
@@ -3019,50 +3024,87 @@ function createTotemFrame(parent)
 	spellBox.Refresh = function(self) self:SetText(tostring(t().cdSpells or "")) end
 	totemWidgets[#totemWidgets + 1] = spellBox
 	local known = addText(window, "", nil, COLUMN + 2, -288, 316)
-	known.Refresh = function(self) self:SetText(L["Found in your spellbook: "] .. totems.CooldownSummary() .. ".") end
+	known.Refresh = function(self)
+		-- Bei der Leiste einer anderen Klasse lässt sich das Zauberbuch nicht prüfen.
+		if totems.class ~= ns.state.class then return self:SetText(L["Which of them the character knows shows on a character of that class."]) end
+		self:SetText(L["Found in your spellbook: "] .. totems.CooldownSummary() .. ".")
+	end
 	totemWidgets[#totemWidgets + 1] = known
 	local info = addText(window, L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. The row hangs on the totem bar and moves with it."], nil, COLUMN + 2, -344, 316)
 
-	-- Andere Klassen: eine reine Abklingzeit-Leiste. Was die Totem-Plätze betrifft,
-	-- fällt weg, der Rest rückt nach oben.
-	if not isShaman() then
-		local function hide(region)
-			region:Hide()
-			if region.label then region.label:Hide() end
-			if region.dropdown then region.dropdown:Hide() end
+	-- Mit Totem-Plätzen (Schamane) steht alles an seinem Platz. Ohne sie ist es eine
+	-- reine Abklingzeit-Leiste: Was die Totem-Plätze betrifft, fällt weg, der Rest
+	-- rückt nach oben. Die Seite richtet sich nach der Klasse, deren Leiste sie
+	-- gerade zeigt, das kann auch eine andere als die gespielte sein.
+	local infoTotems = info:GetText()
+	local lockTotems = lockCheck.tipBody
+	local arranged
+	local function arrange()
+		local withTotems = totems.withTotems == true
+		if arranged == withTotems then return end
+		arranged = withTotems
+		local function setShown(region, shown)
+			region:SetShown(shown)
+			if region.label then region.label:SetShown(shown) end
+			if region.dropdown then region.dropdown:SetShown(shown) end
 		end
-		for _, region in ipairs(totemOnly) do hide(region) end
-		hide(cdCheck)
-		hide(sideButton)
+		for _, region in ipairs(totemOnly) do setShown(region, withTotems) end
+		setShown(cdCheck, withTotems)
+		setShown(sideButton, withTotems)
 		local function move(region, x, y)
 			region:ClearAllPoints()
 			region:SetPoint("TOPLEFT", window, "TOPLEFT", x, y)
 		end
-		move(alphaSlider, 20, -100)
-		move(lockCheck, 16, -136)
-		move(position, 18, -166)
-		move(keyCheck, COLUMN, -58)
-		move(cdSizeSlider, COLUMN + 4, -110)
-		move(keySizeSlider, COLUMN + 4, -156)
-		move(spellsLabel, COLUMN + 2, -188)
-		move(spellBox, COLUMN + 2, -204)
-		move(known, COLUMN + 2, -232)
-		move(info, COLUMN + 2, -288)
-		cdHeader:SetText(L["Spells in the bar"])
-		info:SetText(L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."])
+		if withTotems then
+			move(alphaSlider, 20, -278)
+			move(lockCheck, 16, -398)
+			move(position, 18, -428)
+			move(keyCheck, COLUMN, -82)
+			move(cdSizeSlider, COLUMN + 4, -166)
+			move(keySizeSlider, COLUMN + 4, -212)
+			move(spellsLabel, COLUMN + 2, -244)
+			move(spellBox, COLUMN + 6, -260)
+			move(known, COLUMN + 2, -288)
+			move(info, COLUMN + 2, -344)
+		else
+			move(alphaSlider, 20, -100)
+			move(lockCheck, 16, -136)
+			move(position, 18, -166)
+			move(keyCheck, COLUMN, -58)
+			move(cdSizeSlider, COLUMN + 4, -110)
+			move(keySizeSlider, COLUMN + 4, -156)
+			move(spellsLabel, COLUMN + 2, -188)
+			move(spellBox, COLUMN + 2, -204)
+			move(known, COLUMN + 2, -232)
+			move(info, COLUMN + 2, -288)
+		end
+		barTitle:SetText(withTotems and L["Totem bar"] or L["Cooldown bar"])
+		showCheck.label:SetText(withTotems and L["Show totem bar"] or L["Show cooldown bar"])
+		cdHeader:SetText(withTotems and L["Cooldowns at the bar"] or L["Spells in the bar"])
+		info:SetText(withTotems and infoTotems
+			or L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."])
+		lockCheck.tipBody = withTotems and L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."]
+			or L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."]
 	end
+	totemWidgets[#totemWidgets + 1] = { Refresh = arrange }
+	arrange()
 
 	sink = previous
 	window:SetScript("OnShow", function()
 		ns.RefreshTotemOptions()
 		totems.SetUnlocked(true)
 	end)
-	window:SetScript("OnHide", function() totems.SetUnlocked(false) end)
+	window:SetScript("OnHide", function()
+		totems.SetUnlocked(false)
+		totems.Edit(nil) -- im Spiel steht wieder die Leiste der gespielten Klasse
+	end)
 	return window
 end
 
 function ns.RefreshTotemOptions()
 	if not totemFrame then return end
+	-- Solange die Seite offen ist, zeigt die Leiste die Klasse, die oben links gewählt ist.
+	if totemFrame:IsShown() and ns.Totems.Edit then ns.Totems.Edit(viewClass()) end
 	for _, widget in ipairs(totemWidgets) do
 		if widget.Refresh then widget:Refresh() end
 	end

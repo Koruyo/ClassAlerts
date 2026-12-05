@@ -96,6 +96,12 @@ end
 -- Totems hat nur der Schamane. Andere Klassen bekommen dieselbe Leiste als
 -- reine Abklingzeit-Leiste: ohne Totem-Plätze, nur mit der Reihe der Zauber.
 local withTotems = true
+-- Wessen Leiste gerade gilt: die der gespielten Klasse oder, solange ihre Seite im
+-- Optionsfenster eine andere Klasse zeigt, deren Leiste als Vorschau. "editNames"
+-- kennt dann die Zauber dieser Klasse (Name klein geschrieben -> ID), denn im
+-- eigenen Zauberbuch stehen sie nicht.
+local database, ownClass
+local editNames
 
 local function slotCount()
 	if not withTotems then return 0 end
@@ -275,6 +281,14 @@ end
 -- Sucht einen Zauber über seinen Namen. Das findet nur Zauber aus dem eigenen
 -- Zauberbuch, unbekannte fallen also von selbst weg. Eine Zahl gilt als ID.
 local function lookupSpell(name)
+	if editNames then
+		-- Vorschau der Leiste einer anderen Klasse: nur das Symbol, über die ID
+		local id = editNames[name:lower()] or tonumber(name)
+		if not id then return nil end
+		local texture = C_Spell and C_Spell.GetSpellTexture
+		local ok, icon = pcall(texture or error, id)
+		return id, name, (ok and icon ~= nil and not isSecret(icon) and icon) or SAMPLE_ICON
+	end
 	local lookup = C_Spell and C_Spell.GetSpellInfo
 	if not lookup then return nil end
 	for _, candidate in ipairs({ tonumber(name) or name, CD_ALIASES[name:lower()] }) do
@@ -658,23 +672,44 @@ function Totems.IsUnlocked() return unlocked end
 -- Start, Befehle
 -------------------------------------------------------------------------------
 
-function Totems.Init(db)
-	withTotems = ns.state.class == "SHAMAN"
+-- Die Zauber einer Klasse für die Leiste: ihre Namen in der Sprache des Spiels
+-- und dazu Name -> ID. Beim Schamanen sind es die drei Totems und die
+-- Schnelligkeit der Natur, sonst ns.CLASS_COOLDOWNS aus Classes.lua.
+local SHAMAN_SPELLS = DEFAULTS.cdSpells
+local function classSpells(class)
+	local names, map = {}, {}
+	local lookup = C_Spell and C_Spell.GetSpellName
+	local ids = { 8177, 2484, 16190, 16188 }
+	if class ~= "SHAMAN" then
+		ids = {}
+		for _, id in ipairs((ns.CLASS_COOLDOWNS and ns.CLASS_COOLDOWNS[class]) or {}) do ids[#ids + 1] = id end
+		for _, id in ipairs(ns.RACIAL_COOLDOWNS or {}) do ids[#ids + 1] = id end
+	end
+	for _, id in ipairs(lookup and ids or {}) do
+		local ok, name = pcall(lookup, id)
+		if ok and type(name) == "string" and name ~= "" and not isSecret(name) then
+			names[#names + 1] = name
+			map[name:lower()] = id
+		end
+	end
+	return names, map
+end
+
+-- Stellt die Leiste auf eine Klasse ein: ihre gespeicherten Einstellungen, ihre
+-- Voreinstellung für die Zauber, mit oder ohne Totem-Plätze.
+local function bind(class)
+	local db = database
+	withTotems = class == "SHAMAN"
 	Totems.withTotems = withTotems
+	Totems.class = class
+	local names, map = classSpells(class)
 	if withTotems then
+		DEFAULTS.cdSpells = SHAMAN_SPELLS
 		db.totems = type(db.totems) == "table" and db.totems or {}
 		settings = db.totems
 	else
 		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste. Ab Werk zeigt sie die
-		-- wichtigen Abklingzeiten der Klasse (ns.CLASS_COOLDOWNS in Classes.lua),
-		-- soweit der Charakter sie kennt. Die Namen liefert das Spiel aus den IDs.
-		local class = ns.state.class or "OTHER"
-		local names = {}
-		local lookup = C_Spell and C_Spell.GetSpellName
-		for _, id in ipairs((lookup and ns.CLASS_COOLDOWNS and ns.CLASS_COOLDOWNS[class]) or {}) do
-			local ok, name = pcall(lookup, id)
-			if ok and type(name) == "string" and name ~= "" and not isSecret(name) then names[#names + 1] = name end
-		end
+		-- wichtigen Abklingzeiten der Klasse, soweit der Charakter sie kennt.
 		DEFAULTS.cdSpells = table.concat(names, ", ")
 		db.classBars = type(db.classBars) == "table" and db.classBars or {}
 		db.classBars[class] = type(db.classBars[class]) == "table" and db.classBars[class] or {}
@@ -692,6 +727,14 @@ function Totems.Init(db)
 	if not STYLE_NAMES[settings.style] then settings.style = DEFAULTS.style end
 	if not CD_SIDE_NAMES[settings.cdSide] then settings.cdSide = DEFAULTS.cdSide end
 	Totems.settings = settings
+	editNames = class ~= ownClass and map or nil
+end
+
+function Totems.Init(db)
+	database = db
+	ownClass = ns.state.class or "OTHER"
+	bind(ownClass)
+	Totems.ownSettings = settings -- die Leiste der gespielten Klasse, auch während eine andere eingestellt wird
 
 	if not frame then
 		frame = CreateFrame("Frame", "ClassAlertsTotemBar", UIParent)
@@ -761,8 +804,29 @@ end
 
 -- Ersetzt alle Einstellungen der Leiste, etwa beim Laden eines Profils.
 -- Fehlendes und Werte der falschen Art fallen auf die Voreinstellung zurück.
+-- Zeigt die Leiste einer anderen Klasse (oder mit nil wieder die eigene). Das
+-- Optionsfenster ruft das, solange die Seite der Leiste eine andere Klasse zeigt:
+-- Dann steht deren Leiste als Vorschau da und lässt sich einstellen und ziehen.
+function Totems.Edit(class)
+	if not (frame and database) then return false end
+	if not (class and ns.CLASS_SPECS and ns.CLASS_SPECS[class]) then class = ownClass end
+	if class == Totems.class then return false end
+	bind(class)
+	Totems.Apply()
+	return true
+end
+
+-- Die gespeicherten Tabellen wurden ersetzt (Import): neu anbinden.
+function Totems.Rebind()
+	if not (frame and database and Totems.class) then return end
+	bind(Totems.class)
+	if Totems.class == ownClass then Totems.ownSettings = settings end
+	Totems.Apply()
+end
+
 function Totems.Load(values)
 	if not settings then return end
+	Totems.Edit(nil) -- ein Profil gilt der Leiste der gespielten Klasse
 	for key in pairs(settings) do settings[key] = nil end
 	for key, value in pairs(DEFAULTS) do
 		local wanted

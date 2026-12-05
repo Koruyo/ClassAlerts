@@ -404,6 +404,24 @@ local SOUNDS = {
 	{ name = L["War horn"], file = MEDIA .. "war_horn.ogg" },
 	{ name = L["Earth thud"], file = MEDIA .. "earth_thud.ogg" },
 	{ name = L["Ice crack"], file = MEDIA .. "frost_crack.ogg" },
+	-- Klänge der Klassen
+	{ name = L["Blade slash"], file = MEDIA .. "blade_slash.ogg" },
+	{ name = L["Blade whirl"], file = MEDIA .. "blade_whirl.ogg" },
+	{ name = L["Shield block"], file = MEDIA .. "shield_block.ogg" },
+	{ name = L["Hammer strike"], file = MEDIA .. "hammer_strike.ogg" },
+	{ name = L["Holy choir"], file = MEDIA .. "holy_choir.ogg" },
+	{ name = L["Arrow shot"], file = MEDIA .. "arrow_shot.ogg" },
+	{ name = L["Hawk cry"], file = MEDIA .. "hawk_cry.ogg" },
+	{ name = L["Beast growl"], file = MEDIA .. "beast_growl.ogg" },
+	{ name = L["Kick"], file = MEDIA .. "boot_kick.ogg" },
+	{ name = L["Dagger stab"], file = MEDIA .. "dagger_stab.ogg" },
+	{ name = L["Poison bubbles"], file = MEDIA .. "poison_bubble.ogg" },
+	{ name = L["Shadow whisper"], file = MEDIA .. "shadow_whisper.ogg" },
+	{ name = L["Arcane chime"], file = MEDIA .. "arcane_chime.ogg" },
+	{ name = L["Fel burst"], file = MEDIA .. "fel_burst.ogg" },
+	{ name = L["Nature bloom"], file = MEDIA .. "nature_bloom.ogg" },
+	{ name = L["Spell break"], file = MEDIA .. "spell_break.ogg" },
+	{ name = L["Moon chime"], file = MEDIA .. "moon_chime.ogg" },
 }
 
 -------------------------------------------------------------------------------
@@ -1323,7 +1341,7 @@ do
 			for _, style in ipairs(STYLES) do
 				if art[style[1]] and art[style[1]][def.art] then
 					registerTextures(style[3], style[1], style[2], { { def.art, def.artName or def.noteName } }, true, "BLEND")
-					TEXTURES[style[2] .. def.art].class = def.class
+					TEXTURES[style[2] .. def.art].class = def.class or "RACE" -- Volksfähigkeiten: eigene Gruppe im Bild-Browser
 				end
 			end
 		end
@@ -1491,7 +1509,12 @@ end
 -- Angezeigt werden im Spiel trotzdem nur die der eigenen Klasse (classOK).
 local function inView(alert)
 	local view = state.editClass or state.class
-	return alert.def.class == nil or view == nil or alert.def.class == view
+	if not (alert.def.class == nil or view == nil or alert.def.class == view) then return false end
+	-- Volksfähigkeiten anderer Völker bleiben aus der Liste, sonst stünden bei jedem
+	-- Charakter alle da. Wer eine andere Klasse einstellt, sieht sie alle: Welches
+	-- Volk deren Charakter hat, weiß das Addon hier nicht.
+	if alert.def.race and state.editClass == nil and state.class ~= nil and ns.internals and ns.internals.spellKnown(alert) == false then return false end
+	return true
 end
 
 -- Sind Auren gerade generell gesperrt (Kampf, Boss, M+ usw.)?
@@ -4183,9 +4206,13 @@ local function strataOf()
 end
 
 -- level fehlt: wie bei allen gerade aufgebauten Alarmen ausgerechnet
+local fullLayerOrder -- weiter unten: alle geladenen Alarme von vorne nach hinten
+
+-- Die Schichtung im Spiel richtet sich nach allen geladenen Alarmen, nicht nur
+-- nach denen, die das Optionsfenster gerade zeigt.
 local function layerLevel(alert)
 	local rank = 0
-	local order = ns.layerOrder()
+	local order = fullLayerOrder()
 	for index = #order, 1, -1 do
 		local other = order[index]
 		if other.current or other == alert then rank = rank + 1 end
@@ -4223,7 +4250,7 @@ ns.applyLayer = applyLayer
 
 -- Alle aufgebauten Alarme neu schichten (nur außerhalb des Kampfes)
 local function applyLayers()
-	local order, level = ns.layerOrder(), 1
+	local order, level = fullLayerOrder(), 1
 	for index = #order, 1, -1 do
 		local alert = order[index]
 		if alert.current then
@@ -4236,7 +4263,7 @@ ns.applyLayers = applyLayers
 
 -- Die Alarme von vorne nach hinten. Gleiche Ränge (neue Alarme, alte Werte)
 -- stehen in der Reihenfolge der Liste links.
-local function fullLayerOrder()
+function fullLayerOrder()
 	local listed, position = {}, {}
 	for _, group in ipairs(ns.groupedAlerts and ns.groupedAlerts() or {}) do
 		for _, alert in ipairs(group.alerts) do listed[#listed + 1] = alert end
@@ -5678,7 +5705,7 @@ function ns.takeSnapshot()
 		alerts = copyTable(db.alerts),
 		custom = copyTable(db.custom),
 		-- die Leiste der gespielten Klasse: Totem-Leiste oder Abklingzeit-Leiste
-		totems = copyTable((ns.Totems and ns.Totems.settings) or db.totems or {}),
+		totems = copyTable((ns.Totems and (ns.Totems.ownSettings or ns.Totems.settings)) or db.totems or {}),
 		font = copyTable(db.font),
 	}
 end
@@ -5772,6 +5799,7 @@ function ns.applySnapshot(snapshot)
 				db.classBars = type(db.classBars) == "table" and db.classBars or {}
 				db.classBars[owner] = copyTable(snapshot.totems)
 			end
+			if ns.Totems and ns.Totems.Rebind then ns.Totems.Rebind() end
 		elseif ns.Totems and ns.Totems.Load then
 			ns.Totems.Load(snapshot.totems)
 		end

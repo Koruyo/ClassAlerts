@@ -1,6 +1,6 @@
 Die Grafiken in Art/ und Wow/ und das Symbol des Addons (icon.tga) wurden für
 ClassAlerts mit der Bilderzeugung von ChatGPT (Codex) erstellt.
 Ebenso die Grafiken der Klassen-Alarme in Art/, Wow/ und Simple/ (Dateien mit
-war_, pal_, hun_, rog_, pri_, mag_, wlk_ und dru_ am Anfang).
+war_, pal_, hun_, rog_, pri_, mag_, wlk_, dru_ und race_ am Anfang).
 
 Alle Sounds wurden für ClassAlerts berechnet.
