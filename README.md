@@ -18,6 +18,9 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   Warlock and Druid, each tied to the talent trees it belongs to:
   - **Procs and openings**: Overpower, Revenge, Riposte, Counterattack, Maelstrom Weapon,
     Hot Streak, Fingers of Frost, Missile Barrage, Shadow Trance, Eclipse, Clearcasting ...
+  - **Stacks and points** that build up piece by piece: Maelstrom Weapon, Winter's Chill,
+    Eclipse, Unsealed Wrath, Fingers of Frost, and the combo points of rogues and druids
+  - **Warlock counters**: Soul Shards in the bags and the time of the soulstone
   - **Missing on you**: seal, aura, blessing, aspect, armor, shield, weapon enchant, poison,
     Battle Shout, Inner Fire, Shadowform, Moonkin Form, a missing pet ...
   - **Missing on the target**: Flame Shock, Rend, Serpent Sting, Hunter's Mark, Rupture,
@@ -36,8 +39,8 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 - **Supply warnings** with their own sounds: water, food, potions, bandages, ammunition, soul
   shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
   and up to six supplies of your own.
-- **723 graphics made for this addon** in three styles (painted, WoW ability icon style,
-  plain), plus Maelstrom Weapon pictures that build up with every stack. Every alert can use
+- **743 graphics made for this addon** in three styles (painted, WoW ability icon style,
+  plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.
 - **Per alert**: place, size, color, glow, pulse, rotation, layer, sound and conditions (in

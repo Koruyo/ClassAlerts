@@ -20,20 +20,22 @@ fits your character.
   of Light
 - **Hunter**: aspect, Hunter's Mark, Serpent Sting and Trueshot Aura missing, pet missing,
   Mongoose Bite, Counterattack, Aimed Shot, Multi-Shot, Rapid Fire, Bestial Wrath
-- **Rogue**: poison missing, Slice and Dice and Rupture missing, Riposte, Kick against casts,
-  Cold Blood, Adrenaline Rush, Blade Flurry, Remorseless Attacks
+- **Rogue**: combo points that build up next to your character, poison missing, Slice and
+  Dice and Rupture missing, Riposte, Kick against casts, Cold Blood, Adrenaline Rush, Blade
+  Flurry, Remorseless Attacks
 - **Priest**: Fortitude, Inner Fire, Shadowform, Shadow Word: Pain and Vampiric Embrace
   missing, Mind Blast, Penance, Inner Focus, Silence against casts, Spirit Tap
 - **Shaman**: Maelstrom Weapon, Flame Shock and Frost Shock missing, shock ready, Interrupt,
   Stormstrike, Fire Nova, Lightning Shield and Water Shield missing, weapon enchants per
   hand, Purge, out of totem range, Riptide, Mana Tide Totem, Nature's Swiftness
 - **Mage**: armor and Arcane Intellect missing, Ice Barrier missing, Clearcasting, Hot
-  Streak, Fingers of Frost, Missile Barrage, Counterspell against casts, Evocation, Arcane
+  Streak, Fingers of Frost by charge, Winter's Chill stack by stack, Missile Barrage, Counterspell against casts, Evocation, Arcane
   Power, Presence of Mind, Combustion
 - **Warlock**: armor, curse, Corruption, Immolate and Siphon Life missing, pet missing, Soul
-  Link missing, Shadow Trance, Decimation, Life Tap, Conflagrate, Shadowburn, Death Coil
+  Link missing, Shadow Trance, Decimation, Life Tap, Conflagrate, Shadowburn, Death Coil,
+  a counter for Soul Shards and the time of the soulstone
 - **Druid**: Mark of the Wild and Thorns missing, Moonfire, Insect Swarm and Faerie Fire
-  missing, Clearcasting, Eclipse, Nature's Grace, Nature's Swiftness, Innervate, Feral Charge
+  missing, Clearcasting, Eclipse charge by charge, combo points in cat form, Nature's Grace, Nature's Swiftness, Innervate, Feral Charge
   against casts, Tiger's Fury, Swiftmend
 - **New WoW Forever talents** such as Spearing Strike, Sniper Shot, Death Mark, Prayer of
   Mending, Arcane Wrath, Bane of Havoc or Wild Growth
@@ -54,9 +56,9 @@ fits your character.
   the totem bar with their active totems.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
-- **723 graphics** made for this addon: 285 painted ones, 229 in the style of WoW ability
-  icons, 175 plain ones and 34 Maelstrom Weapon pictures that build up piece by piece with
-  every stack. Every alert has a painted, a WoW-style and a plain picture to choose from, and
+- **743 graphics** made for this addon: 289 painted ones, 233 in the style of WoW ability
+  icons, 179 plain ones and 42 pictures in parts that build up piece by piece with every
+  stack or combo point (Maelstrom Weapon, Winter's Chill, Eclipse, Unsealed Wrath). Every alert has a painted, a WoW-style and a plain picture to choose from, and
   can use the pictures of other classes too. Hover a picture in the browser to see it large.
   Place every alert in the center, as an arc, on both sides or all around your character, and
   set size, color, glow, pulse, rotation and mirroring per alert.
@@ -167,7 +169,10 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
   Einheitenfenstern liegen.
-- 723 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht. 47 eigene Klänge.
+- 743 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht, dazu Bilder in Teilen, die
+  sich Stapel für Stapel aufbauen (Waffe des Mahlstroms, Winterkälte, Finsternis, Combopunkte).
+  47 eigene Klänge.
+- Hexenmeister: Zähler für Seelensplitter und die Zeit des Seelensteins.
 - Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
   Die Einstellungen aus ShamanAlerts lassen sich mit einem Knopf übernehmen.
 - Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel

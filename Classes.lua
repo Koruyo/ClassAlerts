@@ -202,6 +202,50 @@ local function active(class, key, o)
 	return def
 end
 
+-- Stapel: Die Grafik baut sich mit einem Bild in Teilen Stapel für Stapel auf
+-- und steht an der Schwelle ganz da ("parts" nennt das Bild). Das Spiel zeichnet
+-- sie selbst, wie bei der Waffe des Mahlstroms; weitere Bedingungen gibt es dort
+-- nicht. Mit "target" zählt der eigene Debuff auf dem Ziel.
+local function stacks(class, key, o)
+	o.known = o.known or false
+	local d = baseDefaults(o, "inner")
+	d.threshold = o.stacks
+	d.perStack = o.perStack or false
+	d.pulse = o.pulse ~= false
+	d.stackRevision = 1
+	local title = o.title and fixedTitle(o.title) or patternTitle("%s", o)
+	local def = add(class, key, "stacks", o, d, title, o.group or (o.target and "target") or "attacks")
+	def.filter = o.target and "HARMFUL|PLAYER" or "HELPFUL"
+	def.parts = o.parts
+	def.stackRevision = 1 -- bis 0.4 waren drei dieser Alarme gewöhnliche "ist aktiv"-Alarme
+	return def
+end
+
+-- Combopunkte auf dem Ziel (Schurke, Katzengestalt): Die Grafik baut sich Punkt
+-- für Punkt auf. Das Addon schaltet sie selbst, ohne Aura.
+local function combo(class, key, o)
+	o.known = false
+	local d = baseDefaults(o, "below")
+	d.threshold = 5
+	local def = add(class, key, "combo", o, d, fixedTitle(L["Combo points"]), "attacks")
+	def.parts = o.parts
+	return def
+end
+
+-- Zähler mit einer Zahl unter der Grafik: die Seelensplitter in den Taschen
+-- ("shards") oder die Restzeit des zuletzt gesetzten Seelensteins ("soulstone").
+local function counter(class, key, source, o)
+	local d = baseDefaults(o, "lowLeft")
+	if source == "soulstone" then
+		d.timer = true -- die laufende Zeit zeigen
+		d.remind = true -- nach Ablauf in einer Gruppe erinnern
+	end
+	local def = add(class, key, "count", o, d, fixedTitle(o.title), "buffs")
+	def.counter = source
+	def.useIDs, def.useNames = o.useIDs, o.useNames
+	return def
+end
+
 -- Waffe ohne Gift
 local function weapon(class, key, o)
 	local d = baseDefaults(o, "high")
@@ -265,7 +309,7 @@ ready("PALADIN", "pal_exorcism", { ids = { 879, 5614, 5615, 10312, 10313, 10314 
 ready("PALADIN", "pal_holyshock", { ids = { 1311606, 20473, 20929, 20930 }, names = { "Holy Shock", "Heiliger Schock" }, slot = "right", needTarget = false, combat = true, off = true, sound = "zap.ogg" })
 ready("PALADIN", "pal_consecration", { ids = { 26573, 20116, 20922, 20923, 20924 }, names = { "Consecration", "Weihe" }, enemies = 3, combat = true, sound = "flame_ignite.ogg" })
 active("PALADIN", "pal_infusion", { ids = { 53672, 437063 }, names = { "Infusion of Light", "Lichtenergie" }, slot = "inner", size = 120, sound = "holy_choir.ogg" })
-active("PALADIN", "pal_unsealedwrath", { ids = { 1311703, 1311701, 1311704, 1311705, 1328198, 1328206 }, names = { "Unsealed Wrath" }, title = L["%s active"]:format("Unsealed Wrath"), sound = "power_surge.ogg" })
+stacks("PALADIN", "pal_unsealedwrath", { ids = { 1311703, 1311701, 1311704, 1311705, 1328198, 1328206 }, names = { "Unsealed Wrath" }, title = "Unsealed Wrath", stacks = 3, parts = "parts_lightwings", slot = "low", size = 130, sound = "power_surge.ogg" })
 ready("PALADIN", "pal_hammerofjustice", { ids = { 853, 5588, 5589, 10308 }, names = { "Hammer of Justice", "Hammer der Gerechtigkeit" }, casting = true, slot = "above", range = true, pulse = true, sound = "hammer_strike.ogg" })
 ready("PALADIN", "pal_holyshield", { ids = { 20925, 20927, 20928 }, names = { "Holy Shield", "Heiliger Schild" }, needTarget = false, combat = true, specs = "protection", slot = "higher", sound = "shield_block.ogg" })
 ready("PALADIN", "pal_repentance", { ids = { 20066 }, names = { "Repentance", "Buße" }, cd = true, range = true, off = true, slot = "lowLeft", sound = "holy_choir.ogg" })
@@ -314,6 +358,7 @@ ready("ROGUE", "rog_bladeflurry", { ids = { 13877 }, names = { "Blade Flurry", "
 missing("ROGUE", "rog_rupture", { ids = { 1943, 8639, 8640, 11273, 11274, 11275 }, names = { "Rupture", "Blutung" }, target = true, mine = true, slot = "right", off = true, minHealth = 40, sound = "dagger_stab.ogg" })
 active("ROGUE", "rog_remorseless", { ids = { 14143, 14149 }, names = { "Remorseless Attacks", "Gnadenlose Angriffe" }, title = L["%s active"]:format(spellName(14143, "Remorseless")), slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
 active("ROGUE", "rog_cutthroat", { ids = { 462707 }, names = { "Cutthroat" }, slot = "low", sound = "dagger_stab.ogg" })
+combo("ROGUE", "rog_combo", { parts = "parts_comboblades", size = 130, sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_deathmark", { ids = { 1316709 }, names = { "Death Mark" }, cd = true, range = true, off = true, slot = "low", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_ghostlystrike", { ids = { 14278 }, names = { "Ghostly Strike", "Geisterhafter Stoß" }, range = true, off = true, slot = "right", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_premeditation", { ids = { 14183 }, names = { "Premeditation", "Konzentration" }, cd = true, strict = true, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
@@ -350,7 +395,10 @@ missing("MAGE", "mag_armor", { word = L["Armor"], slot = "highLeft", sound = "fr
 missing("MAGE", "mag_intellect", { ids = { 1459, 1460, 1461, 10156, 10157, 23028 }, names = { "Arcane Intellect", "Arkane Intelligenz", "Arcane Brilliance", "Arkane Brillanz" }, slot = "highRight", sound = "arcane_chime.ogg" })
 ready("MAGE", "mag_counterspell", { ids = { 2139 }, names = { "Counterspell", "Gegenzauber" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "spell_break.ogg" })
 active("MAGE", "mag_clearcasting", { ids = { 12536 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "arcane_chime.ogg" })
-active("MAGE", "mag_fingersoffrost", { ids = { 400670, 44544 }, names = { "Fingers of Frost", "Eisige Finger" }, slot = "inner", size = 120, sound = "frost_crack.ogg" })
+-- Eisige Finger: bis zu zwei Aufladungen, je Aufladung eine Seite
+stacks("MAGE", "mag_fingersoffrost", { ids = { 400670, 44544 }, names = { "Fingers of Frost", "Eisige Finger" }, stacks = 2, perStack = true, slot = "inner", size = 120, sound = "frost_crack.ogg" })
+-- Winterkälte: fünf Stapel auf dem Ziel, dann trifft der Kältekegel am stärksten
+stacks("MAGE", "mag_winterschill", { ids = { 12579 }, names = { "Winter's Chill", "Winterkälte" }, target = true, stacks = 5, parts = "parts_frostshards", slot = "below", size = 130, sound = "frost_crack.ogg" })
 active("MAGE", "mag_heatingup", { ids = { 400625, 48108 }, names = { "Hot Streak", "Kampfeshitze", "Heating Up" }, slot = "sides", size = 120, sound = "fire_whoosh.ogg" })
 active("MAGE", "mag_missilebarrage", { ids = { 400589, 44401 }, names = { "Missile Barrage", "Geschosssalve" }, slot = "left", sound = "arcane_chime.ogg" })
 active("MAGE", "mag_witsend", { ids = { 1300140 }, names = { "Wit's End" }, slot = "right", sound = "arcane_chime.ogg" })
@@ -379,6 +427,10 @@ missing("WARLOCK", "wlk_corruption", { ids = { 172, 6222, 6223, 7648, 11671, 116
 missing("WARLOCK", "wlk_immolate", { ids = { 348, 707, 1094, 2941, 11665, 11667, 11668, 25309 }, names = { "Immolate", "Feuerbrand" }, target = true, mine = true, slot = "below", off = true, minHealth = 30, reach = true, sound = "flame_ignite.ogg" })
 active("WARLOCK", "wlk_nightfall", { ids = { 17941 }, names = { "Shadow Trance", "Schattentrance" }, slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
 active("WARLOCK", "wlk_decimation", { ids = { 440873 }, names = { "Decimation" }, slot = "above", size = 120, sound = "fel_burst.ogg" })
+counter("WARLOCK", "wlk_shards", "shards", { title = L["Soul Shards"], known = false, minLevel = 10, slot = "lowLeft", size = 64, sound = "gong.ogg" })
+counter("WARLOCK", "wlk_soulstone", "soulstone", { title = L["Soulstone"], book = true, slot = "lowRight", size = 64, sound = "gong.ogg",
+	ids = { 693, 20752, 20755, 20756, 20757 }, names = { "Create Soulstone", "Seelenstein herstellen" },
+	useIDs = { 20707, 20762, 20763, 20764, 20765 }, useNames = { "Soulstone Resurrection", "Seelenstein-Auferstehung" } })
 ready("WARLOCK", "wlk_lifetap", { ids = { 1454, 1455, 1456, 11687, 11688, 11689 }, names = { "Life Tap", "Aderlass" }, usable = false, needTarget = false, maxMana = 25, slot = "lowLeft", sound = "shadow_whisper.ogg" })
 ready("WARLOCK", "wlk_conflagrate", { ids = { 1293817, 17962, 18930, 18931, 18932 }, names = { "Conflagrate", "Feuersbrunst" }, strict = true, range = true, slot = "sides", size = 120, pulse = true, sound = "fel_burst.ogg" })
 ready("WARLOCK", "wlk_shadowburn", { ids = { 17877, 18867, 18868, 18869, 18870, 18871 }, names = { "Shadowburn", "Schattenbrand" }, range = true, off = true, slot = "low", sound = "shadow_whisper.ogg" })
@@ -398,7 +450,8 @@ ready("WARLOCK", "wlk_feldomination", { ids = { 18708 }, names = { "Fel Dominati
 missing("DRUID", "dru_motw", { ids = { 1126, 5232, 6756, 5234, 8907, 9884, 9885, 21849, 21850 }, names = { "Mark of the Wild", "Mal der Wildnis", "Gift of the Wild", "Gabe der Wildnis" }, slot = "highLeft", sound = "nature_bloom.ogg" })
 missing("DRUID", "dru_thorns", { ids = { 467, 782, 1075, 8914, 9756, 9910 }, names = { "Thorns", "Dornen" }, slot = "highRight", off = true, sound = "nature_bloom.ogg" })
 active("DRUID", "dru_omen", { ids = { 16870 }, names = { "Clearcasting", "Freizaubern" }, slot = "low", sound = "moon_chime.ogg" })
-active("DRUID", "dru_eclipse", { ids = { 408255, 408250, 441260 }, names = { "Eclipse", "Finsternis" }, slot = "inner", size = 120, sound = "moon_chime.ogg" })
+stacks("DRUID", "dru_eclipse", { ids = { 408255, 408250, 441260 }, names = { "Eclipse", "Finsternis" }, stacks = 4, parts = "parts_moonring", slot = "inner", size = 120, sound = "moon_chime.ogg" })
+combo("DRUID", "dru_combo", { parts = "parts_comboclaws", size = 130, sound = "beast_growl.ogg" })
 active("DRUID", "dru_naturesgrace", { ids = { 16886 }, names = { "Nature's Grace", "Anmut der Natur" }, slot = "lowLeft", sound = "nature_bloom.ogg" })
 ready("DRUID", "dru_naturesswiftness", { ids = { 17116 }, names = { "Nature's Swiftness", "Schnelligkeit der Natur" }, cd = true, usable = false, needTarget = false, slot = "lowRight", sound = "nature_bloom.ogg" })
 ready("DRUID", "dru_innervate", { ids = { 29166 }, names = { "Innervate", "Anregen" }, cd = true, usable = false, needTarget = false, maxMana = 30, slot = "higher", sound = "nature_bloom.ogg" })

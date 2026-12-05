@@ -38,6 +38,8 @@ local SOUND_HINT = {
 	active = L["Both sounds are played by the game itself: as soon as the aura appears or as soon as it ends. This also works in combat."],
 	ready = L["\"When ready\" plays the sound at the moment the spell is really ready and all conditions are met. The lead time does not bring the sound forward."],
 	pet = L["\"When it ends\" plays a sound as soon as your pet is gone."],
+	combo = L["\"When it appears\" plays the sound at the moment the set number of combo points is reached, as long as the game reveals the number."],
+	count = L["\"When it ends\" plays the sound at the moment the time of the soulstone runs out."],
 }
 
 local frame
@@ -791,6 +793,14 @@ local function describe(alert)
 			or L["%s: appears as soon as it is ready."]
 	elseif kind == "missing" then
 		text = def.unit == "target" and L["%s: reminds you while it is missing on your target."] or L["%s: warns while it is missing on you."]
+	elseif kind == "stacks" then
+		text = def.unit == "target" and L["%s: builds up with every stack on your target and is complete at the set number."]
+			or L["%s: builds up with every stack and is complete at the set number."]
+	elseif kind == "combo" then
+		return L["Shows the combo points on your target. A picture in parts builds up point by point and is complete at the set number."]
+	elseif kind == "count" then
+		return def.counter == "soulstone" and L["Counts down the 30 minutes of the soulstone you placed last. After that it reminds you in a group to place a new one."]
+			or L["Shows how many Soul Shards are in your bags."]
 	else
 		text = L["%s: shows while it is active."]
 	end
@@ -1395,6 +1405,12 @@ local function createFrame()
 			cur().perStack = value
 			changed()
 		end, "stacks"), L["With every further stack one more copy appears, up to the set number."])
+	tip(addCheck(place, L["One more copy per combo point"], 220, -114,
+		function() return cur().perStack end,
+		function(value)
+			cur().perStack = value
+			changed()
+		end, "combo"), L["With every further combo point one more copy appears, up to the set number."])
 	-- Drehen und Spiegeln wirken nur auf Texturen, nicht auf Zaubersymbole.
 	local function textureMode() return cur().display ~= "icon" end
 	tip(addSlider(place, "Angle", L["Rotation of the texture"], 4, -168, 0, 345, 15,
@@ -1528,10 +1544,28 @@ local function createFrame()
 			cur().threshold = value
 			selected.lastStacks = nil
 		end, "stacks"), L["From this many stacks of the buff the graphic appears."]), SLIDER, 4, RISE)
+	left:add(tip(addSlider(rules, "ComboThreshold", L["Complete from combo points"], 0, 0, 1, 5, 1,
+		function(value) return ("%d"):format(value) end,
+		function() return cur().threshold end,
+		function(value) cur().threshold = value end, "combo"), L["With this many combo points the graphic is complete. A picture in parts builds up before that, any other picture only appears then."]), SLIDER, 4, RISE)
 	local stackNote = addText(rules, L["For stack alerts the game draws the graphic itself. Further conditions are not possible there."], "GameFontDisableSmall", 0, 0, 350)
 	stackNote.kind = "stacks"
 	widgets[#widgets + 1] = stackNote
 	left:add(stackNote, 34, 0, 6)
+	-- Seelenstein: die laufende Zeit und die Erinnerung danach lassen sich einzeln abschalten
+	local function soulstone() return selected.def.counter == "soulstone" end
+	left:add(tip(addCheck(rules, L["Show the time while the soulstone lasts"], 0, 0,
+		function() return cur().timer ~= false end,
+		function(value)
+			cur().timer = value
+			changed()
+		end), L["Shows the graphic with the time left for the 30 minutes after you placed a soulstone."]), CHECK).visibleIf = soulstone
+	left:add(tip(addCheck(rules, L["Remind me in a group when the time is over"], 0, 0,
+		function() return cur().remind ~= false end,
+		function(value)
+			cur().remind = value
+			changed()
+		end), L["Shows the graphic without a number while you are in a group and no soulstone of yours is running."]), CHECK).visibleIf = soulstone
 	left:add(tip(addCheck(rules, L["Show in combat only"], 0, 0,
 		function() return cur().combatOnly end,
 		function(value)
@@ -2084,10 +2118,13 @@ local function createFrame()
 	end
 	local auraToggle = {}
 	auraToggle.Refresh = function()
-		local usesAura = selected.def.kind ~= "weapon" and selected.def.kind ~= "pet" and not selected.def.anyAura
+		local kind = selected.def.kind
+		local usesAura = kind ~= "weapon" and kind ~= "pet" and kind ~= "combo" and kind ~= "count" and not selected.def.anyAura
 		for _, region in ipairs(auraSection) do region:SetShown(usesAura) end
 		auraNote:SetText(selected.def.anyAura and L["The game itself shows every buff on the target that you can purge. This alert needs no aura ID."]
-			or selected.def.kind == "pet" and L["This alert checks directly whether your pet is there and needs no aura."]
+			or kind == "pet" and L["This alert checks directly whether your pet is there and needs no aura."]
+			or kind == "combo" and L["This alert reads the combo points directly and needs no aura."]
+			or kind == "count" and L["This alert counts by itself and needs no aura."]
 			or L["This alert checks the weapons directly and needs no aura."])
 		auraNote:SetShown(not usesAura)
 	end

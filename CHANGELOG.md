@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0
+- Stack alerts for other classes, built like Maelstrom Weapon: the graphic builds up with every
+  stack and is complete at the set number. New: Winter's Chill of the mage (five stacks on the
+  target, then Cone of Cold). Eclipse (four charges), Unsealed Wrath (three stacks) and Fingers
+  of Frost (two charges, one side each) used to appear with the buff and now count as well. If
+  you never changed their threshold and graphic, they move to the new ones once
+- Combo points for rogues and druids in cat form: a picture in five parts builds up point by
+  point next to your character. The number at which it is complete can be set, and a sound can
+  play when it is reached
+- Warlock: a counter for the Soul Shards in the bags, and a soulstone alert. It counts down the
+  30 minutes from the moment you place a soulstone and then reminds you in a group to place a
+  new one, with a sound if you like. The time and the reminder can be switched off separately
+- Every new alert is an ordinary entry in the list: it can be switched off there, moved, resized
+  and given another picture like any other
+- Eight new pictures in parts: ice shards and ice crystal, moon ring and moon phases, hammer
+  with wings and seals of light, daggers and claw slashes. They have as many parts as their
+  spell has stacks. Twelve new class pictures for the counters and combo points in all three
+  styles
+
 ## 0.4.2
 - Graphics that lie on top of each other: the one further back becomes fainter for every
   graphic in front of it, so the front one stays readable. Front and back follow the order of

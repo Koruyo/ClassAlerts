@@ -340,8 +340,9 @@ registerTextures(TEXTURE_CATEGORIES[3], "Simple", "simple_", {
 	{ "gift", L["Helpful buff"] },
 }, true, "BLEND")
 
--- Bilder in fünf Teilen für die Waffe des Mahlstroms: Ein Stapel-Alarm setzt
--- sie Stapel für Stapel zusammen, bei fünf Stapeln steht das ganze Bild.
+-- Bilder in Teilen: Ein Stapel-Alarm setzt sie Stapel für Stapel zusammen, an
+-- der Schwelle steht das ganze Bild. Die meisten haben fünf Teile wie die Waffe
+-- des Mahlstroms; die Bilder der anderen Klassen so viele wie ihr Zauber Stapel.
 registerTextures(TEXTURE_CATEGORIES[4], "Parts", "parts_", {
 	{ "orb", L["Storm orb"], 5 },
 	{ "crescent", L["Crescent"], 5 },
@@ -379,6 +380,15 @@ registerTextures(TEXTURE_CATEGORIES[4], "Parts", "parts_", {
 	{ "wingarc", L["Raised wings"], 5 },
 	{ "stormcrest", L["Storm crest"], 5 },
 	{ "sockets", L["Storm sockets"], 5 },
+	-- Winterkälte (Magier), Finsternis (Druide), Unsealed Wrath (Paladin), Combopunkte
+	{ "frostshards", L["Ice shards"], 5 },
+	{ "frostcrystal", L["Ice crystal"], 5 },
+	{ "moonring", L["Moon ring"], 4 },
+	{ "moonphases", L["Moon phases"], 4 },
+	{ "lightwings", L["Hammer and wings"], 3 },
+	{ "lightseals", L["Seals of light"], 3 },
+	{ "comboblades", L["Daggers"], 5 },
+	{ "comboclaws", L["Claw slashes"], 5 },
 }, true, "BLEND")
 
 local DEFAULT_SOUND = MEDIA .. "alert.ogg"
@@ -1350,6 +1360,8 @@ do
 		for _, style in ipairs(STYLES) do
 			if not picture and TEXTURES[style[2] .. def.art] then picture = style[2] .. def.art end
 		end
+		-- Stapel und Combopunkte bauen sich ab Werk aus einem Bild in Teilen auf.
+		if def.parts and TEXTURES[def.parts] then picture = def.parts end
 		if picture then
 			def.defaults.texture = picture
 		else
@@ -1426,10 +1438,11 @@ local CUSTOM_DEFAULTS = {
 }
 
 local CUSTOM_KINDS = { "active", "missing", "stacks", "ready" }
-local KIND_NAMES = { active = L["Is active"], missing = L["Missing"], stacks = L["From X stacks"], ready = L["Spell ready"], weapon = L["Weapon"], pet = L["Pet"] }
+local KIND_NAMES = { active = L["Is active"], missing = L["Missing"], stacks = L["From X stacks"], ready = L["Spell ready"], weapon = L["Weapon"], pet = L["Pet"],
+	combo = L["Combo points"], count = L["Counter"] }
 
 -- Alarme, die das Addon mit eigenen Frames zeigt und selbst ein- und ausblendet
-local PLAIN_KINDS = { weapon = true, ready = true, pet = true }
+local PLAIN_KINDS = { weapon = true, ready = true, pet = true, combo = true, count = true }
 
 -- Welche Auren zählen: eigene Buffs, alle Debuffs oder nur die selbst gewirkten
 local function customFilter(spec)
@@ -2258,6 +2271,16 @@ local function noteCast(spellID)
 		if ok and type(found) == "string" and not isSecret(found) then name = found end
 	end
 	for _, alert in ipairs(alerts) do
+		if alert.def.counter == "soulstone" and classOK(alert) then
+			local used = false
+			for _, id in ipairs(alert.def.useIDs or {}) do
+				if id == spellID then used = true end
+			end
+			for _, useName in ipairs(alert.def.useNames or {}) do
+				if name ~= nil and name == useName then used = true end
+			end
+			if used then ns.noteSoulstone() end
+		end
 		if alert.def.kind == "missing" and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
 			alert.castAt = GetTime and GetTime() or 0
 			-- false heißt: Das Spiel verrät nicht, auf wen der Zauber ging.
@@ -2544,6 +2567,65 @@ local function buildPlain(alert)
 		ns.attachHotkey(visual)
 	end
 	alert.current.visual = alert.current.visuals[1]
+end
+
+-- Combopunkte: wie ein Stapel-Alarm, nur zählt hier keine Aura. Je Platz und
+-- Teil liegt ein eigener Rahmen ("piece"), der ab seiner Punktzahl zu sehen ist.
+-- Ob die Punkte reichen, entscheidet ns.updateCombo über dessen Deckkraft.
+ns.COMBO_MAX = 5
+function ns.buildCombo(alert)
+	local settings = alert.s
+	alert.current = { containers = {}, frames = {}, visuals = {}, leads = {}, pieces = {} }
+	local preset = settings.display ~= "icon" and TEXTURES[settings.texture] or nil
+	local parts = preset and preset.parts or 1
+	local spots = computeSpots(settings)
+	for index, spot in ipairs(spots) do
+		local lead = CreateFrame("Frame", nil, UIParent)
+		lead:SetSize(settings.size, settings.size)
+		lead:SetPoint("CENTER", UIParent, "CENTER", settings.x + spot.x, settings.y + spot.y)
+		lead:EnableMouse(false)
+		local wrap = ns.reachWrap(lead)
+		local visual = CreateFrame("Frame", nil, wrap)
+		visual.reachWrap = wrap
+		visual:SetAllPoints(lead)
+		visual:EnableMouse(false)
+		visual:Hide()
+		for part = 1, parts do
+			local threshold = spotThreshold(settings, index, #spots)
+			local partPath = nil
+			if parts > 1 then
+				threshold = math.max(1, math.ceil(part * settings.threshold / parts))
+				partPath = preset.partPath:format(part)
+			end
+			local piece = CreateFrame("Frame", nil, visual)
+			piece:SetAllPoints(visual)
+			piece:EnableMouse(false)
+			piece:SetAlpha(0)
+			piece.threshold = math.min(threshold, ns.COMBO_MAX)
+			local graphic = newGraphic(piece)
+			graphic.back:SetAllPoints(piece)
+			styleGraphic(graphic, alert, spot, true, partPath)
+			table.insert(alert.current.pieces, piece)
+		end
+		table.insert(alert.current.frames, lead)
+		table.insert(alert.current.leads, lead)
+		table.insert(alert.current.visuals, visual)
+	end
+	alert.current.visual = alert.current.visuals[1]
+	alert.comboPoints = nil
+end
+
+-- Zähler (Seelensplitter, Seelenstein): die Grafik wie bei einem einfachen
+-- Alarm, darunter eine Zahl, die das Addon selbst schreibt.
+function ns.buildCount(alert)
+	buildPlain(alert)
+	for _, visual in ipairs(alert.current.visuals) do
+		local text = visual:CreateFontString(nil, "OVERLAY", "NumberFontNormalLarge")
+		text:SetPoint("TOP", visual, "BOTTOM", 0, -2)
+		applyFont(text, db.font.timerSize)
+		visual.countText = text
+	end
+	alert.countText = nil
 end
 
 -- Die Waffenverzauberungen des Schamanen. Welche auf der Waffe liegt, verrät
@@ -3913,6 +3995,146 @@ local function targetIsPlayer(ifUnknown)
 	return plain(result, ifUnknown) and true or false
 end
 
+-------------------------------------------------------------------------------
+-- Combopunkte und Zähler
+-------------------------------------------------------------------------------
+
+do -- eigener Block: Das Hauptmodul hat kaum noch Platz für weitere lokale Namen
+local COMBO_MAX = ns.COMBO_MAX
+local COMBO_POWER = (Enum and Enum.PowerType and Enum.PowerType.ComboPoints) or 4
+
+-- Die Punktzahl auf dem Ziel, wenn das Spiel sie verrät, sonst nil.
+function ns.comboPoints()
+	if type(GetComboPoints) == "function" then
+		local ok, points = pcall(GetComboPoints, "player", "target")
+		if ok and type(points) == "number" and not isSecret(points) then return points end
+	end
+	if type(UnitPower) == "function" then
+		local ok, points = pcall(UnitPower, "player", COMBO_POWER)
+		if ok and type(points) == "number" and not isSecret(points) then return points end
+	end
+	return nil
+end
+
+-- Verrät das Spiel die Zahl nicht, rechnet es sie über eine Stufenkurve selbst
+-- in eine Deckkraft um (wie bei der Mana-Schwelle): 1 ab so vielen Punkten.
+local comboCurves = {}
+local function comboCurve(threshold)
+	if comboCurves[threshold] == nil then
+		comboCurves[threshold] = false
+		if UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType then
+			local ok, curve = pcall(function()
+				local created = C_CurveUtil.CreateCurve()
+				created:SetType(Enum.LuaCurveType.Step)
+				created:AddPoint(0, 0)
+				created:AddPoint((threshold - 0.5) / COMBO_MAX, 1)
+				return created
+			end)
+			if ok and curve then comboCurves[threshold] = curve end
+		end
+	end
+	return comboCurves[threshold] or nil
+end
+
+-- Setzt jedes Teil der Grafik nach der Punktzahl. Antwort: false, wenn sicher
+-- kein Punkt da ist, sonst true.
+function ns.updateCombo(alert)
+	local pieces = alert.current and alert.current.pieces
+	if not pieces then return false end
+	local points = ns.comboPoints()
+	for _, piece in ipairs(pieces) do
+		local alpha = 0
+		if points ~= nil then
+			alpha = points >= piece.threshold and 1 or 0
+		else
+			local curve = comboCurve(piece.threshold)
+			if curve then
+				local ok, value = pcall(UnitPowerPercent, "player", COMBO_POWER, true, curve)
+				if ok and value ~= nil then alpha = value end
+			end
+		end
+		pcall(piece.SetAlpha, piece, alpha)
+	end
+	-- Klang in dem Moment, in dem die eingestellte Punktzahl erreicht ist (nur wenn das Spiel die Zahl verrät)
+	local threshold = math.min(alert.s.threshold or COMBO_MAX, COMBO_MAX)
+	if points ~= nil and alert.comboPoints ~= nil and alert.comboPoints < threshold and points >= threshold and alert.s.sound == "added" then
+		playAlertSound(alert)
+	end
+	alert.comboPoints = points
+	return points == nil or points > 0
+end
+
+local SOUL_SHARD_ITEM = 6265
+local SOULSTONE_SECONDS = 1800 -- so lange hält ein gesetzter Seelenstein
+
+local function bagCount(itemID)
+	local lookup = (C_Item and C_Item.GetItemCount) or GetItemCount
+	if type(lookup) ~= "function" then return nil end
+	local ok, count = pcall(lookup, itemID)
+	if not ok or isSecret(count) or type(count) ~= "number" then return nil end
+	return count
+end
+
+local function wallTime()
+	return (GetServerTime and GetServerTime()) or (time and time()) or 0
+end
+
+-- Unter diesem Schlüssel liegt die Seelenstein-Uhr des Charakters in den Einstellungen.
+local function clockKey()
+	if state.clockKey == nil then
+		local key = "player"
+		if type(UnitGUID) == "function" then
+			local ok, guid = pcall(UnitGUID, "player")
+			if ok and type(guid) == "string" and not isSecret(guid) then key = guid end
+		end
+		state.clockKey = key
+	end
+	return state.clockKey
+end
+
+-- Der Hexenmeister hat gerade einen Seelenstein gesetzt: Die Uhr startet.
+function ns.noteSoulstone()
+	if not db then return end
+	if type(db.clocks) ~= "table" then db.clocks = {} end
+	db.clocks[clockKey()] = wallTime()
+end
+
+-- Sekunden, die der zuletzt gesetzte Seelenstein noch hält, oder nil.
+function ns.soulstoneLeft()
+	local at = db and type(db.clocks) == "table" and db.clocks[clockKey()]
+	if type(at) ~= "number" then return nil end
+	local left = at + SOULSTONE_SECONDS - wallTime()
+	if left <= 0 or left > SOULSTONE_SECONDS then return nil end
+	return left
+end
+
+-- Was ein Zähler gerade zeigt: zu sehen?, Text unter der Grafik.
+function ns.counterState(alert)
+	local source = alert.def.counter
+	if source == "shards" then
+		local count = bagCount(SOUL_SHARD_ITEM)
+		-- Verrät das Spiel die Zahl gerade nicht, bleibt die zuletzt gelesene stehen.
+		if count == nil then return alert.countText ~= nil, alert.countText or "" end
+		return true, tostring(count)
+	elseif source == "soulstone" then
+		local left = ns.soulstoneLeft()
+		if left then
+			alert.clockRunning = true
+			-- Die laufende Zeit lässt sich abschalten: Dann erinnert der Alarm nur.
+			if alert.s.timer == false then return false, "" end
+			return true, ("%d:%02d"):format(math.floor(left / 60), math.floor(left % 60))
+		end
+		-- Abgelaufen: der Klang, danach die Erinnerung ohne Zahl (nur in einer Gruppe).
+		if alert.clockRunning and alert.s.sound == "removed" and alert.s.enabled then playAlertSound(alert) end
+		alert.clockRunning = false
+		if alert.s.remind == false then return false, "" end -- nur die Zeit, keine Erinnerung
+		local grouped = type(IsInGroup) == "function" and plain(IsInGroup(), false)
+		return grouped == true, ""
+	end
+	return false, ""
+end
+end
+
 function conditionMet(alert)
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
@@ -3982,6 +4204,17 @@ local function updateAlert(alert)
 			own = alert.weaponMissing == true and not ns.weaponCovered(alert)
 		elseif kind == "pet" then
 			own = state.petMissing == true
+		elseif kind == "combo" then
+			own = ns.updateCombo(alert)
+		elseif kind == "count" then
+			local visible, text = ns.counterState(alert)
+			own = visible
+			if alert.countText ~= text then
+				alert.countText = text
+				for _, visual in ipairs(visuals) do
+					if visual.countText then visual.countText:SetText(text) end
+				end
+			end
 		end
 		if kind == "ready" then
 			own = own and (ready == true or cooling)
@@ -4297,7 +4530,7 @@ end
 -- sehen ist, entscheidet im Kampf das Spiel und verrät es nicht.
 -------------------------------------------------------------------------------
 
-local OVERLAP_KINDS = { ready = true, weapon = true, pet = true }
+local OVERLAP_KINDS = { ready = true, weapon = true, pet = true, count = true }
 local OVERLAP_FLOOR = 0.15 -- ganz verschwinden soll nichts
 local OVERLAP_NEAR = 0.6 -- Mitten näher als dieser Anteil der beiden Halbmesser: überdeckt
 
@@ -4435,7 +4668,8 @@ function Build(alert)
 		if not ensureContainerSupport() then return false end
 	end
 
-	local ok, err = pcall(kind == "ready" and buildReady or (kind == "weapon" or kind == "pet") and buildPlain or kind == "stacks" and buildStacks or buildPresence, alert)
+	local ok, err = pcall(kind == "ready" and buildReady or (kind == "weapon" or kind == "pet") and buildPlain or kind == "combo" and ns.buildCombo
+		or kind == "count" and ns.buildCount or kind == "stacks" and buildStacks or buildPresence, alert)
 	if not ok then
 		alert.initError = tostring(err)
 		disableCurrent(alert)
@@ -4585,6 +4819,18 @@ local function upgradeSettings(def, stored)
 	if def.key == "interrupt" and stored.placeRevision == nil and stored.placeLike == "earthshock" then
 		stored.placeLike = ""
 		for _, key in ipairs(PLACE_KEYS) do stored[key] = def.defaults[key] end
+	end
+	-- Seit 0.5 zählen Finsternis, Unsealed Wrath und Eisige Finger ihre Stapel;
+	-- vorher erschienen sie mit dem Buff. Wer Schwelle und Grafik nie geändert
+	-- hat, bekommt einmalig die neuen samt dem Bild in Teilen.
+	if def.kind == "stacks" and def.stackRevision and (tonumber(stored.stackRevision) or 0) < def.stackRevision then
+		if stored.threshold == 1 then stored.threshold = def.defaults.threshold end
+		for _, prefix in ipairs({ "wow_", "art_", "simple_" }) do
+			if stored.texture == prefix .. def.art then stored.texture = def.defaults.texture end
+		end
+		if def.defaults.perStack then stored.perStack = true end
+		if stored.sound ~= "off" and stored.sound ~= "stack" then stored.sound = "off" end
+		stored.stackRevision = def.stackRevision
 	end
 	-- Die Vorlaufzeit stand anfangs auf einer halben Sekunde; gewünscht ist eine ganze.
 	if stored.leadRevision == nil and stored.lead == 0.5 then stored.lead = def.defaults.lead end
@@ -4822,6 +5068,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		-- häufiges Ereignis: nur die Mana-Schwelle nachführen
 		for _, alert in ipairs(alerts) do
 			if ((alert.s.maxMana or 0) > 0 or (alert.s.minMana or 0) > 0) and alert.current then applyHealthGate(alert) end
+			if alert.def.kind == "combo" and alert.current then pcall(ns.updateCombo, alert) end
 		end
 	elseif event == "UNIT_AURA" then
 		onAuraChanged()
@@ -4856,7 +5103,8 @@ local function soundModes(alert)
 	local kind = alert.def.kind
 	if kind == "stacks" then return { "off", "stack" } end
 	if kind == "active" then return { "off", "added", "removed" } end
-	if kind == "ready" then return { "off", "added" } end
+	if kind == "ready" or kind == "combo" then return { "off", "added" } end
+	if kind == "count" and alert.def.counter ~= "soulstone" then return { "off" } end
 	return { "off", "removed" }
 end
 
@@ -4914,6 +5162,7 @@ local FIELDS = {
 	mainimbue = function(alert, text) return ns.setImbue(alert, "mainImbue", text) end,
 	offimbue = function(alert, text) return ns.setImbue(alert, "offImbue", text) end,
 	timer = booleanField("timer"),
+	remind = booleanField("remind"),
 	needusable = booleanField("needUsable"),
 	needaggro = booleanField("needAggro"),
 	needplayer = function(alert, text)
@@ -5596,7 +5845,7 @@ end
 -- Baut alles neu auf, was Text zeigt: Totem-Leiste, Restzeit, Stapelzahl.
 local function refreshTexts()
 	for _, alert in ipairs(alerts) do
-		local shows = (alert.def.kind == "active" and alert.s.timer) or (alert.def.kind == "stacks" and alert.s.icon)
+		local shows = (alert.def.kind == "active" and alert.s.timer) or (alert.def.kind == "stacks" and alert.s.icon) or alert.def.kind == "count"
 		if shows and alert.current then flushBuild(alert) end
 	end
 	if ns.Totems then ns.Totems.Apply() end
