@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- First version on CurseForge. Nothing changes in the game
+
 ## 0.4.0
 - 46 more built-in alerts, so the important abilities of every class and tree are covered:
   - Warrior: Whirlwind, Rend, Spearing Strike, Reckless Swings, Last Stand, Concussion Blow
