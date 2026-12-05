@@ -1,6 +1,6 @@
 # Veröffentlichen auf CurseForge
 
-Das Repo ist öffentlich: <https://github.com/Koruyo/ClassAlerts>. Ein Tag wie `v2.41.0` baut
+Das Repo ist öffentlich: <https://github.com/Koruyo/ClassAlerts>. Ein Tag wie `v0.4.0` baut
 über GitHub Actions das Zip und legt es unter *Releases* ab.
 
 ## 1. CurseForge-Projekt anlegen
@@ -23,26 +23,29 @@ Das Repo ist öffentlich: <https://github.com/Koruyo/ClassAlerts>. Ein Tag wie `
 3. **Banner:** Die Beschreibung bindet das Banner direkt von GitHub ein. Zusätzlich kannst du
    [`assets/banner.png`](../assets/banner.png) unter *Images* hochladen.
 4. **Screenshots** unter *Images* hochladen. Empfohlen: ein Kampf mit sichtbaren Alarmen, das
-   Optionsfenster mit der Bildauswahl und die Totem-Leiste. Die musst du im Spiel machen
-   (Druck-Taste, landen in `Screenshots/`).
+   Optionsfenster mit der Bildauswahl und die Abklingzeit-Leiste, am besten von mehreren
+   Klassen. Die musst du im Spiel machen (Druck-Taste, landen in `Screenshots/`).
 
 ## 2. Automatische Uploads einrichten (optional, empfohlen)
 
-1. Die **Project ID** steht rechts auf der CurseForge-Projektseite. Trag sie in
-   `ClassAlerts.toc` ein:
+1. Die **Project ID** steht rechts auf der CurseForge-Projektseite. Trag die ID des neuen
+   ClassAlerts-Projekts in `ClassAlerts.toc` ein, nie die von ShamanAlerts, sonst landen die
+   Uploads dort:
    ```
    ## X-Curse-Project-ID: 123456
    ```
-2. Auf <https://authors.curseforge.com/account/api-tokens> einen **API-Token** erstellen (der
-   von StartAttackMacros geht auch).
+2. Auf <https://authors.curseforge.com/account/api-tokens> einen **API-Token** erstellen (ein
+   vorhandener Token deines Kontos geht auch).
 3. Auf GitHub: Repo → *Settings* → *Secrets and variables* → *Actions* → **New secret**
    Name: `CF_API_KEY`, Wert: der Token.
 4. Neue Version veröffentlichen:
    ```bash
-   git tag v2.41.0
-   git push --tags
+   git tag v0.4.1
+   git push origin v0.4.1
    ```
    GitHub baut dann das Zip und lädt es auf CurseForge und unter GitHub *Releases* hoch.
+   Nicht `git push --tags` verwenden: Im lokalen Repo liegen noch die alten Tags von
+   ShamanAlerts (`v2.x`), die nicht zu ClassAlerts gehören.
 
 > **Hinweis WoW Forever:** Der Packager leitet die Spielversion aus `## Interface:` ab. Falls
 > CurseForge die Forever-Version (16001) noch nicht kennt, schlägt der Upload dorthin fehl. Dann
@@ -52,7 +55,7 @@ Das Repo ist öffentlich: <https://github.com/Koruyo/ClassAlerts>. Ein Tag wie `
 
 1. Änderungen oben in `CHANGELOG.md` eintragen (Englisch), die Version in `ClassAlerts.toc`
    anheben.
-2. Committen, dann `git tag vX.Y.Z` und `git push --tags`.
+2. Committen und pushen, dann `git tag vX.Y.Z` und `git push origin vX.Y.Z`.
 
 ## Sprachen
 

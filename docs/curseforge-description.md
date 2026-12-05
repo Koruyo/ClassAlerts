@@ -3,56 +3,91 @@
 ## Keep your eyes on the fight
 
 ClassAlerts shows large, glowing symbols next to your character at the moment something
-needs your attention: Maelstrom Weapon is full, Flame Shock is about to run out, Stormstrike is
-ready, Lightning Shield is gone. You keep your eyes on the fight instead of on the action bars.
+needs your attention: a proc is up, a buff or debuff is missing, a spell is ready, a supply
+runs low. You keep your eyes on the fight instead of on the action bars. It works for all nine
+classes of WoW Forever and grows out of ShamanAlerts.
 
-- **Maelstrom Weapon** at full stacks
-- **Flame Shock missing** on your target, already two seconds before it runs out
-- **Frost Shock missing** when your target is a player
-- **Shock ready** for everything else, and **Interrupt** when your target casts something you
-  can stop
-- **Stormstrike ready** and **Fire Nova ready** (only with enough enemies around you)
-- **Lightning Shield missing** (only with a target in Lightning Bolt range) and **weapon
-  enchant missing**, off hand included, with the enchant you expect on each hand
-- **Purge**: your target carries a buff you can remove
-- **Out of totem range**: you walked away from your totems and their buff is gone
-- **Clearcasting**, **Flurry**, **Blood Fury** and **Berserking**
-- **Rage of the Farseer ready** and **Nature's Swiftness ready**
-- For healing: **Flametongue Weapon missing**, **Mana Tide Totem ready** (only below a mana
-  threshold), **Water Shield missing** and **Riptide ready**
+### Around 170 built-in alerts
+
+Each alert belongs to its class and to the talent trees it matters for, so you only see what
+fits your character.
+
+- **Warrior**: Overpower, Revenge, Execute, Victory Rush, Bloodthirst, Mortal Strike, Shield
+  Slam, Whirlwind, Battle Shout missing, Rend missing, Pummel and Shield Bash against casts,
+  Enrage, Bloodthrill, and the cooldowns
+- **Paladin**: seal, aura, blessing and Righteous Fury missing, Judgement, Hammer of Wrath,
+  Exorcism, Holy Shock, Consecration, Holy Shield, Hammer of Justice against casts, Infusion
+  of Light
+- **Hunter**: aspect, Hunter's Mark, Serpent Sting and Trueshot Aura missing, pet missing,
+  Mongoose Bite, Counterattack, Aimed Shot, Multi-Shot, Rapid Fire, Bestial Wrath
+- **Rogue**: poison missing, Slice and Dice and Rupture missing, Riposte, Kick against casts,
+  Cold Blood, Adrenaline Rush, Blade Flurry, Remorseless Attacks
+- **Priest**: Fortitude, Inner Fire, Shadowform, Shadow Word: Pain and Vampiric Embrace
+  missing, Mind Blast, Penance, Inner Focus, Silence against casts, Spirit Tap
+- **Shaman**: Maelstrom Weapon, Flame Shock and Frost Shock missing, shock ready, Interrupt,
+  Stormstrike, Fire Nova, Lightning Shield and Water Shield missing, weapon enchants per
+  hand, Purge, out of totem range, Riptide, Mana Tide Totem, Nature's Swiftness
+- **Mage**: armor and Arcane Intellect missing, Ice Barrier missing, Clearcasting, Hot
+  Streak, Fingers of Frost, Missile Barrage, Counterspell against casts, Evocation, Arcane
+  Power, Presence of Mind, Combustion
+- **Warlock**: armor, curse, Corruption, Immolate and Siphon Life missing, pet missing, Soul
+  Link missing, Shadow Trance, Decimation, Life Tap, Conflagrate, Shadowburn, Death Coil
+- **Druid**: Mark of the Wild and Thorns missing, Moonfire, Insect Swarm and Faerie Fire
+  missing, Clearcasting, Eclipse, Nature's Grace, Nature's Swiftness, Innervate, Feral Charge
+  against casts, Tiger's Fury, Swiftmend
+- **New WoW Forever talents** such as Spearing Strike, Sniper Shot, Death Mark, Prayer of
+  Mending, Arcane Wrath, Bane of Havoc or Wild Growth
+- **Racial abilities**: Blood Fury, Berserking, War Stomp against casts, Will of the
+  Forsaken, Stoneform, Escape Artist
 - **Buffs from others**: Innervate, Power Infusion, Blessing of Protection and Blessing of
   Freedom received, each with a timer and a sound when it arrives
+
+### Everything around the alerts
+
 - **Supplies**: a big warning with its own sound when something runs low that you should buy:
-  water, ankh, mana potions, totems, hearthstone, weapon stones and repair, plus healing
-  potions, food, bandages, full bags and up to six supplies of your own (arrows, reagents ...).
-  Drinks, potions and food count what suits your level. Per supply: threshold, how often the
-  sound comes, in or out of combat, in or out of instances, specialization.
-- **Totem bar** with your active totems and a row of totem cooldowns
-- **One place for the shocks**: they follow an order (Interrupt, Frost Shock against players,
-  Flame Shock, general shock), so only the most important one is shown and only the picture
-  changes.
-- **291 graphics** made for this addon: 141 painted ones, 85 in the style of WoW ability icons,
-  31 plain ones and 34 Maelstrom Weapon pictures that build up piece by piece with every stack.
-  Every alert has a painted, a WoW-style and a plain picture to choose from. Place every alert
-  in the center, as an arc, on both sides or all around your character, and set size, color,
-  glow, pulse, rotation and mirroring per alert.
+  water, food, healing and mana potions, bandages, ammunition, soul shards, healthstone,
+  reagents, ankh, totems, weapon stones, hearthstone, repair and bag space, plus up to six
+  supplies of your own. Drinks, potions and food count what suits your level. Per supply:
+  threshold, how often the sound comes, in or out of combat, in or out of instances,
+  specialization.
+- **Cooldown bar** with the cooldowns of your class and race, freely chosen. Shamans also get
+  the totem bar with their active totems.
+- **Every class from one character**: the class picker in the options window shows the alerts,
+  supplies and cooldown bar of any class, so you can set them up without logging over.
+- **723 graphics** made for this addon: 285 painted ones, 229 in the style of WoW ability
+  icons, 175 plain ones and 34 Maelstrom Weapon pictures that build up piece by piece with
+  every stack. Every alert has a painted, a WoW-style and a plain picture to choose from, and
+  can use the pictures of other classes too. Hover a picture in the browser to see it large.
+  Place every alert in the center, as an arc, on both sides or all around your character, and
+  set size, color, glow, pulse, rotation and mirroring per alert.
 - **Layers**: drag the alerts into the order in which they overlap, and choose whether they lie
   behind or in front of unit frames and bars.
-- **Sounds** per alert, with your LibSharedMedia sounds if you have them.
+- **47 sounds** computed for the addon, many of them made for one class (blade slash, holy
+  choir, arrow shot, shadow whisper ...). Per alert, with your LibSharedMedia sounds if you
+  have them.
 - **Hotkeys**, optional: the key of the spell under the alert and on the cooldown icons.
 - **Fade out**: after combat or without a target the graphics fade out instead of vanishing.
 - **Conditions** per alert: in combat only, enough mana, own mana below a threshold, in range,
   target is casting, number of enemies nearby, target health, only against players or never
-  against players, only with a target in attack range, only in certain specializations
-  (Elemental, Enhancement, Restoration). Optionally an alert grows fainter step by step the
-  farther away the target is.
+  against players, only with a target in attack range, only in certain talent trees of your
+  class. Optionally an alert grows fainter step by step the farther away the target is.
 - **Your own alerts** for any buff, debuff or spell: "is active", "is missing", "from X stacks"
   or "spell ready".
 - **Profiles and sharing**: save your setup as a profile, or export it as a short text and send
   it to a friend. Importing never runs code.
+- **Coming from ShamanAlerts?** Both addons can be installed side by side, and one button on
+  the profile page takes over your ShamanAlerts settings.
 - **Minimap button**, **Addon Compartment** entry and an entry under **Options > AddOns**.
   Broker displays (LibDataBroker) such as Titan Panel or ChocolateBar show the addon as a launcher.
 - **10 languages**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文
+
+### Status
+
+The shaman alerts have been played in the game for a long time. The alerts of the other eight
+classes are built from the spell data of Classic and WoW Forever and are still young. If an
+alert reacts to the wrong spell or misses a proc, please report it with your class and the
+spell. Alerts for new WoW Forever talents whose exact effect is not known yet start switched
+off.
 
 ### Languages
 
@@ -68,6 +103,7 @@ German and English were written by the author. The other languages were translat
 | `/cla set <alert> <field> <value>` | Change a setting by command |
 | `/cla new [title]` | Create your own alert |
 | `/cla supplies` | Supply warnings: state, `test`, `move` |
+| `/cla spec` | Show which talent tree the addon reads |
 | `/cla strata <strata>` | Put all alerts behind or in front of the rest of the interface: background, low, medium, high |
 | `/cla fade <seconds>` | Fade out after combat (0 = off) |
 | `/cla profile` | Profiles and sharing |
@@ -113,22 +149,27 @@ were computed for ClassAlerts.
 
 ## Deutsch
 
-**Alarme rund um den Charakter für Verstärker-Schamanen.** ClassAlerts zeigt große, leuchtende
-Symbole neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Waffe des Mahlstroms
-ist voll, der Flammenschock läuft gleich aus, Sturmschlag ist bereit, das Blitzschlagschild fehlt.
+**Alarme rund um den Charakter für jede Klasse.** ClassAlerts zeigt große, leuchtende Symbole
+neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Ein Proc ist da, ein Buff
+oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
 
 - `/cla` öffnet die Optionen, `/cla help` listet alle Befehle.
-- Die Schocks teilen sich eine Stelle und haben eine Rangfolge: Unterbrechen, Frostschock gegen
-  Spieler, Flammenschock, allgemeiner Schock. Es wechselt nur das Bild.
-- Eigene Alarme für beliebige Buffs, Debuffs und Zauber, dazu eine Totem-Leiste.
-- Alarme für Reinigen, Totem-Reichweite und Buffs von anderen (Anregen, Seele der Macht,
-  Segen des Schutzes, Segen der Freiheit).
-- Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Ankh, Manatränke, Totems,
-  Ruhestein, Wetzsteine oder die Haltbarkeit knapp werden, dazu bis zu sechs eigene Vorräte.
+- Rund 170 eingebaute Alarme für Krieger, Paladin, Jäger, Schurke, Priester, Schamane, Magier,
+  Hexenmeister und Druide, je nach Talentbaum; dazu Rassenfähigkeiten und Buffs von anderen
+  (Anregen, Seele der Macht, Segen des Schutzes, Segen der Freiheit).
+- Eigene Alarme für beliebige Buffs, Debuffs und Zauber.
+- Abklingzeit-Leiste mit den Abklingzeiten deiner Klasse und deines Volks, für Schamanen auch
+  die Totem-Leiste.
+- Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Essen, Tränke, Munition,
+  Seelensplitter, Reagenzien, Ankh, Totems, Wetzsteine oder die Haltbarkeit knapp werden, dazu
+  bis zu sechs eigene Vorräte.
+- Jede Klasse von einem Charakter aus einstellen: Oben links im Optionsfenster die Klasse
+  wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
   Einheitenfenstern liegen.
-- 291 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht.
+- 723 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht. 47 eigene Klänge.
 - Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
+  Die Einstellungen aus ShamanAlerts lassen sich mit einem Knopf übernehmen.
 - Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel
   neu starten und den Pfad im Reiter „Grafik" bei „Eigener Pfad" eintragen.
 - Optionen: **Esc → Optionen → AddOns → ClassAlerts** oder der Knopf an der Minimap.
