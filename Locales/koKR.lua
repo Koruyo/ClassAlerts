@@ -1148,3 +1148,27 @@ L["Fel burst"] = "지옥불 폭발"
 L["Nature bloom"] = "자연의 개화"
 L["Spell break"] = "주문 파괴"
 L["Moon chime"] = "달의 종소리"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "재사용 대기시간 바: 드래그하여 이동"
+L["Cooldown bar reset."] = "재사용 대기시간 바를 초기화했습니다."
+L["Cooldown bar: %s changed."] = "재사용 대기시간 바: %s 변경됨."
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "바의 주문: 클릭하여 추가 또는 제거, 우클릭하여 앞으로 이동."
+L["In the bar. Left click removes it, right click moves it one place forward."] = "바에 있음. 좌클릭하면 제거, 우클릭하면 한 칸 앞으로 이동합니다."
+L["Not in the bar. Click to add it."] = "바에 없음. 클릭하여 추가합니다."
+L["Your character does not know this spell. It appears in the bar once learned."] = "캐릭터가 이 주문을 모릅니다. 배우면 바에 나타납니다."
+L["Another spell (name or ID), Enter adds it:"] = "다른 주문(이름 또는 ID), Enter로 추가:"
+L["Preset"] = "기본값"
+L["Puts back the spells this class shows out of the box."] = "이 직업이 기본으로 표시하는 주문으로 되돌립니다."
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "캐릭터가 아는 주문만 표시됩니다. 밝은 아이콘은 준비됨, 숫자가 있는 회색 아이콘은 아직 재사용 대기 중입니다."
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "모든 직업을 위한 캐릭터 주변 알림: 발동 효과, 없는 버프와 디버프, 준비된 주문, 사용자 알림, 재사용 대기시간 바, 보급품 경고. 나머지는 애드온 창에서 설정합니다."
+L["Show spell cooldowns at the bar"] = "바에 주문 재사용 대기시간 표시"
+L["Hotkeys"] = "단축키"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "다른 그래픽 뒤에서 더 흐리게"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "그래픽이 겹치는 곳에서는 뒤쪽 그래픽이 앞에 있는 그래픽 하나마다 이 비율만큼 흐려집니다. 앞쪽은 잘 보이고, 뒤에 다른 것이 기다리고 있다는 것도 알 수 있습니다. 앞뒤는 레이어 순서를 따릅니다. 애드온이 직접 표시하는 그래픽(주문 준비됨, 무기, 소환수)만 앞에 있는 것으로 셉니다. 버프나 디버프 그래픽이 보이는지는 게임이 결정합니다. 0이면 끕니다."

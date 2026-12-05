@@ -1137,3 +1137,27 @@ L["Fel burst"] = "Scoppio vile"
 L["Nature bloom"] = "Fioritura della natura"
 L["Spell break"] = "Rottura dell'incantesimo"
 L["Moon chime"] = "Rintocco lunare"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "Barra dei tempi di recupero: trascina per spostare"
+L["Cooldown bar reset."] = "Barra dei tempi di recupero reimpostata."
+L["Cooldown bar: %s changed."] = "Barra dei tempi di recupero: %s modificato."
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "Incantesimi della barra: clic per aggiungere o togliere, clic destro per portare avanti."
+L["In the bar. Left click removes it, right click moves it one place forward."] = "Nella barra. Clic sinistro lo toglie, clic destro lo porta avanti di un posto."
+L["Not in the bar. Click to add it."] = "Non nella barra. Clic per aggiungerlo."
+L["Your character does not know this spell. It appears in the bar once learned."] = "Il tuo personaggio non conosce questo incantesimo. Apparirà nella barra una volta appreso."
+L["Another spell (name or ID), Enter adds it:"] = "Altro incantesimo (nome o ID), Invio lo aggiunge:"
+L["Preset"] = "Predefinito"
+L["Puts back the spells this class shows out of the box."] = "Ripristina gli incantesimi che questa classe mostra in origine."
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Vengono mostrati solo gli incantesimi che il tuo personaggio conosce. Un'icona chiara significa pronto, una grigia con un numero è ancora in recupero."
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Avvisi attorno al tuo personaggio per ogni classe: proc, benefici e malefici mancanti, incantesimi pronti, avvisi personali, una barra dei tempi di recupero e avvisi sulle scorte. Tutto il resto si imposta nella finestra dell'addon."
+L["Show spell cooldowns at the bar"] = "Mostra i tempi di recupero degli incantesimi sulla barra"
+L["Hotkeys"] = "Tasti"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "Più tenue dietro altre grafiche"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "Dove le grafiche si sovrappongono, quella più indietro si attenua di questa quota per ogni grafica che ha davanti. Quella davanti resta leggibile e vedi comunque che dietro c'è altro in attesa. Davanti e dietro seguono l'ordine dei livelli. Contano come davanti solo le grafiche che l'addon mostra da sé (incantesimo pronto, arma, famiglio); se la grafica di un beneficio o maleficio è visibile lo decide il gioco. 0 lo disattiva."

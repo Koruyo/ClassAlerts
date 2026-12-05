@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.2
+- Graphics that lie on top of each other: the one further back becomes fainter for every
+  graphic in front of it, so the front one stays readable. Front and back follow the order of
+  the layers. The share is set on the General page (30 % by default, 0 switches it off). Only
+  graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the
+  graphic of a buff or debuff is visible is decided by the game
+- The spells of the cooldown bar are picked by clicking icons instead of typing names: the
+  bright icons are in the bar, the pale ones are what the class offers on top. A click adds or
+  removes a spell, a right click moves it forward. Other spells can still be added by name or
+  ID, and a button brings the preset back. For shamans Elemental Mastery, Stoneclaw Totem and
+  their racial ability are offered too
+- The bar of a class without totems is now called cooldown bar everywhere: the hint above the
+  bar while moving it and the chat messages after `/cla totem` said totem bar
+- Options window: the pages that follow the chosen class (bar, supplies) come first, then the
+  general ones. A new own alert opens on the tab where its spell is entered
+- Options window: the open tab and the chosen picture group are highlighted instead of grayed
+  out, the picture group buttons are as wide as their text, the style and direction buttons
+  of the totem bar no longer squeeze their text, and the General page keeps the hotkey
+  settings in a group of their own
+- The entry under Options > AddOns describes the addon for every class
+- German: "Klang" everywhere instead of a mix of "Sound" and "Klang"
+
 ## 0.4.1
 - First version on CurseForge. Nothing changes in the game
 

@@ -1141,3 +1141,27 @@ L["Fel burst"] = "Estallido vil"
 L["Nature bloom"] = "Brote de naturaleza"
 L["Spell break"] = "Ruptura de hechizo"
 L["Moon chime"] = "Campanilleo lunar"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "Barra de reutilización: arrastra para mover"
+L["Cooldown bar reset."] = "Barra de reutilización restablecida."
+L["Cooldown bar: %s changed."] = "Barra de reutilización: %s modificado."
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "Hechizos de la barra: clic para añadir o quitar, clic derecho para adelantar."
+L["In the bar. Left click removes it, right click moves it one place forward."] = "En la barra. Clic izquierdo lo quita, clic derecho lo adelanta un puesto."
+L["Not in the bar. Click to add it."] = "No está en la barra. Haz clic para añadirlo."
+L["Your character does not know this spell. It appears in the bar once learned."] = "Tu personaje no conoce este hechizo. Aparecerá en la barra cuando lo aprenda."
+L["Another spell (name or ID), Enter adds it:"] = "Otro hechizo (nombre o ID), Intro lo añade:"
+L["Preset"] = "Predeterminado"
+L["Puts back the spells this class shows out of the box."] = "Restablece los hechizos que esta clase muestra de fábrica."
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Solo se muestran los hechizos que conoce tu personaje. Un icono claro significa listo; uno gris con un número sigue en reutilización."
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Alertas alrededor de tu personaje para todas las clases: procs, beneficios y perjuicios que faltan, hechizos listos, tus propias alertas, una barra de reutilización y avisos de suministros. Todo lo demás se ajusta en la ventana del addon."
+L["Show spell cooldowns at the bar"] = "Mostrar reutilizaciones de hechizos en la barra"
+L["Hotkeys"] = "Teclas"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "Más tenue detrás de otros gráficos"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "Donde los gráficos se superponen, el de atrás se atenúa en esta proporción por cada gráfico que tenga delante. El de delante sigue legible y aun así ves que detrás espera algo más. Delante y detrás siguen el orden de las capas. Solo cuentan como delante los gráficos que el addon muestra por sí mismo (hechizo listo, arma, mascota); el juego decide si se ve el gráfico de un beneficio o perjuicio. 0 lo desactiva."

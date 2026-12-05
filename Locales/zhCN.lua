@@ -1147,3 +1147,27 @@ L["Fel burst"] = "邪能爆发"
 L["Nature bloom"] = "自然绽放"
 L["Spell break"] = "法术破碎"
 L["Moon chime"] = "月光钟鸣"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "冷却条：拖动以移动"
+L["Cooldown bar reset."] = "冷却条已重置。"
+L["Cooldown bar: %s changed."] = "冷却条：%s已更改。"
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "冷却条中的法术：点击添加或移除，右键前移。"
+L["In the bar. Left click removes it, right click moves it one place forward."] = "在冷却条中。左键移除，右键前移一位。"
+L["Not in the bar. Click to add it."] = "不在冷却条中。点击添加。"
+L["Your character does not know this spell. It appears in the bar once learned."] = "角色尚未学会此法术。学会后会出现在冷却条中。"
+L["Another spell (name or ID), Enter adds it:"] = "其他法术（名称或 ID），按回车添加："
+L["Preset"] = "预设"
+L["Puts back the spells this class shows out of the box."] = "恢复该职业默认显示的法术。"
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "只显示角色已学会的法术。亮色图标表示就绪，带数字的灰色图标表示仍在冷却。"
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "适用于所有职业的角色周围提醒：触发效果、缺失的增益和减益、法术就绪、自定义提醒、冷却条和补给警告。其余内容在插件窗口中设置。"
+L["Show spell cooldowns at the bar"] = "在图腾栏旁显示法术冷却"
+L["Hotkeys"] = "快捷键"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "被其他图像遮挡时变淡"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "图像重叠时，靠后的图像会按此比例变淡，前面每多一个图像就再变淡一次。前面的图像保持清晰，同时仍能看出后面还有内容。前后顺序取决于层级顺序。只有插件自己显示的图像（法术就绪、武器、宠物）才算在前面；增益或减益的图像是否可见由游戏决定。0 为关闭。"

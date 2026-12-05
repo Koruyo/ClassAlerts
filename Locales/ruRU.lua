@@ -1147,3 +1147,27 @@ L["Fel burst"] = "Вспышка Скверны"
 L["Nature bloom"] = "Цветение природы"
 L["Spell break"] = "Разрушение заклинания"
 L["Moon chime"] = "Лунный перезвон"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "Панель восстановления: перетащите, чтобы переместить"
+L["Cooldown bar reset."] = "Панель восстановления сброшена."
+L["Cooldown bar: %s changed."] = "Панель восстановления: %s изменено."
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "Заклинания панели: щелчок добавляет или убирает, правый щелчок сдвигает вперёд."
+L["In the bar. Left click removes it, right click moves it one place forward."] = "На панели. Левый щелчок убирает, правый сдвигает на одно место вперёд."
+L["Not in the bar. Click to add it."] = "Не на панели. Щёлкните, чтобы добавить."
+L["Your character does not know this spell. It appears in the bar once learned."] = "Ваш персонаж не знает этого заклинания. Оно появится на панели, когда будет изучено."
+L["Another spell (name or ID), Enter adds it:"] = "Другое заклинание (название или ID), Enter добавляет:"
+L["Preset"] = "По умолчанию"
+L["Puts back the spells this class shows out of the box."] = "Возвращает заклинания, которые этот класс показывает по умолчанию."
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Показываются только заклинания, которые знает ваш персонаж. Яркий значок — готово, серый с числом — ещё восстанавливается."
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Оповещения вокруг персонажа для каждого класса: проки, отсутствующие баффы и дебаффы, готовые заклинания, собственные оповещения, панель восстановления и предупреждения о припасах. Всё остальное настраивается в окне аддона."
+L["Show spell cooldowns at the bar"] = "Показывать восстановление заклинаний на панели"
+L["Hotkeys"] = "Клавиши"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "Бледнее позади других изображений"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "Там, где изображения накладываются, заднее бледнеет на эту долю за каждое изображение перед ним. Переднее остаётся читаемым, и всё же видно, что позади ждёт что-то ещё. Что впереди и что позади, определяет порядок слоёв. Впереди считаются только изображения, которые аддон показывает сам (заклинание готово, оружие, питомец); видно ли изображение баффа или дебаффа, решает игра. 0 отключает."

@@ -399,7 +399,9 @@ local function layoutCooldowns()
 			icon:Show()
 		end
 	end
-	-- Der Hinweis beim Verschieben rückt über eine Reihe, die oben hängt.
+	-- Der Hinweis beim Verschieben rückt über eine Reihe, die oben hängt. Ohne
+	-- Totems ist es eine Abklingzeit-Leiste und heißt auch so.
+	frame.label:SetText(withTotems and L["Totem bar: drag to move"] or L["Cooldown bar: drag to move"])
 	frame.label:ClearAllPoints()
 	frame.label:SetPoint("BOTTOM", frame, "TOP", 0, 6 + ((withTotems and side == "TOP" and count > 0) and (size + CD_OFFSET) or 0))
 end
@@ -676,24 +678,36 @@ function Totems.IsUnlocked() return unlocked end
 -- und dazu Name -> ID. Beim Schamanen sind es die drei Totems und die
 -- Schnelligkeit der Natur, sonst ns.CLASS_COOLDOWNS aus Classes.lua.
 local SHAMAN_SPELLS = DEFAULTS.cdSpells
+-- Beim Schamanen zusätzlich zur Auswahl, aber nicht ab Werk in der Leiste:
+-- Elementarbeherrschung und Totem der Steinklaue.
+local SHAMAN_EXTRA = { 16166, 5730 }
+-- Liefert: die Namen der Voreinstellung, Name -> ID für alles, was zur Auswahl
+-- steht, dieselben Namen in ihrer Reihenfolge, und welche davon Rassenfähigkeiten sind.
 local function classSpells(class)
-	local names, map = {}, {}
+	local names, map, order, racial = {}, {}, {}, {}
 	local lookup = C_Spell and C_Spell.GetSpellName
-	local ids = { 8177, 2484, 16190, 16188 }
-	if class ~= "SHAMAN" then
-		ids = {}
+	local ids, preset = { 8177, 2484, 16190, 16188 }, 4
+	if class == "SHAMAN" then
+		for _, id in ipairs(SHAMAN_EXTRA) do ids[#ids + 1] = id end
+	else
+		ids, preset = {}, nil
 		for _, id in ipairs((ns.CLASS_COOLDOWNS and ns.CLASS_COOLDOWNS[class]) or {}) do ids[#ids + 1] = id end
-		for _, id in ipairs(ns.RACIAL_COOLDOWNS or {}) do ids[#ids + 1] = id end
 	end
-	for _, id in ipairs(lookup and ids or {}) do
+	local classCount = #ids
+	for _, id in ipairs(ns.RACIAL_COOLDOWNS or {}) do ids[#ids + 1] = id end
+	preset = preset or #ids
+	for index, id in ipairs(lookup and ids or {}) do
 		local ok, name = pcall(lookup, id)
 		if ok and type(name) == "string" and name ~= "" and not isSecret(name) then
-			names[#names + 1] = name
+			if index <= preset then names[#names + 1] = name end
+			if not map[name:lower()] then order[#order + 1] = name end
 			map[name:lower()] = id
+			if index > classCount then racial[name:lower()] = true end
 		end
 	end
-	return names, map
+	return names, map, order, racial
 end
+local choiceMap, choiceOrder, choiceRacial = {}, {}, {}
 
 -- Stellt die Leiste auf eine Klasse ein: ihre gespeicherten Einstellungen, ihre
 -- Voreinstellung für die Zauber, mit oder ohne Totem-Plätze.
@@ -702,7 +716,8 @@ local function bind(class)
 	withTotems = class == "SHAMAN"
 	Totems.withTotems = withTotems
 	Totems.class = class
-	local names, map = classSpells(class)
+	local names, map, order, racial = classSpells(class)
+	choiceMap, choiceOrder, choiceRacial = map, order, racial
 	if withTotems then
 		DEFAULTS.cdSpells = SHAMAN_SPELLS
 		db.totems = type(db.totems) == "table" and db.totems or {}
@@ -730,6 +745,109 @@ local function bind(class)
 	editNames = class ~= ownClass and map or nil
 end
 
+-------------------------------------------------------------------------------
+-- Auswahl der Zauber im Optionsfenster: anklicken statt Namen tippen
+-------------------------------------------------------------------------------
+
+local function spellIcon(id)
+	local texture = C_Spell and C_Spell.GetSpellTexture
+	local ok, icon = pcall(texture or error, id)
+	return (ok and icon ~= nil and not isSecret(icon) and icon) or SAMPLE_ICON
+end
+
+-- Alles, was in der Leiste steht (in ihrer Reihenfolge), und dahinter, was die
+-- Klasse sonst noch anbietet. Je Eintrag: key (so steht er in den Einstellungen),
+-- name, id, icon, active und known (nur bei der gespielten Klasse: im Zauberbuch).
+function Totems.SpellChoices()
+	local list, seen = {}, {}
+	local own = Totems.class == ownClass
+	local spellName = C_Spell and C_Spell.GetSpellName
+	for _, name in ipairs(cooldownNames()) do
+		local id, shown, icon = lookupSpell(name)
+		local known = id ~= nil
+		if not id then
+			id = choiceMap[name:lower()] or tonumber(name)
+			icon = id and spellIcon(id)
+		end
+		shown = (type(shown) == "string" and not isSecret(shown) and shown) or name
+		if tonumber(shown) and spellName then
+			local ok, real = pcall(spellName, tonumber(shown))
+			if ok and type(real) == "string" and real ~= "" and not isSecret(real) then shown = real end
+		end
+		local entry = { key = name, name = shown, id = id, icon = icon or SAMPLE_ICON, active = true }
+		if own then entry.known = known end
+		list[#list + 1] = entry
+		seen[name:lower()] = true
+		if id then seen[id] = true end
+	end
+	for _, name in ipairs(choiceOrder) do
+		local id = choiceMap[name:lower()]
+		if not seen[name:lower()] and not seen[id] then
+			local known
+			if own then known = lookupSpell(name) ~= nil end
+			-- Rassenfähigkeiten anderer Völker bietet die eigene Klasse nicht an.
+			if not (own and choiceRacial[name:lower()] and not known) then
+				list[#list + 1] = { key = name, name = name, id = id, icon = spellIcon(id), active = false, known = known }
+			end
+		end
+	end
+	return list
+end
+
+local function storeSpells(names)
+	settings.cdSpells = table.concat(names, ", ") -- leer bleibt leer: Wer alles abwählt, will keine Symbole
+	Totems.Apply()
+	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
+end
+
+local function spellIndex(names, key)
+	key = tostring(key or ""):lower()
+	for index, name in ipairs(names) do
+		if name:lower() == key then return index end
+	end
+end
+
+-- Nimmt einen Zauber in die Leiste auf oder aus ihr heraus.
+function Totems.ToggleSpell(key)
+	if type(key) ~= "string" or key == "" then return end
+	local names = cooldownNames()
+	local index = spellIndex(names, key)
+	if index then table.remove(names, index) else names[#names + 1] = key end
+	storeSpells(names)
+end
+
+-- Rückt einen Zauber der Leiste um einen Platz nach vorn (-1) oder hinten (1).
+function Totems.MoveSpell(key, delta)
+	local names = cooldownNames()
+	local index = spellIndex(names, key)
+	local target = index and index + delta
+	if not target or target < 1 or target > #names then return end
+	names[index], names[target] = names[target], names[index]
+	storeSpells(names)
+end
+
+-- Hängt Zauber an, die nicht zur Auswahl stehen (Name oder ID, mehrere durch Komma).
+-- Liefert, wie viele dazugekommen sind.
+function Totems.AddSpells(text)
+	local names, added = cooldownNames(), 0
+	for name in tostring(text or ""):gmatch("[^,;\n]+") do
+		name = name:match("^%s*(.-)%s*$")
+		if name ~= "" and not spellIndex(names, name) then
+			names[#names + 1] = name
+			added = added + 1
+		end
+	end
+	if added > 0 then storeSpells(names) end
+	return added
+end
+
+-- Wieder die Zauber, die die Klasse ab Werk zeigt.
+function Totems.PresetSpells()
+	settings.cdSpells = DEFAULTS.cdSpells
+	Totems.Apply()
+	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
+end
+
 function Totems.Init(db)
 	database = db
 	ownClass = ns.state.class or "OTHER"
@@ -748,7 +866,7 @@ function Totems.Init(db)
 		frame.backdrop:Hide()
 		frame.label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		frame.label:SetPoint("BOTTOM", frame, "TOP", 0, 6)
-		frame.label:SetText(L["Totem bar: drag to move"])
+		frame.label:SetText(withTotems and L["Totem bar: drag to move"] or L["Cooldown bar: drag to move"])
 		frame.label:Hide()
 		frame:SetScript("OnDragStart", function(self)
 			if canMove() then
@@ -960,9 +1078,9 @@ ns.commands.totem = function(rest)
 	if field:lower() == "reset" then
 		Totems.Reset()
 		if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
-		return ns.msg(L["Totem bar reset."])
+		return ns.msg(withTotems and L["Totem bar reset."] or L["Cooldown bar reset."])
 	end
 	local ok, problem = Totems.SetField(field, value)
-	if ok then ns.msg(L["Totem bar: %s changed."], field:lower()) else ns.msg(problem) end
+	if ok then ns.msg(withTotems and L["Totem bar: %s changed."] or L["Cooldown bar: %s changed."], field:lower()) else ns.msg(problem) end
 end
 ns.commands.totems = ns.commands.totem

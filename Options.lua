@@ -150,6 +150,19 @@ local function addButton(parent, text, width, x, y, onClick)
 	return button
 end
 
+-- Der gewählte Reiter und die gewählte Bildgruppe leuchten mit heller Schrift.
+-- Ausgegraut heißt im Fenster sonst "geht gerade nicht", das passt nicht dazu.
+local function markChosen(button, chosen)
+	button.chosen = chosen and true or false
+	if chosen then
+		if button.LockHighlight then button:LockHighlight() end
+		if button.SetNormalFontObject then button:SetNormalFontObject("GameFontHighlight") end
+	else
+		if button.UnlockHighlight then button:UnlockHighlight() end
+		if button.SetNormalFontObject then button:SetNormalFontObject("GameFontNormal") end
+	end
+end
+
 -- Kleiner Pfeil rechts an einem Umschalt-Knopf: Der Knopf schaltet weiter wie
 -- bisher, der Pfeil öffnet alle Möglichkeiten als Liste. Er hängt am Knopf und
 -- verschwindet mit ihm. choices() liefert { { key, name }, ... }.
@@ -471,6 +484,28 @@ local function addTextureBrowser(parent, x, y)
 			ns.RefreshOptions()
 		end)
 	end
+	-- Jeder Knopf so breit, wie sein Text braucht; zusammen füllen sie die Zeile.
+	do
+		local wanted, total = {}, 0
+		for index, button in ipairs(categoryButtons) do
+			local text = button.GetFontString and button:GetFontString()
+			local width = text and text.GetStringWidth and text:GetStringWidth()
+			wanted[index] = (type(width) == "number" and width > 0) and (width + 18) or nil
+			total = total + (wanted[index] or 0)
+		end
+		local space = BROWSER_W - (count - 1) * 4
+		if count > 0 and #wanted == count and total > 0 then
+			local left = x
+			for index, button in ipairs(categoryButtons) do
+				local width = math.floor(wanted[index] * space / total)
+				button:SetWidth(width)
+				button.width = width
+				button:ClearAllPoints()
+				button:SetPoint("TOPLEFT", parent, "TOPLEFT", left, y)
+				left = left + width + 4
+			end
+		end
+	end
 
 	local gridY = y - 30
 	local thumbs = {}
@@ -566,7 +601,7 @@ local function addTextureBrowser(parent, x, y)
 			end
 		end
 		for index, button in ipairs(categoryButtons) do
-			button:SetEnabled(index ~= browser.category) -- die aktive Kategorie ist ausgegraut
+			markChosen(button, index == browser.category)
 		end
 		pageText:SetText((L["Page %d/%d"]):format(browser.page, pages))
 		previous:SetEnabled(browser.page > 1)
@@ -698,8 +733,8 @@ local TABS = {
 }
 local PAGES = {
 	{ key = "totems", name = L["Totem bar"], otherName = L["Cooldown bar"] },
-	{ key = "general", name = L["General"] },
 	{ key = "supplies", name = L["Supplies"] },
+	{ key = "general", name = L["General"] },
 	{ key = "profiles", name = L["Profiles & sharing"] },
 	{ key = "help", name = L["Help & diagnostics"] },
 }
@@ -2259,11 +2294,25 @@ local function createFrame()
 	sink = { list = widgets, changed = function() end }
 
 	addHeader(general, L["Alert graphics"], 0, -44, CONTENT_W)
-	tip(addCheck(general, L["Show hotkeys at the graphics"], 0, -66,
+	tip(addSlider(general, "FadeOut", L["Fade out after combat"], 4, -84, 0, 10, 0.5,
+		function(value) return value == 0 and L["(off)"] or (("%.1f s"):format(value):gsub("%.", L["."])) end,
+		function() return ns.db.fadeOut or 0 end,
+		function(value) ns.db.fadeOut = value end),
+		L["When the fight ends or your target is gone, the graphics that were just visible do not vanish at once but fade out over this time. If the fight goes on or a new target comes, they are back at once. 0 switches it off."])
+
+	tip(addSlider(general, "OverlapDim", L["Fainter behind other graphics"], 330, -84, 0, 80, 10,
+		function(value) return value == 0 and L["(off)"] or ("%d %%"):format(value) end,
+		function() return math.floor((ns.db.overlapDim or 0) * 100 + 0.5) end,
+		function(value) ns.db.overlapDim = value / 100 end),
+		L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."])
+
+	-- Die Tasten der Zauber an den Grafiken: Schalter, Stelle und Schriftgröße beisammen
+	addHeader(general, L["Hotkeys"], 0, -124, CONTENT_W)
+	tip(addCheck(general, L["Show hotkeys at the graphics"], 0, -146,
 		function() return ns.db.hotkeys == true end,
 		function(value) ns.commands.hotkeys(value and "on" or "off") end),
 		L["An alert for a spell shows the key the spell is bound to, read from your action bars (macros included). Alerts without a spell of their own, like Maelstrom Weapon, show none."])
-	local placeButton = tip(addButton(general, "", 220, 326, -66, function()
+	local placeButton = tip(addButton(general, "", 220, 326, -146, function()
 		local index = 1
 		for position, key in ipairs(ns.HOTKEY_PLACES) do
 			if key == ns.db.hotkeyPlace then index = position end
@@ -2282,7 +2331,7 @@ local function createFrame()
 			ns.RefreshOptions()
 		end)
 	widgets[#widgets + 1] = placeButton
-	tip(addSlider(general, "HotkeyFontSize", L["Font size of the keys"], 330, -122, 6, 32, 1,
+	tip(addSlider(general, "HotkeyFontSize", L["Font size of the keys"], 4, -202, 6, 32, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return ns.db.font.hotkeySize or ns.db.font.timerSize end,
 		function(value)
@@ -2290,15 +2339,10 @@ local function createFrame()
 			ns.refreshHotkeys()
 		end),
 		L["How big the key stands on the graphics."])
-	tip(addSlider(general, "FadeOut", L["Fade out after combat"], 4, -122, 0, 10, 0.5,
-		function(value) return value == 0 and L["(off)"] or (("%.1f s"):format(value):gsub("%.", L["."])) end,
-		function() return ns.db.fadeOut or 0 end,
-		function(value) ns.db.fadeOut = value end),
-		L["When the fight ends or your target is gone, the graphics that were just visible do not vanish at once but fade out over this time. If the fight goes on or a new target comes, they are back at once. 0 switches it off."])
 
 	-- Schrift: gilt für die Totem-Leiste und für die Restzeit der Alarme
-	addHeader(general, L["Font"], 0, -162, CONTENT_W)
-	addText(general, ns.barText(L["Applies to the totem bar and to the time left on alerts."]), "GameFontDisableSmall", 0, -184, CONTENT_W)
+	addHeader(general, L["Font"], 0, -242, CONTENT_W)
+	addText(general, ns.barText(L["Applies to the totem bar and to the time left on alerts."]), "GameFontDisableSmall", 0, -264, CONTENT_W)
 	local function setFace(key)
 		ns.db.font.face = key
 		ns.refreshTexts()
@@ -2311,7 +2355,7 @@ local function createFrame()
 		end
 		setFace(choices[index % #choices + 1].key)
 	end
-	local fontButton = addButton(general, "", 318, 0, -204, function(self)
+	local fontButton = addButton(general, "", 318, 0, -284, function(self)
 		if not (MenuUtil and MenuUtil.CreateContextMenu) then return stepFace() end
 		local choices = ns.fontChoices()
 		local ok = pcall(MenuUtil.CreateContextMenu, self, function(_, root)
@@ -2330,7 +2374,7 @@ local function createFrame()
 	end
 	fontButton.fontFace = true
 	widgets[#widgets + 1] = fontButton
-	local outlineButton = addButton(general, "", 318, 326, -204, function()
+	local outlineButton = addButton(general, "", 318, 326, -284, function()
 		local order = ns.OUTLINE_ORDER
 		local index = 1
 		for position, key in ipairs(order) do
@@ -2350,13 +2394,13 @@ local function createFrame()
 			ns.RefreshOptions()
 		end)
 	sink.changed = ns.refreshTexts
-	addSlider(general, "TimerFontSize", L["Font size of the time left on alerts"], 4, -260, 6, 32, 1,
+	addSlider(general, "TimerFontSize", L["Font size of the time left on alerts"], 4, -340, 6, 32, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return ns.db.font.timerSize end,
 		function(value) ns.db.font.timerSize = value end)
 
-	addHeader(general, L["Minimap"], 0, -300, CONTENT_W)
-	tip(addCheck(general, L["Show minimap button"], 0, -322,
+	addHeader(general, L["Minimap"], 0, -380, CONTENT_W)
+	tip(addCheck(general, L["Show minimap button"], 0, -402,
 		function() return ns.Minimap ~= nil and ns.Minimap.IsShown() end,
 		function(value)
 			if ns.Minimap then ns.Minimap.SetShown(value) end
@@ -2818,7 +2862,7 @@ function ns.RefreshOptions(relocate)
 	view.desc:SetText(describe(selected))
 	for _, button in ipairs(view.tabs) do
 		local chosen = button.tabKey == activeTab
-		button:SetEnabled(not chosen) -- der offene Reiter ist ausgegraut und unterstrichen
+		markChosen(button, chosen) -- der offene Reiter leuchtet und ist unterstrichen
 		button.underline:SetShown(chosen)
 		view.tabFrames[button.tabKey]:SetShown(chosen)
 	end
@@ -2836,7 +2880,8 @@ function ns.RefreshOptions(relocate)
 end
 
 -- Wählt einen Alarm im Fenster aus, zum Beispiel nach dem Anlegen oder Löschen.
-function ns.SelectAlert(alert)
+function ns.SelectAlert(alert, tab)
+	if tab then activeTab = tab end -- ein neuer eigener Alarm braucht zuerst seinen Zauber
 	if selected ~= nil or frame then selectAlert(alert) end
 end
 
@@ -2882,7 +2927,7 @@ function createTotemFrame(parent)
 			totems.Apply()
 		end)
 
-	local styleButton = addButton(window, "", 156, 16, -88, function()
+	local styleButton = addButton(window, "", 296, 16, -88, function()
 		t().style = t().style == "icons" and "bars" or "icons"
 		totems.Apply()
 		ns.RefreshTotemOptions()
@@ -2898,7 +2943,7 @@ function createTotemFrame(parent)
 			ns.RefreshTotemOptions()
 		end)
 
-	local growthButton = addButton(window, "", 156, 178, -88, function()
+	local growthButton = addButton(window, "", 296, 16, -116, function()
 		local index = 1
 		for position, key in ipairs(totems.GROWTH_ORDER) do
 			if key == t().growth then index = position end
@@ -2918,41 +2963,41 @@ function createTotemFrame(parent)
 		end)
 	totemWidgets[#totemWidgets + 1] = growthButton
 
-	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSize", L["Icon size"], 20, -140, 16, 80, 2,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSize", L["Icon size"], 20, -168, 16, 80, 2,
 		function(value) return ("%d"):format(value) end,
 		function() return t().iconSize end,
 		function(value) t().iconSize = value end)
-	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSpacing", L["Spacing of the slots"], 20, -186, 0, 40, 1,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemSpacing", L["Spacing of the slots"], 20, -214, 0, 40, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return t().spacing end,
 		function(value) t().spacing = value end)
-	totemOnly[#totemOnly + 1] = addSlider(window, "TotemBarWidth", L["Bar width"], 20, -232, 40, 400, 10,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemBarWidth", L["Bar width"], 20, -260, 40, 400, 10,
 		function(value) return ("%d"):format(value) end,
 		function() return t().barWidth end,
 		function(value) t().barWidth = value end)
-	local alphaSlider = addSlider(window, "TotemAlpha", L["Opacity"], 20, -278, 10, 100, 5,
+	local alphaSlider = addSlider(window, "TotemAlpha", L["Opacity"], 20, -306, 10, 100, 5,
 		function(value) return ("%d %%"):format(value) end,
 		function() return math.floor(t().alpha * 100 + 0.5) end,
 		function(value) t().alpha = value / 100 end)
-	totemOnly[#totemOnly + 1] = addSlider(window, "TotemFontSize", L["Font size of the totem bar"], 20, -324, 6, 32, 1,
+	totemOnly[#totemOnly + 1] = addSlider(window, "TotemFontSize", L["Font size of the totem bar"], 20, -352, 6, 32, 1,
 		function(value) return ("%d"):format(value) end,
 		function() return t().fontSize end,
 		function(value) t().fontSize = value end)
 
-	totemOnly[#totemOnly + 1] = addCheck(window, L["Show totem names"], 16, -350,
+	totemOnly[#totemOnly + 1] = addCheck(window, L["Show totem names"], 16, -378,
 		function() return t().showNames end,
 		function(value)
 			t().showNames = value
 			totems.Apply()
 		end)
-	totemOnly[#totemOnly + 1] = addCheck(window, L["Show empty slots"], 16, -374,
+	totemOnly[#totemOnly + 1] = addCheck(window, L["Show empty slots"], 16, -402,
 		function() return t().showEmpty end,
 		function(value)
 			t().showEmpty = value
 			totems.Apply()
 		end)
 
-	local lockCheck = tip(addCheck(window, L["Lock position"], 16, -398,
+	local lockCheck = tip(addCheck(window, L["Lock position"], 16, -426,
 		function() return t().locked end,
 		function(value)
 			t().locked = value
@@ -2960,7 +3005,7 @@ function createTotemFrame(parent)
 			ns.RefreshTotemOptions()
 		end), isShaman() and L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."]
 			or L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."])
-	local position = addText(window, "", nil, 18, -428, 310)
+	local position = addText(window, "", nil, 18, -456, 310)
 	position.Refresh = function(self)
 		local text = t().locked and L["Position X %d, Y %d. While this page is open the bar shows examples and can be dragged with the mouse."]
 			or L["Position X %d, Y %d. The bar can be dragged with the mouse. While this page is open it shows examples."]
@@ -2968,7 +3013,7 @@ function createTotemFrame(parent)
 	end
 	totemWidgets[#totemWidgets + 1] = position
 
-	addButton(window, L["Reset"], 120, 16, -460, function()
+	local resetBar = addButton(window, L["Reset"], 120, 16, -492, function()
 		totems.Reset()
 		ns.RefreshTotemOptions()
 	end)
@@ -2976,7 +3021,7 @@ function createTotemFrame(parent)
 	-- Rechte Spalte: Abklingzeiten wichtiger Totems als Symbole an der Leiste
 	local COLUMN = 356
 	local cdHeader = addHeader(window, L["Cooldowns at the bar"], COLUMN, -36, 318)
-	local cdCheck = addCheck(window, L["Show cooldowns of important totems"], COLUMN, -58,
+	local cdCheck = addCheck(window, L["Show spell cooldowns at the bar"], COLUMN, -58,
 		function() return t().cooldowns end,
 		function(value)
 			t().cooldowns = value
@@ -3017,20 +3062,107 @@ function createTotemFrame(parent)
 		function() return t().hotkeySize or 0 end,
 		function(value) t().hotkeySize = value < 6 and 0 or value end)
 
-	local spellsLabel = addText(window, L["Spells, separated by commas (Enter applies):"], nil, COLUMN + 2, -244, 316)
-	local spellBox = addEditBox(window, 308, COLUMN + 2, -260, function(_, text)
-		totems.SetField("cdspells", text) -- leer = wieder die Voreinstellung
+	-- Die Zauber der Leiste als Symbole zum Anklicken. Die hellen stehen in der
+	-- Leiste, in ihrer Reihenfolge; die blassen dahinter bietet die Klasse noch an.
+	local PICK, PICK_GAP, PICK_COLUMNS = 30, 5, 9
+	local spellsLabel = addText(window, L["Spells in the bar: click to add or remove, right-click to move forward."], nil, COLUMN + 2, -244, 316)
+	local picker = CreateFrame("Frame", nil, window)
+	picker:SetPoint("TOPLEFT", window, "TOPLEFT", COLUMN + 4, -276)
+	picker:SetSize(316, PICK)
+	picker.buttons = {}
+	local function showPick(self)
+		local entry = self.entry
+		if not (entry and GameTooltip) then return end
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(entry.name, 1, 0.82, 0)
+		GameTooltip:AddLine(entry.active and L["In the bar. Left click removes it, right click moves it one place forward."]
+			or L["Not in the bar. Click to add it."], 1, 1, 1, true)
+		if entry.known == false then
+			GameTooltip:AddLine(L["Your character does not know this spell. It appears in the bar once learned."], 1, 0.4, 0.4, true)
+		end
+		GameTooltip:Show()
+	end
+	local function pickButton(index)
+		local button = picker.buttons[index]
+		if button then return button end
+		button = CreateFrame("Button", nil, picker)
+		button:SetSize(PICK, PICK)
+		button:SetPoint("TOPLEFT", picker, "TOPLEFT", ((index - 1) % PICK_COLUMNS) * (PICK + PICK_GAP), -math.floor((index - 1) / PICK_COLUMNS) * (PICK + PICK_GAP))
+		if button.RegisterForClicks then button:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+		button.border = button:CreateTexture(nil, "BACKGROUND")
+		button.border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 2)
+		button.border:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 2, -2)
+		button.icon = button:CreateTexture(nil, "ARTWORK")
+		button.icon:SetAllPoints(button)
+		button.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		button.spellPick = true
+		button:SetScript("OnClick", function(self, mouse)
+			local entry = self.entry
+			if not entry then return end
+			if mouse == "RightButton" then
+				if entry.active then totems.MoveSpell(entry.key, -1) end
+			else
+				totems.ToggleSpell(entry.key)
+			end
+			-- Unter der Maus liegt jetzt womöglich ein anderer Zauber.
+			if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(self) then showPick(self) end
+		end)
+		button:SetScript("OnEnter", showPick)
+		button:SetScript("OnLeave", hideTooltip)
+		picker.buttons[index] = button
+		return button
+	end
+	picker.Refresh = function(self)
+		local list = totems.SpellChoices and totems.SpellChoices() or {}
+		for index, entry in ipairs(list) do
+			local button = pickButton(index)
+			button.entry = entry
+			button.icon:SetTexture(entry.icon)
+			if button.icon.SetDesaturated then button.icon:SetDesaturated(not entry.active) end
+			button.icon:SetAlpha(entry.active and 1 or 0.4)
+			if not entry.active then
+				button.border:SetColorTexture(0, 0, 0, 0.5)
+			elseif entry.known == false then
+				button.border:SetColorTexture(0.9, 0.25, 0.25, 1) -- gewählt, aber nicht im Zauberbuch
+			else
+				button.border:SetColorTexture(1, 0.82, 0, 1)
+			end
+			button:Show()
+		end
+		for index = #list + 1, #self.buttons do self.buttons[index]:Hide() end
+		self.count = #list
+		self:SetHeight(math.max(1, math.ceil(#list / PICK_COLUMNS)) * (PICK + PICK_GAP) - PICK_GAP)
+	end
+	totemWidgets[#totemWidgets + 1] = picker
+	view.spellPicker = picker
+
+	-- Was nicht zur Auswahl steht, lässt sich weiter mit Namen oder ID ergänzen.
+	local addLabel = addText(window, L["Another spell (name or ID), Enter adds it:"], nil, 0, 0, 316)
+	addLabel:ClearAllPoints()
+	addLabel:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", -2, -12)
+	local spellBox = addEditBox(window, 196, 0, 0, function(self, text)
+		if text ~= "" then totems.AddSpells(text) end
+		self:SetText("")
 	end)
-	spellBox.Refresh = function(self) self:SetText(tostring(t().cdSpells or "")) end
-	totemWidgets[#totemWidgets + 1] = spellBox
-	local known = addText(window, "", nil, COLUMN + 2, -288, 316)
+	spellBox:ClearAllPoints()
+	spellBox:SetPoint("TOPLEFT", addLabel, "BOTTOMLEFT", 6, -4)
+	spellBox.spellAdd = true
+	local presetButton = tip(addButton(window, L["Preset"], 104, 0, 0, function() totems.PresetSpells() end),
+		L["Puts back the spells this class shows out of the box."])
+	presetButton:ClearAllPoints()
+	presetButton:SetPoint("LEFT", spellBox, "RIGHT", 8, 0)
+	local known = addText(window, "", nil, 0, 0, 316)
+	known:ClearAllPoints()
+	known:SetPoint("TOPLEFT", addLabel, "BOTTOMLEFT", 0, -32)
 	known.Refresh = function(self)
 		-- Bei der Leiste einer anderen Klasse lässt sich das Zauberbuch nicht prüfen.
 		if totems.class ~= ns.state.class then return self:SetText(L["Which of them the character knows shows on a character of that class."]) end
 		self:SetText(L["Found in your spellbook: "] .. totems.CooldownSummary() .. ".")
 	end
 	totemWidgets[#totemWidgets + 1] = known
-	local info = addText(window, L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. The row hangs on the totem bar and moves with it."], nil, COLUMN + 2, -344, 316)
+	local info = addText(window, L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. The row hangs on the totem bar and moves with it."], "GameFontDisableSmall", 0, 0, 316)
+	info:ClearAllPoints()
+	info:SetPoint("TOPLEFT", known, "BOTTOMLEFT", 0, -10)
 
 	-- Mit Totem-Plätzen (Schamane) steht alles an seinem Platz. Ohne sie ist es eine
 	-- reine Abklingzeit-Leiste: Was die Totem-Plätze betrifft, fällt weg, der Rest
@@ -3056,33 +3188,31 @@ function createTotemFrame(parent)
 			region:SetPoint("TOPLEFT", window, "TOPLEFT", x, y)
 		end
 		if withTotems then
-			move(alphaSlider, 20, -278)
-			move(lockCheck, 16, -398)
-			move(position, 18, -428)
+			move(alphaSlider, 20, -306)
+			move(lockCheck, 16, -426)
+			move(position, 18, -456)
+			move(resetBar, 16, -492)
 			move(keyCheck, COLUMN, -82)
 			move(cdSizeSlider, COLUMN + 4, -166)
 			move(keySizeSlider, COLUMN + 4, -212)
 			move(spellsLabel, COLUMN + 2, -244)
-			move(spellBox, COLUMN + 6, -260)
-			move(known, COLUMN + 2, -288)
-			move(info, COLUMN + 2, -344)
+			move(picker, COLUMN + 4, -276)
 		else
 			move(alphaSlider, 20, -100)
 			move(lockCheck, 16, -136)
 			move(position, 18, -166)
+			move(resetBar, 16, -206)
 			move(keyCheck, COLUMN, -58)
 			move(cdSizeSlider, COLUMN + 4, -110)
 			move(keySizeSlider, COLUMN + 4, -156)
 			move(spellsLabel, COLUMN + 2, -188)
-			move(spellBox, COLUMN + 2, -204)
-			move(known, COLUMN + 2, -232)
-			move(info, COLUMN + 2, -288)
+			move(picker, COLUMN + 4, -220)
 		end
 		barTitle:SetText(withTotems and L["Totem bar"] or L["Cooldown bar"])
 		showCheck.label:SetText(withTotems and L["Show totem bar"] or L["Show cooldown bar"])
 		cdHeader:SetText(withTotems and L["Cooldowns at the bar"] or L["Spells in the bar"])
 		info:SetText(withTotems and infoTotems
-			or L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down. Enter the spells whose cooldown you want to watch."])
+			or L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."])
 		lockCheck.tipBody = withTotems and L["Unlocked, the totem bar can be dragged with the mouse at any time. Locked, only while this page is open."]
 			or L["Unlocked, the bar can be dragged with the mouse at any time. Locked, only while this page is open."]
 	end
@@ -3159,8 +3289,7 @@ do
 	text:SetJustifyH("LEFT")
 	text:SetWidth(560)
 	if text.SetWordWrap then text:SetWordWrap(true) end
-	text:SetText(isShaman() and L["Alerts around your character for shamans: Maelstrom Weapon, the shocks, Stormstrike, shield, weapon enchant and more, plus a totem bar and your own alerts. Everything else is set in the window of the addon."]
-		or L["Alerts around your character: your own alerts for buffs, debuffs and spells, a cooldown bar and supply warnings. Everything else is set in the window of the addon."])
+	text:SetText(L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."])
 	local panelButtons = {}
 	local function panelButton(label, x, y, onClick)
 		local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")

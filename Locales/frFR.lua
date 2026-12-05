@@ -1134,3 +1134,27 @@ L["Fel burst"] = "Explosion gangrenée"
 L["Nature bloom"] = "Floraison de la nature"
 L["Spell break"] = "Rupture de sort"
 L["Moon chime"] = "Carillon lunaire"
+
+-- 0.4.2: the bar of a class without totems is called cooldown bar everywhere
+L["Cooldown bar: drag to move"] = "Barre de recharges : glisser pour déplacer"
+L["Cooldown bar reset."] = "Barre de recharges réinitialisée."
+L["Cooldown bar: %s changed."] = "Barre de recharges : %s modifié."
+
+-- 0.4.2: the spells of the bar are picked by clicking icons
+L["Spells in the bar: click to add or remove, right-click to move forward."] = "Sorts de la barre : clic pour ajouter ou retirer, clic droit pour avancer."
+L["In the bar. Left click removes it, right click moves it one place forward."] = "Dans la barre. Clic gauche pour le retirer, clic droit pour l'avancer d'une place."
+L["Not in the bar. Click to add it."] = "Pas dans la barre. Cliquez pour l'ajouter."
+L["Your character does not know this spell. It appears in the bar once learned."] = "Votre personnage ne connaît pas ce sort. Il apparaîtra dans la barre une fois appris."
+L["Another spell (name or ID), Enter adds it:"] = "Autre sort (nom ou ID), Entrée pour l'ajouter :"
+L["Preset"] = "Préréglage"
+L["Puts back the spells this class shows out of the box."] = "Rétablit les sorts que cette classe affiche par défaut."
+L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Seuls les sorts connus de votre personnage sont affichés. Une icône claire signifie prêt, une grise avec un nombre est encore en recharge."
+
+-- 0.4.2: clearer wording
+L["Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, your own alerts, a cooldown bar and supply warnings. Everything else is set in the window of the addon."] = "Alertes autour de votre personnage pour chaque classe : procs, buffs et débuffs manquants, sorts prêts, vos propres alertes, une barre de recharges et des avertissements de réserves. Tout le reste se règle dans la fenêtre de l'addon."
+L["Show spell cooldowns at the bar"] = "Afficher les recharges de sorts sur la barre"
+L["Hotkeys"] = "Raccourcis"
+
+-- 0.4.2: covered graphics become fainter
+L["Fainter behind other graphics"] = "Plus pâle derrière d'autres images"
+L["Where graphics lie on top of each other, the one further back becomes fainter by this share for every graphic in front of it. The front one stays readable and you still see that something else is waiting behind it. Front and back follow the order of the layers. Only graphics the addon switches itself count as in front (spell ready, weapon, pet); whether the graphic of a buff or debuff is visible is decided by the game. 0 switches it off."] = "Là où des images se superposent, celle du fond pâlit de cette part pour chaque image placée devant elle. Celle de devant reste lisible et vous voyez tout de même qu'autre chose attend derrière. L'avant et l'arrière suivent l'ordre des couches. Seules les images que l'addon affiche lui-même comptent comme placées devant (sort prêt, arme, familier) ; la visibilité de l'image d'un buff ou d'un débuff est décidée par le jeu. 0 désactive."
