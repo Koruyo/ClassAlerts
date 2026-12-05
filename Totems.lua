@@ -46,6 +46,7 @@ local DEFAULTS = {
 	cdSize = 32,
 	cdSide = "TOP", -- wo die Symbole an der Leiste hängen: BOTTOM, TOP, LEFT, RIGHT
 	-- Namen aus dem Zauberbuch, durch Komma getrennt. Unbekannte Zauber bleiben weg.
+	itemRevision = 1, -- die Gegenstände sind schon in der Liste (siehe bind); ein geladenes Profil behält seine Liste
 	cdSpells = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"] .. ", " .. L["Nature's Swiftness"],
 	hotkeys = true, -- die Taste des Zaubers auf den Symbolen der Abklingzeit-Reihe zeigen
 	hotkeySize = 0, -- Schriftgröße dieser Tasten (0 = passend zur Symbolgröße)
@@ -278,6 +279,109 @@ local function cooldownNames()
 	return names
 end
 
+-- Neben Zaubern stehen in der Reihe auch Gegenstände: die beiden Schmuckstücke,
+-- der beste Heil- und Manatrank im Gepäck, der Gesundheitsstein, und beim
+-- Hexenmeister der Seelenstein und die Zahl der Seelensplitter. In den
+-- Einstellungen stehen sie mit einem "#" vor ihrem Schlüssel zwischen den Zaubern.
+-- Zu sehen ist ein Gegenstand nur, solange es ihn gibt (angelegt, im Gepäck).
+local SOULSTONES = { 16896, 16895, 16893, 16892, 5232 } -- Erheblicher bis Schwacher Seelenstein
+local SOUL_SHARD = 6265
+local EXTRAS = {
+	{ key = "#trinket1", name = L["Trinket 1"], slot = 13, sample = "Interface\\Icons\\INV_Jewelry_Talisman_07" },
+	{ key = "#trinket2", name = L["Trinket 2"], slot = 14, sample = "Interface\\Icons\\INV_Jewelry_Talisman_08" },
+	{ key = "#healpotion", name = L["Healing potion"], potion = "healing", sample = 929 },
+	{ key = "#manapotion", name = L["Mana potion"], potion = "mana", mana = true, sample = 3827 },
+	{ key = "#healthstone", name = L["Healthstone"], stone = true, sample = 5512 },
+	{ key = "#soulstone", name = L["Soulstone"], soulstone = true, class = "WARLOCK", sample = 16896 },
+	{ key = "#shards", name = L["Soul Shards"], shards = true, class = "WARLOCK", sample = SOUL_SHARD },
+}
+for _, extra in ipairs(EXTRAS) do EXTRAS[extra.key] = extra end
+Totems.EXTRAS = EXTRAS
+
+local function bagCount(itemID)
+	local count = ns.Supplies and ns.Supplies.itemCount and ns.Supplies.itemCount(itemID)
+	return type(count) == "number" and count or 0
+end
+
+local function itemIcon(itemID)
+	local lookup = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+	if type(lookup) ~= "function" then return SAMPLE_ICON end
+	local ok, icon = pcall(lookup, itemID)
+	return (ok and icon ~= nil and not isSecret(icon) and icon) or SAMPLE_ICON
+end
+
+-- Passt der Gegenstand zu dieser Klasse? Manatränke nur für Klassen mit Mana,
+-- Seelenstein und Splitter nur für den Hexenmeister.
+local function extraFits(extra, class)
+	if extra.class and extra.class ~= class then return false end
+	if extra.mana and not (ns.Supplies and ns.Supplies.MANA_CLASSES and ns.Supplies.MANA_CLASSES[class]) then return false end
+	return true
+end
+
+-- Das Symbol eines Gegenstands für die Auswahl und die Vorschau
+local function extraSample(extra)
+	if type(extra.sample) == "number" then return itemIcon(extra.sample) end
+	return extra.sample or SAMPLE_ICON
+end
+
+-- Was die Reihe für einen Gegenstand gerade zeigt, oder nil, wenn es ihn nicht gibt.
+local function lookupExtra(extra)
+	if editNames then
+		-- Vorschau der Leiste einer anderen Klasse: nur das Symbol
+		return { id = extra.key, extra = extra, name = extra.name, icon = extraSample(extra) }
+	end
+	if not extraFits(extra, ownClass) then return nil end
+	if extra.slot then
+		if type(GetInventoryItemID) ~= "function" then return nil end
+		local ok, item = pcall(GetInventoryItemID, "player", extra.slot)
+		if not ok or isSecret(item) or type(item) ~= "number" then return nil end
+		-- Nur Schmuckstücke, die man benutzen kann. Verrät das Spiel es nicht, zählt es als benutzbar.
+		local useSpell = (C_Item and C_Item.GetItemSpell) or GetItemSpell
+		if type(useSpell) == "function" then
+			local okSpell, spell = pcall(useSpell, item)
+			if okSpell and spell == nil then return nil end
+		end
+		local icon
+		if type(GetInventoryItemTexture) == "function" then
+			local okIcon, texture = pcall(GetInventoryItemTexture, "player", extra.slot)
+			if okIcon and texture ~= nil and not isSecret(texture) then icon = texture end
+		end
+		return { id = extra.key .. ":" .. item, extra = extra, item = item, name = extra.name, icon = icon or itemIcon(item) }
+	elseif extra.potion then
+		local item, count = nil, nil
+		if ns.Supplies and ns.Supplies.BestPotion then item, count = ns.Supplies.BestPotion(extra.potion) end
+		if not item then return nil end
+		return { id = extra.key .. ":" .. item, extra = extra, item = item, count = count, name = extra.name, icon = itemIcon(item) }
+	elseif extra.stone then
+		for _, item in ipairs((ns.Supplies and ns.Supplies.HEALTHSTONES) or {}) do
+			local count = bagCount(item)
+			if count > 0 then return { id = extra.key .. ":" .. item, extra = extra, item = item, name = extra.name, icon = itemIcon(item) } end
+		end
+		return nil
+	elseif extra.soulstone then
+		-- im Gepäck, oder gerade gesetzt: Dann läuft seine Zeit weiter, auch ohne Stein
+		for _, item in ipairs(SOULSTONES) do
+			if bagCount(item) > 0 then return { id = extra.key .. ":" .. item, extra = extra, item = item, name = extra.name, icon = itemIcon(item) } end
+		end
+		if ns.soulstoneLeft and ns.soulstoneLeft() then
+			return { id = extra.key, extra = extra, item = SOULSTONES[1], name = extra.name, icon = itemIcon(SOULSTONES[1]) }
+		end
+		return nil
+	elseif extra.shards then
+		return { id = extra.key, extra = extra, count = bagCount(SOUL_SHARD), showZero = true, name = extra.name, icon = itemIcon(SOUL_SHARD) }
+	end
+	return nil
+end
+
+-- Die Gegenstände, die eine Klasse ab Werk in der Leiste hat
+local function presetExtras(class)
+	local keys = {}
+	for _, extra in ipairs(EXTRAS) do
+		if extraFits(extra, class) then keys[#keys + 1] = extra.key end
+	end
+	return keys
+end
+
 -- Sucht einen Zauber über seinen Namen. Das findet nur Zauber aus dem eigenen
 -- Zauberbuch, unbekannte fallen also von selbst weg. Eine Zahl gilt als ID.
 local function lookupSpell(name)
@@ -305,10 +409,19 @@ local function refreshCooldownSpells()
 	local list, seen = {}, {}
 	if settings.cooldowns then
 		for _, name in ipairs(cooldownNames()) do
-			local id, spellName, icon = lookupSpell(name)
-			if id and not seen[id] then
-				seen[id] = true
-				list[#list + 1] = { id = id, name = (not isSecret(spellName) and spellName) or name, icon = icon }
+			local extra = EXTRAS[name:lower()]
+			if extra then
+				local entry = lookupExtra(extra)
+				if entry and not seen[extra.key] then
+					seen[extra.key] = true
+					list[#list + 1] = entry
+				end
+			else
+				local id, spellName, icon = lookupSpell(name)
+				if id and not seen[id] then
+					seen[id] = true
+					list[#list + 1] = { id = id, name = (not isSecret(spellName) and spellName) or name, icon = icon }
+				end
 			end
 		end
 		-- Beim Platzieren ohne bekannten Zauber: drei Beispiele, damit man die Reihe sieht
@@ -321,7 +434,7 @@ local function refreshCooldownSpells()
 	local changed = #list ~= #cdSpells
 	for index, spell in ipairs(list) do
 		local old = cdSpells[index]
-		if not old or old.id ~= spell.id or old.sample ~= spell.sample then changed = true end
+		if not old or old.id ~= spell.id or old.sample ~= spell.sample or old.count ~= spell.count then changed = true end
 	end
 	cdSpells = list
 	Totems.cdSpells = list
@@ -351,6 +464,9 @@ local function createCooldownIcon(index)
 	if icon.textLayer.SetFrameLevel and icon.cooldown.GetFrameLevel then icon.textLayer:SetFrameLevel((icon.cooldown:GetFrameLevel() or 1) + 2) end
 	icon.hotkey = icon.textLayer:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
 	icon.hotkey:SetPoint("TOPRIGHT", icon, "TOPRIGHT", 1, -1)
+	-- Bei Gegenständen unten rechts: wie viele davon im Gepäck sind
+	icon.count = icon.textLayer:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+	icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, 1)
 	cdIcons[index] = icon
 	return icon
 end
@@ -395,7 +511,10 @@ local function layoutCooldowns()
 			local keySize = settings.hotkeySize or 0
 			ns.applyFont(icon.hotkey, keySize >= 6 and keySize or math.max(6, math.floor(size * 0.4 + 0.5)))
 			if icon.hotkey.SetTextColor then icon.hotkey:SetTextColor(1, 1, 1) end -- weiß wie auf den Aktionsleisten
-			icon.hotkey:SetText(settings.hotkeys and not spell.sample and ns.Hotkeys and ns.Hotkeys.ForSpell(spell.id, spell.name) or "")
+			icon.hotkey:SetText(settings.hotkeys and not spell.sample and not spell.extra and ns.Hotkeys and ns.Hotkeys.ForSpell(spell.id, spell.name) or "")
+			ns.applyFont(icon.count, math.max(6, math.floor(size * 0.42 + 0.5)))
+			if icon.count.SetTextColor then icon.count:SetTextColor(1, 1, 1) end
+			icon.count:SetText(spell.count and (spell.count > 1 or spell.showZero) and tostring(spell.count) or "")
 			icon:Show()
 		end
 	end
@@ -436,6 +555,33 @@ local function cooldownState(id)
 	return true
 end
 
+-- Die Abklingzeit eines Gegenstands: wie cooldownState. Verrät das Spiel die
+-- Zahlen nicht, kommen sie als dritte und vierte Antwort ungelesen zurück, und
+-- die Anzeige zählt sie selbst herunter.
+local function itemCooldown(spell)
+	local extra = spell.extra
+	if extra.shards then return false end
+	local ok, start, length
+	if extra.slot then
+		if type(GetInventoryItemCooldown) ~= "function" then return nil end
+		ok, start, length = pcall(GetInventoryItemCooldown, "player", extra.slot)
+	else
+		local lookup = (C_Container and C_Container.GetItemCooldown) or (C_Item and C_Item.GetItemCooldown) or GetItemCooldown
+		if type(lookup) ~= "function" or not spell.item then return nil end
+		ok, start, length = pcall(lookup, spell.item)
+	end
+	if not ok then return nil end
+	if isSecret(start) or isSecret(length) then return nil, nil, start, length end
+	local running = type(start) == "number" and type(length) == "number" and start > 0 and length > 1.6
+	if running then return true, nil, start, length end
+	-- Der gesetzte Seelenstein ist verbraucht: Dann zählt die eigene Uhr des Addons.
+	if extra.soulstone and ns.soulstoneLeft then
+		local left = ns.soulstoneLeft()
+		if left then return true, nil, GetTime() - (1800 - left), 1800 end
+	end
+	return false
+end
+
 function Totems.UpdateCooldowns()
 	if not frame then return end
 	for index, spell in ipairs(cdSpells) do
@@ -445,6 +591,10 @@ function Totems.UpdateCooldowns()
 			if spell.sample then
 				-- Beispiel zum Platzieren: das mittlere Symbol läuft gerade ab
 				if spell.sample == 3 then running, start, length = true, GetTime() - 5, 15 else running = false end
+			elseif spell.extra then
+				running, duration, start, length = itemCooldown(spell)
+				-- geheime Zahlen: ungelesen an die Anzeige, das Symbol bleibt, wie es ist
+				if running == nil and start ~= nil then pcall(icon.cooldown.SetCooldown, icon.cooldown, start, length) end
 			else
 				running, duration, start, length = cooldownState(spell.id)
 			end
@@ -718,22 +868,35 @@ local function bind(class)
 	Totems.class = class
 	local names, map, order, racial = classSpells(class)
 	choiceMap, choiceOrder, choiceRacial = map, order, racial
+	local extras = table.concat(presetExtras(class), ", ")
 	if withTotems then
-		DEFAULTS.cdSpells = SHAMAN_SPELLS
+		DEFAULTS.cdSpells = SHAMAN_SPELLS .. ", " .. extras
 		db.totems = type(db.totems) == "table" and db.totems or {}
 		settings = db.totems
 	else
 		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste. Ab Werk zeigt sie die
 		-- wichtigen Abklingzeiten der Klasse, soweit der Charakter sie kennt.
-		DEFAULTS.cdSpells = table.concat(names, ", ")
+		DEFAULTS.cdSpells = table.concat(names, ", ") .. (#names > 0 and ", " or "") .. extras
 		db.classBars = type(db.classBars) == "table" and db.classBars or {}
 		db.classBars[class] = type(db.classBars[class]) == "table" and db.classBars[class] or {}
 		settings = db.classBars[class]
 		-- Bis 0.2.2 war die Leiste ab Werk leer: Wer nichts eingetragen hat, bekommt einmalig die Zauber der Klasse.
 		if #names > 0 then
 			if settings.cdSpells == "" and settings.cdRevision == nil then settings.cdSpells = nil end
-			settings.cdRevision = 1
+			if settings.cdRevision == nil then settings.cdRevision = 1 end
 		end
+	end
+	-- Seit 0.6 stehen ab Werk auch Gegenstände in der Reihe. Wer schon eine Liste
+	-- hat, bekommt sie einmalig angehängt; eine leere Liste bleibt leer.
+	if (tonumber(settings.itemRevision) or 0) < 1 then
+		if type(settings.cdSpells) == "string" and settings.cdSpells ~= "" then
+			local list = settings.cdSpells
+			for _, key in ipairs(presetExtras(class)) do
+				if not list:lower():find(key, 1, true) then list = list .. ", " .. key end
+			end
+			settings.cdSpells = list
+		end
+		settings.itemRevision = 1
 	end
 	for key, value in pairs(DEFAULTS) do
 		if settings[key] == nil or type(settings[key]) ~= type(value) then settings[key] = value end
@@ -763,9 +926,22 @@ function Totems.SpellChoices()
 	local own = Totems.class == ownClass
 	local spellName = C_Spell and C_Spell.GetSpellName
 	for _, name in ipairs(cooldownNames()) do
-		local id, shown, icon = lookupSpell(name)
-		local known = id ~= nil
-		if not id then
+		local extra = EXTRAS[name:lower()]
+		local id, shown, icon, known
+		if not extra then
+			id, shown, icon = lookupSpell(name)
+			known = id ~= nil
+		end
+		if extra then
+			-- ein Gegenstand: "missing" heißt, dass es ihn gerade nicht gibt
+			local entry = { key = extra.key, name = extra.name, icon = extraSample(extra), active = true, item = true }
+			if own then
+				local live = lookupExtra(extra)
+				if live then entry.icon = live.icon else entry.missing = true end
+			end
+			list[#list + 1] = entry
+			seen[extra.key] = true
+		elseif not id then
 			id = choiceMap[name:lower()] or tonumber(name)
 			icon = id and spellIcon(id)
 		end
@@ -774,11 +950,13 @@ function Totems.SpellChoices()
 			local ok, real = pcall(spellName, tonumber(shown))
 			if ok and type(real) == "string" and real ~= "" and not isSecret(real) then shown = real end
 		end
-		local entry = { key = name, name = shown, id = id, icon = icon or SAMPLE_ICON, active = true }
-		if own then entry.known = known end
-		list[#list + 1] = entry
-		seen[name:lower()] = true
-		if id then seen[id] = true end
+		if not extra then
+			local entry = { key = name, name = shown, id = id, icon = icon or SAMPLE_ICON, active = true }
+			if own then entry.known = known end
+			list[#list + 1] = entry
+			seen[name:lower()] = true
+			if id then seen[id] = true end
+		end
 	end
 	for _, name in ipairs(choiceOrder) do
 		local id = choiceMap[name:lower()]
@@ -789,6 +967,12 @@ function Totems.SpellChoices()
 			if not (own and choiceRacial[name:lower()] and not known) then
 				list[#list + 1] = { key = name, name = name, id = id, icon = spellIcon(id), active = false, known = known }
 			end
+		end
+	end
+	-- dahinter die Gegenstände, die noch nicht in der Leiste stehen
+	for _, extra in ipairs(EXTRAS) do
+		if not seen[extra.key] and extraFits(extra, Totems.class) then
+			list[#list + 1] = { key = extra.key, name = extra.name, icon = extraSample(extra), active = false, item = true }
 		end
 	end
 	return list
@@ -891,6 +1075,10 @@ function Totems.Init(db)
 		frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 		frame:RegisterEvent("SPELLS_CHANGED")
 		frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+		-- Gepäck, Ausrüstung und die Abklingzeiten der Gegenstände
+		for _, name in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_COOLDOWN", "GET_ITEM_INFO_RECEIVED" }) do
+			pcall(frame.RegisterEvent, frame, name)
+		end
 		if frame.RegisterUnitEvent then pcall(frame.RegisterUnitEvent, frame, "UNIT_SPELLCAST_SUCCEEDED", "player") end
 		frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
 			if event == "UNIT_SPELLCAST_SUCCEEDED" then
@@ -901,8 +1089,18 @@ function Totems.Init(db)
 				return
 			end
 			if event == "PLAYER_TOTEM_UPDATE" and ns.updateConditions then pcall(ns.updateConditions) end
-			if event == "SPELL_UPDATE_COOLDOWN" then
+			if event == "SPELL_UPDATE_COOLDOWN" or event == "BAG_UPDATE_COOLDOWN" then
 				Totems.UpdateCooldowns()
+			elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "GET_ITEM_INFO_RECEIVED" then
+				-- Ein Gegenstand ist dazugekommen, verbraucht oder gewechselt: Reihe und Zahlen nachführen.
+				if refreshCooldownSpells() then
+					layout()
+					layoutCooldowns()
+					Totems.Update()
+					if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
+				else
+					Totems.UpdateCooldowns()
+				end
 			elseif event == "SPELLS_CHANGED" then
 				-- neu gelernt oder verlernt: Die Reihe richtet sich nach dem Zauberbuch.
 				if refreshCooldownSpells() then
@@ -1051,8 +1249,13 @@ function Totems.CooldownSummary()
 	if not settings.cooldowns then return L["switched off"] end
 	local known = {}
 	for _, name in ipairs(cooldownNames()) do
-		local id, spellName = lookupSpell(name)
-		if id then known[#known + 1] = (not isSecret(spellName) and spellName) or name end
+		local extra = EXTRAS[name:lower()]
+		if extra then
+			if lookupExtra(extra) then known[#known + 1] = extra.name end
+		else
+			local id, spellName = lookupSpell(name)
+			if id then known[#known + 1] = (not isSecret(spellName) and spellName) or name end
+		end
 	end
 	if #known == 0 then return L["none of the configured spells is in your spellbook"] end
 	return table.concat(known, ", ")

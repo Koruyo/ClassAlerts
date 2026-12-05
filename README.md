@@ -34,8 +34,9 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   - **Buffs from others**: Innervate, Power Infusion, Blessing of Protection, Blessing of Freedom
 - **Your own alerts** for any buff, debuff or spell: "is active", "is missing", "from X stacks"
   or "spell ready".
-- **Cooldown bar** with the cooldowns of your class and race; for shamans also the totem bar
-  with the active totems.
+- **Cooldown bar** with the cooldowns of your class and race, your trinkets, potions and
+  healthstone, for warlocks the soulstone and the Soul Shard count; for shamans also the
+  totem bar with the active totems.
 - **Supply warnings** with their own sounds: water, food, potions, bandages, ammunition, soul
   shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
   and up to six supplies of your own.

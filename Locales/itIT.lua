@@ -1191,3 +1191,10 @@ L["Show the time while the soulstone lasts"] = "Mostra il tempo finché dura la 
 L["Shows the graphic with the time left for the 30 minutes after you placed a soulstone."] = "Mostra la grafica con il tempo rimanente per i 30 minuti dopo aver applicato una Pietra dell'Anima."
 L["Remind me in a group when the time is over"] = "Ricordamelo in gruppo quando il tempo è scaduto"
 L["Shows the graphic without a number while you are in a group and no soulstone of yours is running."] = "Mostra la grafica senza numero finché sei in gruppo e nessuna tua Pietra dell'Anima è attiva."
+
+-- 0.6.0: trinkets, potions, healthstone, soulstone and soul shards in the cooldown bar
+L["Trinket 1"] = "Monile 1"
+L["Trinket 2"] = "Monile 2"
+L["Healing potion"] = "Pozione di cura"
+L["Mana potion"] = "Pozione di mana"
+L["Not there right now. It appears in the bar as soon as you wear or carry it."] = "Al momento non c'è. Appare nella barra non appena lo indossi o lo hai nelle borse."

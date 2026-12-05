@@ -1201,3 +1201,10 @@ L["Show the time while the soulstone lasts"] = "Показывать время,
 L["Shows the graphic with the time left for the 30 minutes after you placed a soulstone."] = "Показывает изображение с оставшимся временем в течение 30 минут после наложения камня души."
 L["Remind me in a group when the time is over"] = "Напоминать в группе, когда время истекло"
 L["Shows the graphic without a number while you are in a group and no soulstone of yours is running."] = "Показывает изображение без числа, пока вы в группе и ваш камень души не действует."
+
+-- 0.6.0: trinkets, potions, healthstone, soulstone and soul shards in the cooldown bar
+L["Trinket 1"] = "Аксессуар 1"
+L["Trinket 2"] = "Аксессуар 2"
+L["Healing potion"] = "Лечебное зелье"
+L["Mana potion"] = "Зелье маны"
+L["Not there right now. It appears in the bar as soon as you wear or carry it."] = "Сейчас отсутствует. Появится на панели, как только вы наденете предмет или положите его в сумки."

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+- The cooldown bar of every class now also shows items: both trinkets (if they have a use
+  effect), the strongest healing potion and mana potion in your bags with their number, the
+  healthstone, and for warlocks the soulstone and the number of Soul Shards. Each shows its
+  cooldown like a spell. An item only takes a place while it is there (worn or in the bags);
+  the soulstone stays while its 30 minutes run
+- The items are part of the preset of every class and are picked like spells on the bar page:
+  click to add or remove, right-click to move forward. Bars set up before get them appended
+  once; a bar you emptied stays empty
+- Warlock: because shards and soulstone now stand in the bar, the shard counter next to the
+  character starts switched off and the soulstone alert only reminds by default. Whoever
+  already used 0.5.0 keeps their settings
+
 ## 0.5.0
 - Stack alerts for other classes, built like Maelstrom Weapon: the graphic builds up with every
   stack and is complete at the set number. New: Winter's Chill of the mage (five stacks on the

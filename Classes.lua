@@ -237,7 +237,7 @@ end
 local function counter(class, key, source, o)
 	local d = baseDefaults(o, "lowLeft")
 	if source == "soulstone" then
-		d.timer = true -- die laufende Zeit zeigen
+		d.timer = false -- die laufende Zeit zeigen (ab Werk aus: Sie steht in der Abklingzeit-Leiste)
 		d.remind = true -- nach Ablauf in einer Gruppe erinnern
 	end
 	local def = add(class, key, "count", o, d, fixedTitle(o.title), "buffs")
@@ -427,7 +427,9 @@ missing("WARLOCK", "wlk_corruption", { ids = { 172, 6222, 6223, 7648, 11671, 116
 missing("WARLOCK", "wlk_immolate", { ids = { 348, 707, 1094, 2941, 11665, 11667, 11668, 25309 }, names = { "Immolate", "Feuerbrand" }, target = true, mine = true, slot = "below", off = true, minHealth = 30, reach = true, sound = "flame_ignite.ogg" })
 active("WARLOCK", "wlk_nightfall", { ids = { 17941 }, names = { "Shadow Trance", "Schattentrance" }, slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
 active("WARLOCK", "wlk_decimation", { ids = { 440873 }, names = { "Decimation" }, slot = "above", size = 120, sound = "fel_burst.ogg" })
-counter("WARLOCK", "wlk_shards", "shards", { title = L["Soul Shards"], known = false, minLevel = 10, slot = "lowLeft", size = 64, sound = "gong.ogg" })
+-- Beide stehen seit 0.6 auch in der Abklingzeit-Leiste. Der Zähler neben dem Charakter ist deshalb ab Werk aus,
+-- der Seelenstein-Alarm erinnert ab Werk nur noch.
+counter("WARLOCK", "wlk_shards", "shards", { title = L["Soul Shards"], known = false, minLevel = 10, off = true, slot = "lowLeft", size = 64, sound = "gong.ogg" })
 counter("WARLOCK", "wlk_soulstone", "soulstone", { title = L["Soulstone"], book = true, slot = "lowRight", size = 64, sound = "gong.ogg",
 	ids = { 693, 20752, 20755, 20756, 20757 }, names = { "Create Soulstone", "Seelenstein herstellen" },
 	useIDs = { 20707, 20762, 20763, 20764, 20765 }, useNames = { "Soulstone Resurrection", "Seelenstein-Auferstehung" } })

@@ -52,8 +52,10 @@ fits your character.
   supplies of your own. Drinks, potions and food count what suits your level. Per supply:
   threshold, how often the sound comes, in or out of combat, in or out of instances,
   specialization.
-- **Cooldown bar** with the cooldowns of your class and race, freely chosen. Shamans also get
-  the totem bar with their active totems.
+- **Cooldown bar** with the cooldowns of your class and race, freely chosen, plus your
+  trinkets, the best healing and mana potion in your bags with their number and the
+  healthstone. Warlocks also get the soulstone and the Soul Shard count there. Shamans also
+  get the totem bar with their active totems.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
 - **743 graphics** made for this addon: 289 painted ones, 233 in the style of WoW ability
@@ -160,8 +162,9 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   Hexenmeister und Druide, je nach Talentbaum; dazu Rassenfähigkeiten und Buffs von anderen
   (Anregen, Seele der Macht, Segen des Schutzes, Segen der Freiheit).
 - Eigene Alarme für beliebige Buffs, Debuffs und Zauber.
-- Abklingzeit-Leiste mit den Abklingzeiten deiner Klasse und deines Volks, für Schamanen auch
-  die Totem-Leiste.
+- Abklingzeit-Leiste mit den Abklingzeiten deiner Klasse und deines Volks, dazu Schmuckstücke,
+  Tränke und Gesundheitsstein, für Hexenmeister Seelenstein und Splitterzahl, für Schamanen
+  auch die Totem-Leiste.
 - Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Essen, Tränke, Munition,
   Seelensplitter, Reagenzien, Ankh, Totems, Wetzsteine oder die Haltbarkeit knapp werden, dazu
   bis zu sechs eigene Vorräte.

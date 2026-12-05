@@ -1206,3 +1206,10 @@ L["Show the time while the soulstone lasts"] = "靈魂石持續期間顯示時�
 L["Shows the graphic with the time left for the 30 minutes after you placed a soulstone."] = "在你使用靈魂石後的30分鐘內顯示圖像和剩餘時間。"
 L["Remind me in a group when the time is over"] = "時間結束後在隊伍中提醒我"
 L["Shows the graphic without a number while you are in a group and no soulstone of yours is running."] = "當你在隊伍中且沒有你的靈魂石生效時，顯示不帶數字的圖像。"
+
+-- 0.6.0: trinkets, potions, healthstone, soulstone and soul shards in the cooldown bar
+L["Trinket 1"] = "飾品 1"
+L["Trinket 2"] = "飾品 2"
+L["Healing potion"] = "治療藥水"
+L["Mana potion"] = "法力藥水"
+L["Not there right now. It appears in the bar as soon as you wear or carry it."] = "目前沒有。穿戴或放進背包後就會出現在列上。"
