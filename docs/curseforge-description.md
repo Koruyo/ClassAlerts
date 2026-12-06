@@ -60,8 +60,8 @@ fits your character.
   get the totem bar with their active totems.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
-- **840 graphics** made for this addon: 310 painted ones, 254 in the style of WoW ability
-  icons, 200 plain ones and 76 pictures in parts that build up piece by piece with every
+- **888 graphics** made for this addon: 326 painted ones, 270 in the style of WoW ability
+  icons, 216 plain ones and 76 pictures in parts that build up piece by piece with every
   stack or combo point (Maelstrom Weapon, Winter's Chill, Eclipse, Unsealed Wrath). Every alert has a painted, a WoW-style and a plain picture to choose from, and
   can use the pictures of other classes too. Hover a picture in the browser to see it large.
   Place every alert in the center, as an arc, on both sides or all around your character, and
@@ -183,7 +183,7 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
   Einheitenfenstern liegen.
-- 840 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht, dazu Bilder in Teilen, die
+- 888 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht, dazu Bilder in Teilen, die
   sich Stapel für Stapel aufbauen (Waffe des Mahlstroms, Winterkälte, Finsternis, Combopunkte).
   47 eigene Klänge.
 - Hexenmeister: Zähler für Seelensplitter und die Zeit des Seelensteins.
