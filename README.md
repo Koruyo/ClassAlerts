@@ -50,7 +50,9 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
 - **Profiles and sharing**: save setups as profiles, export them as a short text, import the
-  settings of ShamanAlerts with one button. Importing never runs code.
+  shaman alerts and totem bar from ShamanAlerts with one button or with `/cla import shamanalerts`.
+  Both ask first and leave other classes, classless alerts, shared settings and supplies alone.
+  You can also paste a ShamanAlerts export. Importing never runs code.
 - **10 languages**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어,
   简体中文, 繁體中文.
 

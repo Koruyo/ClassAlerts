@@ -4874,17 +4874,21 @@ end
 -- Stellt die Liste der Alarme zusammen: erst die eingebauten, dann die eigenen.
 -- Bestehende Alarm-Objekte bleiben erhalten, damit ihre Anzeige weiterläuft.
 local alertPool = {}
-local function rebuildAlertList()
+local function rebuildAlertList(onlyShaman)
 	local byKey = {}
 	for index = #alerts, 1, -1 do
-		byKey[alerts[index].key] = alerts[index]
+		local old = alerts[index]
+		if not onlyShaman or db.alerts[old.key] == old.s then byKey[old.key] = old end
 		alerts[index] = nil
 	end
 	for key in pairs(alerts) do alerts[key] = nil end
 	local function add(def)
-		migrateSettings(def, db.alerts[def.key])
-		upgradeSettings(def, db.alerts[def.key])
-		db.alerts[def.key] = initSettings(def, db.alerts[def.key])
+		local stored = db.alerts[def.key]
+		if not onlyShaman or def.class == "SHAMAN" or type(stored) ~= "table" then
+			migrateSettings(def, stored)
+			upgradeSettings(def, stored)
+			db.alerts[def.key] = initSettings(def, stored)
+		end
 		-- Eingebaute Alarme behalten ihr Objekt, auch wenn ihre Klasse zwischendurch nicht gezeigt wurde.
 		local alert = byKey[def.key] or (not def.custom and alertPool[def.key]) or { key = def.key, soundRegs = {} }
 		if not def.custom then alertPool[def.key] = alert end
@@ -4901,9 +4905,11 @@ local function rebuildAlertList()
 	end
 	for _, spec in ipairs(db.custom) do add(customDef(spec)) end
 	-- Wer seine Lage mit einem anderen teilt, steht von Anfang an dort.
-	for _, alert in ipairs(alerts) do joinPlacement(alert) end
-	-- Ebenen lückenlos durchzählen (neue Alarme kommen nach hinten)
-	setLayerOrder(fullLayerOrder())
+	for _, alert in ipairs(alerts) do
+		if not onlyShaman or alert.def.class == "SHAMAN" then joinPlacement(alert) end
+	end
+	-- Beim Klassenimport die gespeicherten Ebenen der anderen Klassen nicht ändern.
+	if onlyShaman then applyLayers() else setLayerOrder(fullLayerOrder()) end
 end
 
 -- Stellt um, wessen Alarme das Optionsfenster zeigt (nil oder die eigene Klasse = die eigene).
@@ -5506,7 +5512,7 @@ local function createCustomAlert(title)
 	return alert
 end
 
-local function deleteCustomAlert(alert)
+local function deleteCustomAlert(alert, deferRebuild)
 	if not alert.def.custom then return false end
 	if state.moving == alert then setMoving(nil) end
 	disableCurrent(alert)
@@ -5524,7 +5530,7 @@ local function deleteCustomAlert(alert)
 		end
 	end
 	db.alerts[alert.key] = nil
-	rebuildAlertList()
+	if not deferRebuild then rebuildAlertList() end
 	return true
 end
 
@@ -6089,42 +6095,117 @@ local function cleanSettings(def, source)
 	return result
 end
 
--- Ersetzt alle Einstellungen durch den Stand aus "snapshot". Die Tabellen der
--- eingebauten Alarme bleiben dieselben, damit jeder Verweis gültig bleibt.
-function ns.applySnapshot(snapshot)
-	if inCombat() then return false, L["That does not work in combat. Please try again after combat."] end
-	if type(snapshot) ~= "table" or type(snapshot.alerts) ~= "table" then return false, L["There are no ClassAlerts settings in it."] end
-	setMoving(nil)
-	for index = #alerts, 1, -1 do
-		if alerts[index].def.custom then deleteCustomAlert(alerts[index]) end
-	end
+-- Plant den Import vor der ersten Änderung. Beim Ersetzen der Schamanen-Alarme
+-- bleiben fremde und klassenlose Alarme samt IDs unverändert.
+local function planShamanCustom(snapshot)
+	local used, reserved, mapped, entries, shaman = {}, {}, {}, {}, {}
+	local kept = 0
 	for _, def in ipairs(ALERT_DEFS) do
-		-- Alarme anderer Klassen haben hier nur Einstellungen, wenn sie schon einmal
-		-- geladen waren oder der Stand welche mitbringt.
-		local stored = db.alerts[def.key]
-		if stored == nil and type(snapshot.alerts[def.key]) == "table" then
-			stored = {}
-			db.alerts[def.key] = stored
-		end
-		if stored then
-			for key in pairs(stored) do stored[key] = nil end
-			for key, value in pairs(cleanSettings(def, snapshot.alerts[def.key])) do stored[key] = value end
+		used[def.key], shaman[def.key] = true, def.class == "SHAMAN"
+	end
+	for _, spec in ipairs(db.custom) do
+		if spec.class == "SHAMAN" then shaman[spec.key] = true
+		else used[spec.key], kept = true, kept + 1 end
+	end
+	-- Fremde Verweise nicht versehentlich auf neu vergebene Schlüssel lenken.
+	for key, saved in pairs(db.alerts) do
+		if not shaman[key] and type(saved) == "table" then
+			for _, field in ipairs({ "placeLike", "yieldTo", "behind" }) do
+				for ref in (type(saved[field]) == "string" and saved[field] or ""):gmatch("custom%d+") do
+					used[ref] = true
+				end
+			end
 		end
 	end
 	if type(snapshot.custom) == "table" then
 		for _, spec in ipairs(snapshot.custom) do
-			local valid = type(spec) == "table" and type(spec.key) == "string" and spec.key:find("^custom%d+$") and not db.alerts[spec.key]
-				and KIND_NAMES[spec.kind] and spec.kind ~= "weapon" and (spec.unit == "player" or spec.unit == "target")
-			if valid and #db.custom < 40 then
-				-- "customClass": Eigene Alarme aus ShamanAlerts kennen keine Klasse und gehören dem Schamanen.
-				local copy = { key = spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true, class = validClass(spec.class) or validClass(snapshot.customClass),
-					title = type(spec.title) == "string" and spec.title ~= "" and spec.title:sub(1, 60) or spec.key }
-				table.insert(db.custom, copy)
-				db.alerts[spec.key] = cleanSettings(customDef(copy), snapshot.alerts[spec.key])
+			if type(spec) == "table" and type(spec.key) == "string" and spec.key:find("^custom%d+$")
+				and not reserved[spec.key] and KIND_NAMES[spec.kind] and spec.kind ~= "weapon"
+				and (spec.unit == "player" or spec.unit == "target") then
+				reserved[spec.key] = true
+				entries[#entries + 1] = spec
 			end
 		end
 	end
-	if type(snapshot.font) == "table" then
+	if kept + #entries > 40 then return nil end
+	local nextID = 1
+	for _, spec in ipairs(entries) do
+		local key = spec.key
+		if used[key] then
+			repeat
+				key = "custom" .. nextID
+				nextID = nextID + 1
+			until not used[key] and not reserved[key]
+		end
+		mapped[spec.key], used[key] = key, true
+	end
+	return entries, mapped
+end
+
+-- Ersetzt alle Einstellungen durch den Stand aus "snapshot". Die Tabellen der
+-- eingebauten Alarme bleiben dieselben, damit jeder Verweis gültig bleibt.
+function ns.applySnapshot(snapshot, onlyShaman)
+	if inCombat() then return false, L["That does not work in combat. Please try again after combat."] end
+	if type(snapshot) ~= "table" or type(snapshot.alerts) ~= "table" then return false, L["There are no ClassAlerts settings in it."] end
+	local imported, remapped
+	if onlyShaman then
+		imported, remapped = planShamanCustom(snapshot)
+		if not imported then return false, L["Not enough room for the ShamanAlerts custom alerts (40 total). Nothing was imported."] end
+	end
+	local function settingsFor(def, source)
+		local settings = cleanSettings(def, source)
+		if onlyShaman then
+			for _, field in ipairs({ "placeLike", "yieldTo", "behind" }) do
+				if type(settings[field]) == "string" then
+					local keys = {}
+					for key in settings[field]:gmatch("[^,%s]+") do
+						local newKey = key
+						if key:match("^custom%d+$") then newKey = remapped[key] end
+						if newKey then keys[#keys + 1] = newKey end
+					end
+					settings[field] = table.concat(keys, ",")
+				end
+			end
+		end
+		return settings
+	end
+	setMoving(nil)
+	for index = #alerts, 1, -1 do
+		local alert = alerts[index]
+		if alert.def.custom and (not onlyShaman or alert.def.class == "SHAMAN") then
+			deleteCustomAlert(alert, onlyShaman)
+		end
+	end
+	for _, def in ipairs(ALERT_DEFS) do
+		-- Alarme anderer Klassen haben hier nur Einstellungen, wenn sie schon einmal
+		-- geladen waren oder der Stand welche mitbringt.
+		if not onlyShaman or def.class == "SHAMAN" then
+			local stored = db.alerts[def.key]
+			if stored == nil and type(snapshot.alerts[def.key]) == "table" then
+				stored = {}
+				db.alerts[def.key] = stored
+			end
+			if stored then
+				for key in pairs(stored) do stored[key] = nil end
+				for key, value in pairs(settingsFor(def, snapshot.alerts[def.key])) do stored[key] = value end
+			end
+		end
+	end
+	local custom = onlyShaman and imported or snapshot.custom
+	if type(custom) == "table" then
+		for _, spec in ipairs(custom) do
+			local valid = type(spec) == "table" and type(spec.key) == "string" and spec.key:find("^custom%d+$") and (onlyShaman or not db.alerts[spec.key])
+				and KIND_NAMES[spec.kind] and spec.kind ~= "weapon" and (spec.unit == "player" or spec.unit == "target")
+			if valid and #db.custom < 40 then
+				-- "customClass": Eigene Alarme aus ShamanAlerts kennen keine Klasse und gehören dem Schamanen.
+				local copy = { key = onlyShaman and remapped[spec.key] or spec.key, kind = spec.kind, unit = spec.unit, harmful = spec.harmful == true, mine = spec.mine == true, class = onlyShaman and "SHAMAN" or validClass(spec.class) or validClass(snapshot.customClass),
+					title = type(spec.title) == "string" and spec.title ~= "" and spec.title:sub(1, 60) or spec.key }
+				table.insert(db.custom, copy)
+				db.alerts[copy.key] = settingsFor(customDef(copy), snapshot.alerts[spec.key])
+			end
+		end
+	end
+	if not onlyShaman and type(snapshot.font) == "table" then
 		local font = snapshot.font
 		db.font.face = type(font.face) == "string" and font.face ~= "" and font.face or "auto"
 		db.font.outline = OUTLINE_NAMES[font.outline] and font.outline or "outline"
@@ -6132,10 +6213,12 @@ function ns.applySnapshot(snapshot)
 		db.font.hotkeySize = type(font.hotkeySize) == "number" and math.min(40, math.max(6, font.hotkeySize)) or db.font.timerSize
 	end
 	state.placement = nil -- die gemeinsame Lage richtet sich nach den neuen Werten
-	rebuildAlertList()
+	rebuildAlertList(onlyShaman)
 	if type(snapshot.totems) == "table" then
 		local owner = validClass(snapshot.class)
-		if owner and state.class and owner ~= state.class then
+		if onlyShaman and ns.Totems and ns.Totems.LoadShaman then
+			ns.Totems.LoadShaman(snapshot.totems)
+		elseif owner and state.class and owner ~= state.class then
 			-- Die Leiste einer anderen Klasse: nur ablegen, sie gilt beim nächsten Charakter dieser Klasse.
 			if owner == "SHAMAN" then
 				db.totems = copyTable(snapshot.totems)
@@ -6150,8 +6233,10 @@ function ns.applySnapshot(snapshot)
 	end
 	updateEngineSounds()
 	for _, alert in ipairs(alerts) do
-		alert.lastStacks, alert.castAt, alert.castTarget = nil, nil, nil
-		flushBuild(alert)
+		if not onlyShaman or alert.def.class == "SHAMAN" then
+			alert.lastStacks, alert.castAt, alert.castTarget = nil, nil, nil
+			flushBuild(alert)
+		end
 	end
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
 	if ns.RefreshOptions then ns.RefreshOptions(true) end

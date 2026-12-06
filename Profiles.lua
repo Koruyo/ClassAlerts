@@ -237,15 +237,17 @@ end
 
 -- Ein Export aus ShamanAlerts nennt keine Klasse, trägt aber die Alarme des
 -- Schamanen: Dann gehören Leiste und eigene Alarme dem Schamanen.
-local function fromShamanAlerts(snapshot)
-	return snapshot.class == nil and type(snapshot.alerts) == "table" and type(snapshot.alerts.maelstrom) == "table"
+function P.IsShamanExport(snapshot)
+	-- ClassAlerts schreibt eine Klasse; ShamanAlerts hat dieses Feld nicht.
+	return snapshot.class == nil and type(snapshot.alerts.maelstrom) == "table"
 end
 
 function P.Import(text)
 	local snapshot, problem = P.Read(text)
 	if not snapshot then return false, problem end
-	if fromShamanAlerts(snapshot) then snapshot.class, snapshot.customClass = "SHAMAN", "SHAMAN" end
-	local ok, reason = ns.applySnapshot(snapshot)
+	local shaman = P.IsShamanExport(snapshot)
+	if shaman then snapshot.class = "SHAMAN" end
+	local ok, reason = ns.applySnapshot(snapshot, shaman)
 	if not ok then return false, reason end
 	ns.db.profileName = nil
 	return true
@@ -269,31 +271,22 @@ function P.ShamanAlertsLoaded()
 	return type(source) == "table" and type(source.alerts) == "table"
 end
 
--- Übernimmt alles aus ShamanAlerts: Alarme, eigene Alarme, Totem-Leiste,
--- Schrift, Vorräte, die allgemeinen Einstellungen und die gespeicherten
--- Profile (gleichnamige eigene Profile bleiben). Ersetzt die jetzigen
--- Einstellungen der Schamanen-Alarme.
+-- Nur Schamanen-Alarme und deren Leiste ersetzen. Gemeinsame Einstellungen
+-- und Vorräte bleiben in ClassAlerts, gleichnamige Profile ebenso.
 function P.ImportShamanAlerts()
 	if not P.ShamanAlertsLoaded() then
 		return false, L["ShamanAlerts is not loaded. Switch on both addons for this character, or paste an export from ShamanAlerts (/sha export) into the field and click \"Import\"."]
 	end
 	local source = _G.ShamanAlertsDB
 	local snapshot = {
-		class = "SHAMAN", customClass = "SHAMAN",
-		alerts = deepCopy(source.alerts),
-		custom = deepCopy(type(source.custom) == "table" and source.custom or {}),
-		font = deepCopy(source.font),
-		totems = deepCopy(source.totems),
+		class = "SHAMAN",
+		alerts = source.alerts,
+		custom = source.custom,
+		totems = source.totems,
 	}
-	local ok, reason = ns.applySnapshot(snapshot)
+	local ok, reason = ns.applySnapshot(snapshot, true)
 	if not ok then return false, reason end
 	local db = ns.db
-	if type(source.fadeOut) == "number" and source.fadeOut >= 0 and source.fadeOut <= 15 then db.fadeOut = source.fadeOut end
-	if type(source.hotkeys) == "boolean" then db.hotkeys = source.hotkeys end
-	if ns.HOTKEY_PLACE_NAMES and ns.HOTKEY_PLACE_NAMES[source.hotkeyPlace] then db.hotkeyPlace = source.hotkeyPlace end
-	if ns.setStrata then ns.setStrata(source.strata) end
-	if ns.refreshHotkeys then pcall(ns.refreshHotkeys) end
-	if ns.Supplies and ns.Supplies.Load then ns.Supplies.Load(db, source.supplies) end
 	local taken = 0
 	if type(source.profiles) == "table" then
 		local db = ns.db
@@ -310,7 +303,17 @@ function P.ImportShamanAlerts()
 	end
 	db.profileName = nil
 	if ns.RefreshOptions then pcall(ns.RefreshOptions, true) end
-	return true, (L["Settings taken over from ShamanAlerts: alerts, own alerts, totem bar, font, supplies and %d profiles."]):format(taken)
+	return true, (L["ShamanAlerts imported: shaman alerts, totem bar and %d saved profiles."]):format(taken)
+end
+
+P.SHAMAN_CONFIRM = L["Replace the shaman alerts and totem bar with this ShamanAlerts setup? Other classes and supplies stay unchanged."]
+
+function P.RequestShamanImport(report)
+	if not P.ShamanAlertsLoaded() then return report(P.ImportShamanAlerts()) end
+	if not ns.ConfirmShamanImport then return end
+	ns.ConfirmShamanImport(P.SHAMAN_CONFIRM, function()
+		report(P.ImportShamanAlerts())
+	end)
 end
 
 -------------------------------------------------------------------------------
@@ -354,7 +357,9 @@ function P.Load(name)
 	name = cleanName(name)
 	local saved = store()[name]
 	if type(saved) ~= "table" then return false, (L["There is no profile \"%s\"."]):format(name) end
-	local ok, reason = ns.applySnapshot(saved)
+	-- Bereits früher übernommene ShamanAlerts-Profile tragen dieselbe Markierung.
+	local shaman = saved.class == "SHAMAN" and saved.customClass == "SHAMAN"
+	local ok, reason = ns.applySnapshot(saved, shaman)
 	if not ok then return false, reason end
 	ns.db.profileName = name
 	return true, (L["Profile \"%s\" loaded."]):format(name)
@@ -392,8 +397,7 @@ ns.commands.export = function() if ns.ShowOptionsPage then ns.ShowOptionsPage("p
 ns.commands.import = function(rest)
 	local what = tostring(rest or ""):lower():match("^%s*(%S*)")
 	if what == "shamanalerts" or what == "sha" then
-		local _, message = P.ImportShamanAlerts()
-		return ns.msg(message)
+		return P.RequestShamanImport(function(_, message) ns.msg(message) end)
 	end
 	if ns.ShowOptionsPage then ns.ShowOptionsPage("profiles") end
 end

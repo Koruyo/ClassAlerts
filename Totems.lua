@@ -1180,19 +1180,34 @@ function Totems.Rebind()
 	Totems.Apply()
 end
 
-function Totems.Load(values)
-	if not settings then return end
-	Totems.Edit(nil) -- ein Profil gilt der Leiste der gespielten Klasse
-	for key in pairs(settings) do settings[key] = nil end
+local function loadSettings(target, values, shamanSpells)
+	for key in pairs(target) do target[key] = nil end
 	for key, value in pairs(DEFAULTS) do
 		local wanted
 		if type(values) == "table" then wanted = values[key] end
-		if wanted ~= nil and type(wanted) == type(value) then settings[key] = wanted else settings[key] = value end
+		if wanted ~= nil and type(wanted) == type(value) then
+			target[key] = wanted
+		else
+			target[key] = key == "cdSpells" and shamanSpells or value
+		end
 	end
-	if not GROWTH_NAMES[settings.growth] then settings.growth = DEFAULTS.growth end
-	if not STYLE_NAMES[settings.style] then settings.style = DEFAULTS.style end
-	if not CD_SIDE_NAMES[settings.cdSide] then settings.cdSide = DEFAULTS.cdSide end
+	if not GROWTH_NAMES[target.growth] then target.growth = DEFAULTS.growth end
+	if not STYLE_NAMES[target.style] then target.style = DEFAULTS.style end
+	if not CD_SIDE_NAMES[target.cdSide] then target.cdSide = DEFAULTS.cdSide end
+end
+
+function Totems.Load(values)
+	if not settings then return end
+	Totems.Edit(nil) -- ein Profil gilt der Leiste der gespielten Klasse
+	loadSettings(settings, values)
 	Totems.Apply()
+end
+
+function Totems.LoadShaman(values)
+	if not database then return end
+	database.totems = type(database.totems) == "table" and database.totems or {}
+	loadSettings(database.totems, values, SHAMAN_SPELLS .. ", " .. table.concat(presetExtras("SHAMAN"), ", "))
+	if Totems.class == "SHAMAN" then Totems.Rebind() end
 end
 
 function Totems.Reset()
