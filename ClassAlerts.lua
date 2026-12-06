@@ -55,6 +55,7 @@ local function registerTextures(category, folder, prefix, entries, colored, blen
 	for _, entry in ipairs(entries) do
 		local key = prefix .. entry[1]:lower()
 		TEXTURES[key] = { name = entry[2], path = MEDIA .. folder .. "\\" .. entry[1] .. ".tga", colored = colored, blend = blend }
+		if entry[4] then TEXTURES[key].class = entry[4] end -- gehört zu den Zaubern dieser Klasse
 		if entry[3] then
 			TEXTURES[key].parts = entry[3]
 			TEXTURES[key].partPath = MEDIA .. folder .. "\\" .. entry[1] .. "_%d.tga"
@@ -381,14 +382,21 @@ registerTextures(TEXTURE_CATEGORIES[4], "Parts", "parts_", {
 	{ "stormcrest", L["Storm crest"], 5 },
 	{ "sockets", L["Storm sockets"], 5 },
 	-- Winterkälte (Magier), Finsternis (Druide), Unsealed Wrath (Paladin), Combopunkte
-	{ "frostshards", L["Ice shards"], 5 },
-	{ "frostcrystal", L["Ice crystal"], 5 },
-	{ "moonring", L["Moon ring"], 4 },
-	{ "moonphases", L["Moon phases"], 4 },
-	{ "lightwings", L["Hammer and wings"], 3 },
-	{ "lightseals", L["Seals of light"], 3 },
-	{ "comboblades", L["Daggers"], 5 },
-	{ "comboclaws", L["Claw slashes"], 5 },
+	{ "frostshards", L["Ice shards"], 5, "MAGE" },
+	{ "frostcrystal", L["Ice crystal"], 5, "MAGE" },
+	{ "moonring", L["Moon ring"], 4, "DRUID" },
+	{ "moonphases", L["Moon phases"], 4, "DRUID" },
+	{ "lightwings", L["Hammer and wings"], 3, "PALADIN" },
+	{ "lightseals", L["Seals of light"], 3, "PALADIN" },
+	{ "comboblades", L["Daggers"], 5, "ROGUE" },
+	{ "comboclaws", L["Claw slashes"], 5, "DRUID" },
+	-- 0.7: weitere Bilder je Klasse, nummeriert. Zur Wahl stehen bei einem Alarm nur die mit passender Teilezahl.
+	{ "frost1", L["Ice"] .. " 1", 5, "MAGE" }, { "frost2", L["Ice"] .. " 2", 5, "MAGE" }, { "frost3", L["Ice"] .. " 3", 5, "MAGE" }, { "frost4", L["Ice"] .. " 4", 5, "MAGE" }, { "frost5", L["Ice"] .. " 5", 5, "MAGE" }, { "frost6", L["Ice"] .. " 6", 5, "MAGE" },
+	{ "fingers1", L["Ice pair"] .. " 1", 2, "MAGE" }, { "fingers2", L["Ice pair"] .. " 2", 2, "MAGE" }, { "fingers3", L["Ice pair"] .. " 3", 2, "MAGE" }, { "fingers4", L["Ice pair"] .. " 4", 2, "MAGE" },
+	{ "moon1", L["Moon"] .. " 1", 4, "DRUID" }, { "moon2", L["Moon"] .. " 2", 4, "DRUID" }, { "moon3", L["Moon"] .. " 3", 4, "DRUID" }, { "moon4", L["Moon"] .. " 4", 4, "DRUID" }, { "moon5", L["Moon"] .. " 5", 4, "DRUID" }, { "moon6", L["Moon"] .. " 6", 4, "DRUID" },
+	{ "light1", L["Light"] .. " 1", 3, "PALADIN" }, { "light2", L["Light"] .. " 2", 3, "PALADIN" }, { "light3", L["Light"] .. " 3", 3, "PALADIN" }, { "light4", L["Light"] .. " 4", 3, "PALADIN" }, { "light5", L["Light"] .. " 5", 3, "PALADIN" }, { "light6", L["Light"] .. " 6", 3, "PALADIN" },
+	{ "rogue1", L["Blades"] .. " 1", 5, "ROGUE" }, { "rogue2", L["Blades"] .. " 2", 5, "ROGUE" }, { "rogue3", L["Blades"] .. " 3", 5, "ROGUE" }, { "rogue4", L["Blades"] .. " 4", 5, "ROGUE" }, { "rogue5", L["Blades"] .. " 5", 5, "ROGUE" }, { "rogue6", L["Blades"] .. " 6", 5, "ROGUE" },
+	{ "cat1", L["Claws"] .. " 1", 5, "DRUID" }, { "cat2", L["Claws"] .. " 2", 5, "DRUID" }, { "cat3", L["Claws"] .. " 3", 5, "DRUID" }, { "cat4", L["Claws"] .. " 4", 5, "DRUID" }, { "cat5", L["Claws"] .. " 5", 5, "DRUID" }, { "cat6", L["Claws"] .. " 6", 5, "DRUID" },
 }, true, "BLEND")
 
 local DEFAULT_SOUND = MEDIA .. "alert.ogg"
@@ -492,6 +500,7 @@ local ALERT_DEFS = {
 		class = "SHAMAN",
 		title = L["Maelstrom Weapon"],
 		kind = "stacks",
+		maxStacks = 5, -- so viele Teile muss ein Bild in Teilen haben, um hier zur Wahl zu stehen
 		unit = "player",
 		filter = "HELPFUL",
 		learnNames = { "Maelstrom Weapon", "Waffe des Mahlstroms" },
@@ -1351,7 +1360,8 @@ do
 			for _, style in ipairs(STYLES) do
 				if art[style[1]] and art[style[1]][def.art] then
 					registerTextures(style[3], style[1], style[2], { { def.art, def.artName or def.noteName } }, true, "BLEND")
-					TEXTURES[style[2] .. def.art].class = def.class or "RACE" -- Volksfähigkeiten: eigene Gruppe im Bild-Browser
+					-- Volksfähigkeiten: eigene Gruppe im Bild-Browser. Die Bilder des Schamanen sind die allgemeinen, wie seine übrigen.
+					if def.class ~= "SHAMAN" then TEXTURES[style[2] .. def.art].class = def.class or "RACE" end
 				end
 			end
 		end
@@ -1362,6 +1372,8 @@ do
 		end
 		-- Stapel und Combopunkte bauen sich ab Werk aus einem Bild in Teilen auf.
 		if def.parts and TEXTURES[def.parts] then picture = def.parts end
+		-- Totem-Alarme zeigen das Totem ihres Elements, ein Bild, das es schon gibt.
+		if def.picture and TEXTURES[def.picture] then picture = def.picture end
 		if picture then
 			def.defaults.texture = picture
 		else
@@ -1439,10 +1451,10 @@ local CUSTOM_DEFAULTS = {
 
 local CUSTOM_KINDS = { "active", "missing", "stacks", "ready" }
 local KIND_NAMES = { active = L["Is active"], missing = L["Missing"], stacks = L["From X stacks"], ready = L["Spell ready"], weapon = L["Weapon"], pet = L["Pet"],
-	combo = L["Combo points"], count = L["Counter"] }
+	combo = L["Combo points"], count = L["Counter"], totem = L["Totem"] }
 
 -- Alarme, die das Addon mit eigenen Frames zeigt und selbst ein- und ausblendet
-local PLAIN_KINDS = { weapon = true, ready = true, pet = true, combo = true, count = true }
+local PLAIN_KINDS = { weapon = true, ready = true, pet = true, combo = true, count = true, totem = true }
 
 -- Welche Auren zählen: eigene Buffs, alle Debuffs oder nur die selbst gewirkten
 local function customFilter(spec)
@@ -4204,6 +4216,9 @@ local function updateAlert(alert)
 			own = alert.weaponMissing == true and not ns.weaponCovered(alert)
 		elseif kind == "pet" then
 			own = state.petMissing == true
+		elseif kind == "totem" then
+			-- kein Totem dieses Elements steht; verrät das Spiel es nicht, bleibt der Alarm still
+			own = ns.Totems ~= nil and ns.Totems.IsActive(alert.def.element) == false
 		elseif kind == "combo" then
 			own = ns.updateCombo(alert)
 		elseif kind == "count" then
@@ -4530,7 +4545,7 @@ end
 -- sehen ist, entscheidet im Kampf das Spiel und verrät es nicht.
 -------------------------------------------------------------------------------
 
-local OVERLAP_KINDS = { ready = true, weapon = true, pet = true, count = true }
+local OVERLAP_KINDS = { ready = true, weapon = true, pet = true, count = true, totem = true }
 local OVERLAP_FLOOR = 0.15 -- ganz verschwinden soll nichts
 local OVERLAP_NEAR = 0.6 -- Mitten näher als dieser Anteil der beiden Halbmesser: überdeckt
 
@@ -4668,7 +4683,7 @@ function Build(alert)
 		if not ensureContainerSupport() then return false end
 	end
 
-	local ok, err = pcall(kind == "ready" and buildReady or (kind == "weapon" or kind == "pet") and buildPlain or kind == "combo" and ns.buildCombo
+	local ok, err = pcall(kind == "ready" and buildReady or (kind == "weapon" or kind == "pet" or kind == "totem") and buildPlain or kind == "combo" and ns.buildCombo
 		or kind == "count" and ns.buildCount or kind == "stacks" and buildStacks or buildPresence, alert)
 	if not ok then
 		alert.initError = tostring(err)
@@ -5104,7 +5119,7 @@ local function soundModes(alert)
 	if kind == "stacks" then return { "off", "stack" } end
 	if kind == "active" then return { "off", "added", "removed" } end
 	if kind == "ready" or kind == "combo" then return { "off", "added" } end
-	if kind == "count" and alert.def.counter ~= "soulstone" then return { "off" } end
+	if (kind == "count" and alert.def.counter ~= "soulstone") or kind == "totem" then return { "off" } end
 	return { "off", "removed" }
 end
 

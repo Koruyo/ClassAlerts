@@ -217,6 +217,7 @@ local function stacks(class, key, o)
 	local def = add(class, key, "stacks", o, d, title, o.group or (o.target and "target") or "attacks")
 	def.filter = o.target and "HARMFUL|PLAYER" or "HELPFUL"
 	def.parts = o.parts
+	def.maxStacks = o.stacks -- nur Bilder mit so vielen Teilen stehen zur Wahl
 	def.stackRevision = 1 -- bis 0.4 waren drei dieser Alarme gewöhnliche "ist aktiv"-Alarme
 	return def
 end
@@ -229,6 +230,7 @@ local function combo(class, key, o)
 	d.threshold = 5
 	local def = add(class, key, "combo", o, d, fixedTitle(L["Combo points"]), "attacks")
 	def.parts = o.parts
+	def.maxStacks = 5
 	return def
 end
 
@@ -468,6 +470,44 @@ ready("DRUID", "dru_wildgrowth", { ids = { 408120 }, names = { "Wild Growth", "W
 ready("DRUID", "dru_primalbite", { ids = { 407995 }, names = { "Primal Bite" }, strict = true, range = true, off = true, slot = "below", sound = "beast_growl.ogg" })
 ready("DRUID", "dru_shiftingpower", { ids = { 1322605 }, names = { "Shifting Power" }, cd = true, usable = false, needTarget = false, off = true, slot = "low", sound = "nature_bloom.ogg" })
 ready("DRUID", "dru_barkskin", { ids = { 22812 }, names = { "Barkskin", "Baumrinde" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "nature_bloom.ogg" })
+
+-------------------------------------------------------------------------------
+-- Schamane: Ergänzungen. Seine übrigen Alarme stehen aus der Zeit von
+-- ShamanAlerts in ClassAlerts.lua. Alle hier starten ausgeschaltet.
+-------------------------------------------------------------------------------
+
+ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "power_surge.ogg" })
+ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, off = true, slot = "below", sound = "thunder.ogg" })
+-- Totem der Erdung, sobald das Ziel einen Zauber wirkt: Das Totem fängt ihn ab.
+ready("SHAMAN", "sha_grounding", { ids = { 8177 }, names = { "Grounding Totem", "Totem der Erdung" }, casting = true, usable = false, off = true, slot = "above", size = 120, pulse = true, sound = "totem_drum.ogg" })
+active("SHAMAN", "sha_devastation", { ids = { 30165, 29177, 29178 }, names = { "Elemental Devastation", "Elementare Verwüstung" }, off = true, slot = "lowRight", sound = "fire_whoosh.ogg" })
+do
+	-- Gift oder Krankheit auf dem Schamanen, die er selbst heilen kann. Welche Debuffs
+	-- zählen, entscheidet das Spiel über den Filter, auch im Kampf (wie bei Reinigen).
+	local def = active("SHAMAN", "sha_cleanse", { ids = { 526, 2870 }, names = { "Cure Poison", "Vergiftung heilen", "Cure Disease", "Krankheit heilen" },
+		title = L["Poison or disease on you"], known = true, book = true, timer = false, off = true, group = "buffs", slot = "higher", sound = "spell_break.ogg" })
+	def.filter = "HARMFUL|RAID_PLAYER_DISPELLABLE"
+	def.anyAura = true
+end
+-- Kein Totem eines Elements steht: je Element ein Alarm, nur im Kampf.
+do
+	local ELEMENTS = {
+		{ "sha_totemfire", L["Fire totem"], "art_totem_fire", 10 },
+		{ "sha_totemearth", L["Earth totem"], "art_totem_earth", 4 },
+		{ "sha_totemwater", L["Water totem"], "art_totem_water", 20 },
+		{ "sha_totemair", L["Air totem"], "art_totem_air", 30 },
+	}
+	for element, entry in ipairs(ELEMENTS) do
+		local o = { known = false, off = true, combat = true, minLevel = entry[4], slot = "low", size = 64 }
+		local d = baseDefaults(o, "low")
+		d.x = (element - 2.5) * 72
+		d.distance = 300
+		local def = add("SHAMAN", entry[1], "totem", o, d, fixedTitle(L["%s missing"]:format(entry[2])), "buffs")
+		def.element = element -- 1 Feuer, 2 Erde, 3 Wasser, 4 Luft: die Plätze der Totem-Leiste
+		def.picture = entry[3]
+		def.elementName = entry[2]
+	end
+end
 
 -------------------------------------------------------------------------------
 -- Volksfähigkeiten: ohne Klasse, also für jede. Wer das Volk nicht spielt, kennt

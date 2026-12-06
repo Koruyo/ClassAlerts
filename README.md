@@ -40,7 +40,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 - **Supply warnings** with their own sounds: water, food, potions, bandages, ammunition, soul
   shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
   and up to six supplies of your own.
-- **743 graphics made for this addon** in three styles (painted, WoW ability icon style,
+- **840 graphics made for this addon** in three styles (painted, WoW ability icon style,
   plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.

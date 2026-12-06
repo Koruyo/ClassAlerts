@@ -373,15 +373,28 @@ end
 
 -- Alle Kategorien des Bild-Browsers: die eigenen und zuletzt die anderer Addons.
 local classCategories
+-- Bei einem Stapel-Alarm und bei Combopunkten passen nur Bilder mit genau so
+-- vielen Teilen, wie der Zauber Stapel hat: Ein Bild in fünf Teilen ergäbe bei
+-- zwei Aufladungen keinen sauberen Aufbau.
+local function wantedParts()
+	local def = selected and selected.def
+	if def and (def.kind == "stacks" or def.kind == "combo") then return def.maxStacks end
+	return nil
+end
+
 local function textureCategories()
 	local class = viewClass()
-	if not classCategories or classCategories.class ~= class then
-		classCategories = { class = class }
+	local parts = wantedParts()
+	if not classCategories or classCategories.class ~= class or classCategories.parts ~= parts then
+		classCategories = { class = class, parts = parts }
 		for index, category in ipairs(ns.TEXTURE_CATEGORIES) do
 			local own, general, others = {}, {}, {}
 			for _, key in ipairs(category.keys) do
 				local owner = ns.TEXTURES[key] and ns.TEXTURES[key].class
-				if owner == nil then
+				local pieces = ns.TEXTURES[key] and ns.TEXTURES[key].parts
+				if parts and pieces and pieces ~= parts then
+					-- passt nicht zur Stapelzahl dieses Alarms
+				elseif owner == nil then
 					general[#general + 1] = key
 				elseif class == nil or owner == class then
 					own[#own + 1] = key
@@ -760,6 +773,7 @@ local DESCRIPTIONS = {
 	watershield = L["Warns in combat while Water Shield is missing, even if another shield is active. By default only for Restoration."],
 	riptide = L["Appears as soon as Riptide is ready. Switched off by default."],
 	flametongue = L["Warns while your main hand does not carry Flametongue Weapon. By default only for Restoration."],
+	sha_cleanse = L["Shows while you carry a poison or a disease that you can cure yourself. The game decides which ones count, in combat too."],
 	purge = L["Shows while your target carries a buff that you can remove with Purge, for example a magic shield or a heal over time. The game decides which buffs count, in combat too."],
 	totemrange = L["Shows in combat when you have walked out of range of your own totems: a totem that gives a buff is standing, but its buff is gone. Totems without a buff (Searing, Tremor, Windfury ...) do not count."],
 	innervate = L["Shows while a druid's Innervate is on you, with a sound when it arrives: your mana comes back much faster for 20 seconds."],
@@ -796,6 +810,9 @@ local function describe(alert)
 	elseif kind == "stacks" then
 		text = def.unit == "target" and L["%s: builds up with every stack on your target and is complete at the set number."]
 			or L["%s: builds up with every stack and is complete at the set number."]
+	elseif kind == "totem" then
+		text = L["%s: warns in combat while none of your totems of this element is standing."]
+		return (text:gsub("%%s", ((def.elementName or def.noteName):gsub("%%", "%%%%"))))
 	elseif kind == "combo" then
 		return L["Shows the combo points on your target. A picture in parts builds up point by point and is complete at the set number."]
 	elseif kind == "count" then
@@ -2133,9 +2150,11 @@ local function createFrame()
 	local auraToggle = {}
 	auraToggle.Refresh = function()
 		local kind = selected.def.kind
-		local usesAura = kind ~= "weapon" and kind ~= "pet" and kind ~= "combo" and kind ~= "count" and not selected.def.anyAura
+		local usesAura = kind ~= "weapon" and kind ~= "pet" and kind ~= "combo" and kind ~= "count" and kind ~= "totem" and not selected.def.anyAura
 		for _, region in ipairs(auraSection) do region:SetShown(usesAura) end
-		auraNote:SetText(selected.def.anyAura and L["The game itself shows every buff on the target that you can purge. This alert needs no aura ID."]
+		auraNote:SetText(selected.def.anyAura and selected.def.unit ~= "target" and L["The game itself picks every poison and disease on you that you can cure. This alert needs no aura ID."]
+			or kind == "totem" and L["This alert checks your totems directly and needs no aura."]
+			or selected.def.anyAura and L["The game itself shows every buff on the target that you can purge. This alert needs no aura ID."]
 			or kind == "pet" and L["This alert checks directly whether your pet is there and needs no aura."]
 			or kind == "combo" and L["This alert reads the combo points directly and needs no aura."]
 			or kind == "count" and L["This alert counts by itself and needs no aura."]
@@ -2753,7 +2772,25 @@ local function createFrame()
 	end
 	supplyFlag(L["Play the sound"], "sound", 0, -532, L["Switches the sounds of all supply warnings on or off."])
 	supplyFlag(L["Pulse"], "pulse", 250, -532, L["Warnings pulse gently. Hints about a weaker kind never pulse."])
-	supplyFlag(L["Show the item's icon"], "icons", 500, -532, L["The icon of the item from the game stands in front of the text."])
+	-- Was vor dem Text steht: ein gemaltes Bild in einem von drei Stilen, das Symbol des Gegenstands oder nichts
+	local artButton = tip(addButton(supply, "", 216, 500, -532, function()
+		local order = S.ART_ORDER
+		local index = 1
+		for position, key in ipairs(order) do
+			if key == S.ArtChoice() then index = position end
+		end
+		S.SetArtChoice(order[index % #order + 1])
+		ns.RefreshOptions()
+	end), L["What stands in front of the text: a picture made for the addon in one of three styles, the icon of the item from the game, or nothing. A supply of your own always shows the icon of its item."], L["Picture"])
+	artButton.Refresh = function(self) self:SetText(L["Picture"] .. ": " .. S.ART_NAMES[S.ArtChoice()]) end
+	artButton.supplyArt = true
+	widgets[#widgets + 1] = artButton
+	addDropdown(artButton, choicesOf(S.ART_ORDER, S.ART_NAMES),
+		function() return S.ArtChoice() end,
+		function(key)
+			S.SetArtChoice(key)
+			ns.RefreshOptions()
+		end)
 	addSlider(supply, "SupplySize", L["Text size"], 4, -580, 24, 96, 2,
 		function(value) return ("%d"):format(value) end,
 		function() return S.settings.size end,
@@ -3129,13 +3166,33 @@ function createTotemFrame(parent)
 		function(value) return value < 6 and L["automatic"] or ("%d"):format(value) end,
 		function() return t().hotkeySize or 0 end,
 		function(value) t().hotkeySize = value < 6 and 0 or value end)
+	-- Reihen: wie viele Symbole nebeneinander stehen, ihr Abstand, Gegenstände in eigener Reihe
+	local perRowSlider = tip(addSlider(window, "TotemCdPerRow", L["Icons per row"], COLUMN + 4, -258, 0, 12, 1,
+		function(value) return value < 1 and L["all in one"] or ("%d"):format(value) end,
+		function() return t().cdPerRow or 0 end,
+		function(value) t().cdPerRow = value end),
+		L["After this many icons a new row begins. \"All in one\" keeps a single row. Every row is centred by itself."])
+	perRowSlider:SetWidth(150)
+	local gapSlider = tip(addSlider(window, "TotemCdGap", L["Spacing of the icons"], COLUMN + 166, -258, 0, 20, 1,
+		function(value) return ("%d"):format(value) end,
+		function() return t().cdGap or 4 end,
+		function(value) t().cdGap = value end),
+		L["The distance between the icons and between the rows."])
+	gapSlider:SetWidth(150)
+	local itemRowCheck = tip(addCheck(window, L["Items in a row of their own"], COLUMN, -280,
+		function() return t().cdItemRow end,
+		function(value)
+			t().cdItemRow = value
+			totems.Apply()
+			ns.RefreshTotemOptions()
+		end), L["Trinkets, potions and stones begin a new row behind the spells."])
 
 	-- Die Zauber der Leiste als Symbole zum Anklicken. Die hellen stehen in der
 	-- Leiste, in ihrer Reihenfolge; die blassen dahinter bietet die Klasse noch an.
 	local PICK, PICK_GAP, PICK_COLUMNS = 30, 5, 9
-	local spellsLabel = addText(window, L["Spells in the bar: click to add or remove, right-click to move forward."], nil, COLUMN + 2, -244, 316)
+	local spellsLabel = addText(window, L["Spells in the bar: click to add or remove, right-click to move forward."], nil, COLUMN + 2, -314, 316)
 	local picker = CreateFrame("Frame", nil, window)
-	picker:SetPoint("TOPLEFT", window, "TOPLEFT", COLUMN + 4, -276)
+	picker:SetPoint("TOPLEFT", window, "TOPLEFT", COLUMN + 4, -346)
 	picker:SetSize(316, PICK)
 	picker.buttons = {}
 	local function showPick(self)
@@ -3266,8 +3323,11 @@ function createTotemFrame(parent)
 			move(keyCheck, COLUMN, -82)
 			move(cdSizeSlider, COLUMN + 4, -166)
 			move(keySizeSlider, COLUMN + 4, -212)
-			move(spellsLabel, COLUMN + 2, -244)
-			move(picker, COLUMN + 4, -276)
+			move(perRowSlider, COLUMN + 4, -258)
+			move(gapSlider, COLUMN + 166, -258)
+			move(itemRowCheck, COLUMN, -280)
+			move(spellsLabel, COLUMN + 2, -314)
+			move(picker, COLUMN + 4, -346)
 		else
 			move(alphaSlider, 20, -100)
 			move(lockCheck, 16, -136)
@@ -3276,8 +3336,11 @@ function createTotemFrame(parent)
 			move(keyCheck, COLUMN, -58)
 			move(cdSizeSlider, COLUMN + 4, -110)
 			move(keySizeSlider, COLUMN + 4, -156)
-			move(spellsLabel, COLUMN + 2, -188)
-			move(picker, COLUMN + 4, -220)
+			move(perRowSlider, COLUMN + 4, -202)
+			move(gapSlider, COLUMN + 166, -202)
+			move(itemRowCheck, COLUMN, -224)
+			move(spellsLabel, COLUMN + 2, -258)
+			move(picker, COLUMN + 4, -290)
 		end
 		barTitle:SetText(withTotems and L["Totem bar"] or L["Cooldown bar"])
 		showCheck.label:SetText(withTotems and L["Show totem bar"] or L["Show cooldown bar"])

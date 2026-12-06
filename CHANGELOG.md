@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0
+- Rows in the cooldown bar: set how many icons stand in one row; after that a new row begins,
+  each row centred by itself. The spacing between icons and rows can be set as well, and items
+  (trinkets, potions, stones) can start a row of their own behind the spells. All three are
+  on the bar page next to the size settings. By default everything stays in one row as before
+- Shaman: nine more alerts, all switched off until you want them. Lightning Mastery ready,
+  Chain Lightning ready, Grounding Totem as soon as your target casts, Elemental Devastation
+  active, "poison or disease on you" (the game picks what you can cure), and one alert per
+  element that warns in combat while no fire, earth, water or air totem is standing. War Stomp
+  against casts was already there for tauren of every class
+- 34 more pictures in parts for the other classes: six each for Winter's Chill, Eclipse,
+  Unsealed Wrath and the combo points of rogue and druid, four in two parts for Fingers of
+  Frost. They are listed with the pictures of their class
+- For a stack alert the picture browser only offers pictures in parts with exactly as many
+  parts as the spell has stacks: five for Maelstrom Weapon, Winter's Chill and combo points,
+  four for Eclipse, three for Unsealed Wrath, two for Fingers of Frost
+- Supply warnings show a picture made for the addon instead of the item icon: water, food,
+  potions, bandages, ankh, totems, hearthstone, repair, bags, weapon stones, ammunition,
+  reagents, healthstone and Soul Shards, each in WoW style, painted and plain. The supplies page
+  has a list for it: one of the three styles, the icon of the item as before, or no picture.
+  Supplies of your own keep the icon of their item
+
 ## 0.6.1
 - Your own sound files: the sound tab of every alert and the supplies page have a field for a
   custom sound. Type the path of an OGG or MP3 file (for example

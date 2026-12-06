@@ -1213,3 +1213,29 @@ L["Not there right now. It appears in the bar as soon as you wear or carry it."]
 L["Custom sound"] = "自定义声音"
 L["Custom sound (path or file ID, Enter applies):"] = "自定义声音（路径或文件ID，按回车应用）："
 L["Type the path of your own sound file, for example Interface\\AddOns\\MySounds\\ding.ogg, or a file ID of the game. Put the file (OGG or MP3) into a folder of its own inside Interface\\AddOns, not into the folder of this addon, and restart the game once. The sound plays right away: if you hear nothing, the game did not find the file."] = "输入你自己的声音文件路径，例如 Interface\\AddOns\\MySounds\\ding.ogg，或者游戏的文件ID。把文件（OGG 或 MP3）放进 Interface\\AddOns 下单独的文件夹，不要放进本插件的文件夹，然后重启一次游戏。声音会立刻播放：如果什么都听不到，说明游戏没有找到该文件。"
+
+-- 0.7.0: rows in the cooldown bar
+L["Icons per row"] = "每行图标数"
+L["all in one"] = "全部一行"
+L["After this many icons a new row begins. \"All in one\" keeps a single row. Every row is centred by itself."] = "达到这个数量后另起一行。\"全部一行\"只保留一行。每一行各自居中。"
+L["Spacing of the icons"] = "图标间距"
+L["The distance between the icons and between the rows."] = "图标之间以及各行之间的距离。"
+L["Items in a row of their own"] = "物品单独一行"
+L["Trinkets, potions and stones begin a new row behind the spells."] = "饰品、药水和石头在法术之后另起一行。"
+
+-- 0.7.0: more shaman alerts, totem alerts, more pictures in parts
+L["Poison or disease on you"] = "你身上的中毒或疾病"
+L["%s: warns in combat while none of your totems of this element is standing."] = "%s：战斗中没有该元素的图腾时提醒。"
+L["The game itself picks every poison and disease on you that you can cure. This alert needs no aura ID."] = "游戏会自行挑出你身上所有你能驱散的中毒和疾病。此提醒不需要光环ID。"
+L["This alert checks your totems directly and needs no aura."] = "此提醒直接检查你的图腾，不需要光环。"
+L["Shows while you carry a poison or a disease that you can cure yourself. The game decides which ones count, in combat too."] = "当你身上有自己能驱散的中毒或疾病时显示。哪些算数由游戏决定，战斗中也是如此。"
+L["Ice"] = "冰"
+L["Moon"] = "月"
+L["Light"] = "圣光"
+L["Blades"] = "利刃"
+L["Ice pair"] = "冰之双"
+
+-- 0.7.0: painted pictures for the supply warnings
+L["icon of the item"] = "物品图标"
+L["no picture"] = "无图像"
+L["What stands in front of the text: a picture made for the addon in one of three styles, the icon of the item from the game, or nothing. A supply of your own always shows the icon of its item."] = "文字前面显示什么：为本插件绘制的三种风格之一的图像、游戏中的物品图标，或者不显示。自定义补给始终显示其物品的图标。"

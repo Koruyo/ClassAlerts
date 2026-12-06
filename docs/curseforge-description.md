@@ -27,7 +27,9 @@ fits your character.
   missing, Mind Blast, Penance, Inner Focus, Silence against casts, Spirit Tap
 - **Shaman**: Maelstrom Weapon, Flame Shock and Frost Shock missing, shock ready, Interrupt,
   Stormstrike, Fire Nova, Lightning Shield and Water Shield missing, weapon enchants per
-  hand, Purge, out of totem range, Riptide, Mana Tide Totem, Nature's Swiftness
+  hand, Purge, out of totem range, Riptide, Mana Tide Totem, Nature's Swiftness, and on
+  request Lightning Mastery, Chain Lightning, Grounding Totem against casts, poison or
+  disease on you, a missing totem per element
 - **Mage**: armor and Arcane Intellect missing, Ice Barrier missing, Clearcasting, Hot
   Streak, Fingers of Frost by charge, Winter's Chill stack by stack, Missile Barrage, Counterspell against casts, Evocation, Arcane
   Power, Presence of Mind, Combustion
@@ -46,7 +48,7 @@ fits your character.
 
 ### Everything around the alerts
 
-- **Supplies**: a big warning with its own sound when something runs low that you should buy:
+- **Supplies**: a big warning with its own picture and sound when something runs low that you should buy:
   water, food, healing and mana potions, bandages, ammunition, soul shards, healthstone,
   reagents, ankh, totems, weapon stones, hearthstone, repair and bag space, plus up to six
   supplies of your own. Drinks, potions and food count what suits your level. Per supply:
@@ -58,8 +60,8 @@ fits your character.
   get the totem bar with their active totems.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
-- **743 graphics** made for this addon: 289 painted ones, 233 in the style of WoW ability
-  icons, 179 plain ones and 42 pictures in parts that build up piece by piece with every
+- **840 graphics** made for this addon: 310 painted ones, 254 in the style of WoW ability
+  icons, 200 plain ones and 76 pictures in parts that build up piece by piece with every
   stack or combo point (Maelstrom Weapon, Winter's Chill, Eclipse, Unsealed Wrath). Every alert has a painted, a WoW-style and a plain picture to choose from, and
   can use the pictures of other classes too. Hover a picture in the browser to see it large.
   Place every alert in the center, as an arc, on both sides or all around your character, and
@@ -181,7 +183,7 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
   Einheitenfenstern liegen.
-- 743 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht, dazu Bilder in Teilen, die
+- 840 eigene Grafiken: gemalt, im Stil der WoW-Symbole und schlicht, dazu Bilder in Teilen, die
   sich Stapel für Stapel aufbauen (Waffe des Mahlstroms, Winterkälte, Finsternis, Combopunkte).
   47 eigene Klänge.
 - Hexenmeister: Zähler für Seelensplitter und die Zeit des Seelensteins.

@@ -1207,3 +1207,29 @@ L["Not there right now. It appears in the bar as soon as you wear or carry it."]
 L["Custom sound"] = "Sonido propio"
 L["Custom sound (path or file ID, Enter applies):"] = "Sonido propio (ruta o ID de archivo, Intro lo aplica):"
 L["Type the path of your own sound file, for example Interface\\AddOns\\MySounds\\ding.ogg, or a file ID of the game. Put the file (OGG or MP3) into a folder of its own inside Interface\\AddOns, not into the folder of this addon, and restart the game once. The sound plays right away: if you hear nothing, the game did not find the file."] = "Escribe la ruta de tu propio archivo de sonido, por ejemplo Interface\\AddOns\\MySounds\\ding.ogg, o un ID de archivo del juego. Pon el archivo (OGG o MP3) en una carpeta propia dentro de Interface\\AddOns, no en la carpeta de este addon, y reinicia el juego una vez. El sonido se reproduce al momento: si no oyes nada, el juego no ha encontrado el archivo."
+
+-- 0.7.0: rows in the cooldown bar
+L["Icons per row"] = "Iconos por fila"
+L["all in one"] = "todos en una"
+L["After this many icons a new row begins. \"All in one\" keeps a single row. Every row is centred by itself."] = "Después de esta cantidad de iconos empieza una fila nueva. \"Todos en una\" mantiene una sola fila. Cada fila se centra por separado."
+L["Spacing of the icons"] = "Separación de los iconos"
+L["The distance between the icons and between the rows."] = "La distancia entre los iconos y entre las filas."
+L["Items in a row of their own"] = "Objetos en una fila propia"
+L["Trinkets, potions and stones begin a new row behind the spells."] = "Abalorios, pociones y piedras empiezan una fila nueva detrás de los hechizos."
+
+-- 0.7.0: more shaman alerts, totem alerts, more pictures in parts
+L["Poison or disease on you"] = "Veneno o enfermedad sobre ti"
+L["%s: warns in combat while none of your totems of this element is standing."] = "%s: avisa en combate mientras no haya ningún tótem tuyo de este elemento."
+L["The game itself picks every poison and disease on you that you can cure. This alert needs no aura ID."] = "El propio juego elige cada veneno y enfermedad sobre ti que puedes curar. Esta alerta no necesita ID de aura."
+L["This alert checks your totems directly and needs no aura."] = "Esta alerta comprueba tus tótems directamente y no necesita ningún aura."
+L["Shows while you carry a poison or a disease that you can cure yourself. The game decides which ones count, in combat too."] = "Se muestra mientras lleves un veneno o una enfermedad que puedas curar tú mismo. El juego decide cuáles cuentan, también en combate."
+L["Ice"] = "Hielo"
+L["Moon"] = "Luna"
+L["Light"] = "Luz"
+L["Blades"] = "Hojas"
+L["Ice pair"] = "Par de hielo"
+
+-- 0.7.0: painted pictures for the supply warnings
+L["icon of the item"] = "icono del objeto"
+L["no picture"] = "sin imagen"
+L["What stands in front of the text: a picture made for the addon in one of three styles, the icon of the item from the game, or nothing. A supply of your own always shows the icon of its item."] = "Lo que aparece delante del texto: una imagen hecha para el addon en uno de tres estilos, el icono del objeto del juego o nada. Una provisión propia muestra siempre el icono de su objeto."
