@@ -1260,3 +1260,9 @@ L["Custom path"] = "自訂路徑"
 L["icon of the first item"] = "第一個物品的圖示"
 L["The picture in front of the text of this supply: one of the pictures made for the addon, or the icon of its first item. The pictures follow the style chosen below for all warnings."] = "此補給文字前面的圖像：為本插件繪製的圖像之一，或其第一個物品的圖示。圖像採用下方為所有警告選擇的風格。"
 L["Type the path of your own picture or of an icon of the game, for example Interface\\Icons\\INV_Potion_54, and press Enter. An empty field keeps the choice from the list."] = "輸入你自己的圖像或遊戲圖示的路徑，例如 Interface\\Icons\\INV_Potion_54，然後按Enter。留空則保留清單中的選擇。"
+
+-- 0.7.1: ShamanAlerts migration replaces only the shaman alerts and the totem bar
+L["Replace the shaman alerts and totem bar with this ShamanAlerts setup? Other classes and supplies stay unchanged."] = "用這份 ShamanAlerts 設定取代薩滿的提醒和圖騰列嗎？其他職業和補給保持不變。"
+L["ShamanAlerts imported: shaman alerts, totem bar and %d saved profiles."] = "已匯入 ShamanAlerts：薩滿提醒、圖騰列和 %d 個已儲存的設定檔。"
+L["Imports shaman alerts, the totem bar and saved profiles from ShamanAlerts. Other classes and supplies stay unchanged. Without ShamanAlerts loaded, paste its export (/sha export) and click Import."] = "從 ShamanAlerts 匯入薩滿提醒、圖騰列和已儲存的設定檔。其他職業和補給保持不變。如果沒有載入 ShamanAlerts，請貼上它的匯出文字（/sha export）並點擊匯入。"
+L["Not enough room for the ShamanAlerts custom alerts (40 total). Nothing was imported."] = "沒有足夠的位置放 ShamanAlerts 的自訂提醒（總共40個）。未匯入任何內容。"

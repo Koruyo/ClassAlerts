@@ -1256,3 +1256,9 @@ L["Custom path"] = "사용자 경로"
 L["icon of the first item"] = "첫 번째 아이템의 아이콘"
 L["The picture in front of the text of this supply: one of the pictures made for the addon, or the icon of its first item. The pictures follow the style chosen below for all warnings."] = "이 보급품 문구 앞의 그림: 애드온용으로 그린 그림 중 하나 또는 첫 번째 아이템의 아이콘입니다. 그림은 아래에서 모든 경고에 대해 고른 스타일을 따릅니다."
 L["Type the path of your own picture or of an icon of the game, for example Interface\\Icons\\INV_Potion_54, and press Enter. An empty field keeps the choice from the list."] = "직접 준비한 그림이나 게임 아이콘의 경로(예: Interface\\Icons\\INV_Potion_54)를 입력하고 Enter를 누르세요. 비워 두면 목록에서 고른 것이 유지됩니다."
+
+-- 0.7.1: ShamanAlerts migration replaces only the shaman alerts and the totem bar
+L["Replace the shaman alerts and totem bar with this ShamanAlerts setup? Other classes and supplies stay unchanged."] = "주술사 경보와 토템 바를 이 ShamanAlerts 설정으로 바꿀까요? 다른 직업과 보급품은 그대로 유지됩니다."
+L["ShamanAlerts imported: shaman alerts, totem bar and %d saved profiles."] = "ShamanAlerts를 가져왔습니다: 주술사 경보, 토템 바, 저장된 프로필 %d개."
+L["Imports shaman alerts, the totem bar and saved profiles from ShamanAlerts. Other classes and supplies stay unchanged. Without ShamanAlerts loaded, paste its export (/sha export) and click Import."] = "ShamanAlerts에서 주술사 경보, 토템 바, 저장된 프로필을 가져옵니다. 다른 직업과 보급품은 그대로 유지됩니다. ShamanAlerts가 로드되어 있지 않으면 내보내기 문자열(/sha export)을 붙여 넣고 가져오기를 누르세요."
+L["Not enough room for the ShamanAlerts custom alerts (40 total). Nothing was imported."] = "ShamanAlerts의 사용자 경보를 넣을 자리가 부족합니다(합계 40개). 아무것도 가져오지 않았습니다."

@@ -1248,3 +1248,9 @@ L["Custom path"] = "Caminho próprio"
 L["icon of the first item"] = "ícone do primeiro item"
 L["The picture in front of the text of this supply: one of the pictures made for the addon, or the icon of its first item. The pictures follow the style chosen below for all warnings."] = "A imagem na frente do texto deste suprimento: uma das imagens feitas para o addon ou o ícone do seu primeiro item. As imagens seguem o estilo escolhido abaixo para todos os avisos."
 L["Type the path of your own picture or of an icon of the game, for example Interface\\Icons\\INV_Potion_54, and press Enter. An empty field keeps the choice from the list."] = "Digite o caminho da sua própria imagem ou de um ícone do jogo, por exemplo Interface\\Icons\\INV_Potion_54, e pressione Enter. Um campo vazio mantém a escolha da lista."
+
+-- 0.7.1: ShamanAlerts migration replaces only the shaman alerts and the totem bar
+L["Replace the shaman alerts and totem bar with this ShamanAlerts setup? Other classes and supplies stay unchanged."] = "Substituir os alertas do xamã e a barra de totens por esta configuração do ShamanAlerts? As outras classes e os suprimentos ficam como estão."
+L["ShamanAlerts imported: shaman alerts, totem bar and %d saved profiles."] = "ShamanAlerts importado: alertas do xamã, barra de totens e %d perfis salvos."
+L["Imports shaman alerts, the totem bar and saved profiles from ShamanAlerts. Other classes and supplies stay unchanged. Without ShamanAlerts loaded, paste its export (/sha export) and click Import."] = "Importa os alertas do xamã, a barra de totens e os perfis salvos do ShamanAlerts. As outras classes e os suprimentos ficam como estão. Sem o ShamanAlerts carregado, cole a exportação dele (/sha export) e clique em Importar."
+L["Not enough room for the ShamanAlerts custom alerts (40 total). Nothing was imported."] = "Não há espaço suficiente para os alertas próprios do ShamanAlerts (40 no total). Nada foi importado."
