@@ -53,7 +53,8 @@ fits your character.
   reagents, ankh, totems, weapon stones, hearthstone, repair and bag space, plus up to six
   supplies of your own. Drinks, potions and food count what suits your level. Per supply:
   threshold, how often the sound comes, in or out of combat, in or out of instances,
-  specialization.
+  specialization. The
+  built-in warnings are on by default from level 60; below that you switch on the ones you want.
 - **Cooldown bar** with the cooldowns of your class and race, freely chosen, plus your
   trinkets, the best healing and mana potion in your bags with their number and the
   healthstone. Warlocks also get the soulstone and the Soul Shard count there. Shamans also
@@ -178,7 +179,8 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   auch die Totem-Leiste.
 - Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Essen, Tränke, Munition,
   Seelensplitter, Reagenzien, Ankh, Totems, Wetzsteine oder die Haltbarkeit knapp werden, dazu
-  bis zu sechs eigene Vorräte.
+  bis zu sechs eigene Vorräte. Die
+  eingebauten Warnungen sind ab Werk erst ab Stufe 60 an, darunter schaltet man sie selbst ein.
 - Jede Klasse von einem Charakter aus einstellen: Oben links im Optionsfenster die Klasse
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
