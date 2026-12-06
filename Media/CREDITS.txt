@@ -4,3 +4,7 @@ Ebenso die Grafiken der Klassen-Alarme in Art/, Wow/ und Simple/ (Dateien mit
 war_, pal_, hun_, rog_, pri_, mag_, wlk_, dru_ und race_ am Anfang).
 
 Alle Sounds wurden für ClassAlerts berechnet.
+
+Der Hintergrund des Optionsfensters (Window/panel.png) wurde für ClassAlerts mit der
+Bilderzeugung von ChatGPT (Codex) erstellt, der Schein darüber (Window/glow_*.png)
+wurde berechnet.
