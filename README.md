@@ -43,6 +43,8 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
   and up to six supplies of your own. The
   built-in warnings start switched off: you switch on the ones you want.
+- **Options window** that fits your screen: scale it with a slider or by dragging its corner,
+  switch to an optional flat, modern look, and let a guided tour walk you through every page.
 - **888 graphics made for this addon** in three styles (painted, WoW ability icon style,
   plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
