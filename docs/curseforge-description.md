@@ -55,8 +55,10 @@ fits your character.
   threshold, how often the sound comes, in or out of combat, in or out of instances,
   specialization. The
   built-in warnings start switched off: you switch on the ones you want.
-- **Options window** that fits your screen: scale it with a slider or by dragging its corner,
-  switch to an optional flat, modern look, and let a guided tour walk you through every page.
+- **Options window** in a flat, modern look that matches the EllesmereUI settings (accent
+  colour and font are taken over when EllesmereUI is loaded; the classic look stays
+  available). Scale it, collapse it to a small bar, choose its font, and let a guided tour
+  walk you through every page.
 - **Cooldown bar** with the cooldowns of your class and race, freely chosen, plus your
   trinkets, the best healing and mana potion in your bags with their number and the
   healthstone. Warlocks also get the soulstone and the Soul Shard count there. Shamans also
@@ -187,8 +189,10 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   Seelensplitter, Reagenzien, Ankh, Totems, Wetzsteine oder die Haltbarkeit knapp werden, dazu
   bis zu sechs eigene Vorräte. Die
   eingebauten Warnungen sind ab Werk aus: Man schaltet ein, was man haben will.
-- Optionsfenster nach Maß: skalierbar per Regler oder durch Ziehen an der Ecke, wahlweise im
-  flachen, modernen Aussehen; eine geführte Tour erklärt jede Seite.
+- Optionsfenster im flachen, modernen Aussehen, passend zu den EllesmereUI-Einstellungen
+  (Akzentfarbe und Schrift werden übernommen, wenn EllesmereUI geladen ist; das klassische
+  Aussehen bleibt wählbar). Skalierbar, einklappbar zu einer kleinen Leiste, mit wählbarer
+  Schrift; eine geführte Tour erklärt jede Seite.
 - Jede Klasse von einem Charakter aus einstellen: Oben links im Optionsfenster die Klasse
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
