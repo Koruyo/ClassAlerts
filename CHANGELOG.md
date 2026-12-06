@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.7.0
+- ShamanAlerts migration replaces only shaman alerts and the totem bar. It leaves other classes,
+  classless alerts, shared settings and supplies unchanged. The slash command now asks first.
 - Rows in the cooldown bar: set how many icons stand in one row; after that a new row begins,
   each row centred by itself. The spacing between icons and rows can be set as well, and items
   (trinkets, potions, stones) can start a row of their own behind the spells. All three are

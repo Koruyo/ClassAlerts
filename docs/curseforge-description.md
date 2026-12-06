@@ -82,7 +82,7 @@ fits your character.
 - **Profiles and sharing**: save your setup as a profile, or export it as a short text and send
   it to a friend. Importing never runs code.
 - **Coming from ShamanAlerts?** Both addons can be installed side by side, and one button on
-  the profile page takes over your ShamanAlerts settings.
+  the profile page takes over shaman alerts and the totem bar without changing other classes or supplies.
 - **Minimap button**, **Addon Compartment** entry and an entry under **Options > AddOns**.
   Broker displays (LibDataBroker) such as Titan Panel or ChocolateBar show the addon as a launcher.
 - **10 languages**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文
@@ -188,7 +188,7 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   47 eigene Klänge.
 - Hexenmeister: Zähler für Seelensplitter und die Zeit des Seelensteins.
 - Profile speichern und laden, Einstellungen als kurzen Text exportieren und importieren.
-  Die Einstellungen aus ShamanAlerts lassen sich mit einem Knopf übernehmen.
+  Schamanen-Alarme und die Totem-Leiste lassen sich mit einem Knopf übernehmen. Andere Klassen und Vorräte bleiben unverändert.
 - Eigene Bilder: TGA oder BLP in einen eigenen Ordner unter `Interface\AddOns` legen, das Spiel
   neu starten und den Pfad im Reiter „Grafik" bei „Eigener Pfad" eintragen.
 - Optionen: **Esc → Optionen → AddOns → ClassAlerts** oder der Knopf an der Minimap.

@@ -871,6 +871,11 @@ local function confirm(text, action)
 	StaticPopup_Show("CLASSALERTS_CONFIRM", text, nil, action)
 end
 
+-- Beide Wege dürfen die Migration erst nach Bestätigung ausführen.
+function ns.ConfirmShamanImport(text, action)
+	if StaticPopupDialogs and StaticPopup_Show then return confirm(text, action) end
+end
+
 -- Zeigt die gewählte Seite: die Alarme oder eine der übrigen Seiten.
 local function showPage(key)
 	if key then activePage = key end
@@ -2963,7 +2968,8 @@ local function createFrame()
 		local text = exchange:GetText() or ""
 		local snapshot, problem = ns.Profiles.Read(text)
 		if not snapshot then return report(exchangeNote, false, problem) end
-		confirm(L["Take over the settings from the text? This replaces the current settings."], function()
+		confirm(ns.Profiles.IsShamanExport(snapshot) and ns.Profiles.SHAMAN_CONFIRM
+			or L["Take over the settings from the text? This replaces the current settings."], function()
 			local ok, reason = ns.Profiles.Import(text)
 			report(exchangeNote, ok, ok and L["Import done. The settings from the text apply now."] or reason)
 		end)
@@ -2972,13 +2978,10 @@ local function createFrame()
 		exchange:SetText("")
 		report(exchangeNote, true, "")
 	end), L["Clears the field."])
-	-- Alles aus ShamanAlerts auf einmal, wenn beide Addons geladen sind
+	-- Gezielt die Schamanen-Einstellungen übernehmen.
 	local fromShaman = tip(addButton(prof, L["Import from ShamanAlerts"], 250, 378, -550, function()
-		if not ns.Profiles.ShamanAlertsLoaded() then return report(exchangeNote, ns.Profiles.ImportShamanAlerts()) end
-		confirm(L["Take over all settings from ShamanAlerts? This replaces the current settings of the shaman alerts, the totem bar and the supplies."], function()
-			report(exchangeNote, ns.Profiles.ImportShamanAlerts())
-		end)
-	end), L["Takes over everything from ShamanAlerts in one go: alerts, own alerts, totem bar, font, supplies and saved profiles. Both addons must be switched on for this. Without ShamanAlerts loaded, paste its export (/sha export) into the field and click \"Import\"."])
+		ns.Profiles.RequestShamanImport(function(ok, message) report(exchangeNote, ok, message) end)
+	end), L["Imports shaman alerts, the totem bar and saved profiles from ShamanAlerts. Other classes and supplies stay unchanged. Without ShamanAlerts loaded, paste its export (/sha export) and click Import."])
 	fromShaman.fromShamanAlerts = true
 	view.refreshProfiles = refreshProfiles
 
