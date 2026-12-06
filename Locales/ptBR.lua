@@ -861,7 +861,7 @@ L["Not in instances"] = "Não em instâncias"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "Um grande aviso com som próprio quando algo que você deveria comprar ou pegar no banco está acabando. Bebidas, poções e comida contam o que combina com o seu nível, não é preciso digitar nada."
 L["Click a supply to set it up on the right."] = "Clique em um suprimento para ajustá-lo à direita."
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "Liga ou desliga este aviso. Abaixo do nível 60, os avisos embutidos começam desligados."
+L["Switches this warning on or off. The built-in warnings start switched off."] = "Liga ou desliga este aviso. Os avisos embutidos começam desligados."
 L["free slots"] = "espaços livres"
 L["The warning appears as soon as you have this many or fewer."] = "O aviso aparece assim que você tiver esta quantidade ou menos."
 L["Play"] = "Tocar"
@@ -1152,7 +1152,7 @@ L["Not in the bar. Click to add it."] = "Não está na barra. Clique para adicio
 L["Your character does not know this spell. It appears in the bar once learned."] = "Seu personagem não conhece este feitiço. Ele aparece na barra depois de aprendido."
 L["Another spell (name or ID), Enter adds it:"] = "Outro feitiço (nome ou ID), Enter adiciona:"
 L["Preset"] = "Padrão"
-L["Puts back the spells this class shows out of the box."] = "Restaura os feitiços que esta classe mostra por padrão."
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "Insere as recargas sugeridas para esta classe. A barra começa vazia."
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Só aparecem feitiços que seu personagem conhece. Um ícone claro significa pronto; um cinza com número ainda está em recarga."
 
 -- 0.4.2: clearer wording

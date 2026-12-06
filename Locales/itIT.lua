@@ -859,7 +859,7 @@ L["Not in instances"] = "Non nelle istanze"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "Un grande avviso con un suono proprio quando sta per finire qualcosa che dovresti comprare o prendere dalla banca. Bevande, pozioni e cibo contano ciò che è adatto al tuo livello, non devi inserire nulla."
 L["Click a supply to set it up on the right."] = "Clicca su una provvista per impostarla a destra."
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "Attiva o disattiva questo avviso. Sotto il livello 60 gli avvisi integrati sono inizialmente disattivati."
+L["Switches this warning on or off. The built-in warnings start switched off."] = "Attiva o disattiva questo avviso. Gli avvisi integrati sono inizialmente disattivati."
 L["free slots"] = "spazi liberi"
 L["The warning appears as soon as you have this many or fewer."] = "L'avviso appare non appena ne hai questa quantità o meno."
 L["Play"] = "Riproduci"
@@ -1150,7 +1150,7 @@ L["Not in the bar. Click to add it."] = "Non nella barra. Clic per aggiungerlo."
 L["Your character does not know this spell. It appears in the bar once learned."] = "Il tuo personaggio non conosce questo incantesimo. Apparirà nella barra una volta appreso."
 L["Another spell (name or ID), Enter adds it:"] = "Altro incantesimo (nome o ID), Invio lo aggiunge:"
 L["Preset"] = "Predefinito"
-L["Puts back the spells this class shows out of the box."] = "Ripristina gli incantesimi che questa classe mostra in origine."
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "Inserisce i tempi di recupero suggeriti per questa classe. All'inizio la barra è vuota."
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Vengono mostrati solo gli incantesimi che il tuo personaggio conosce. Un'icona chiara significa pronto, una grigia con un numero è ancora in recupero."
 
 -- 0.4.2: clearer wording

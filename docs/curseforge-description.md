@@ -54,11 +54,13 @@ fits your character.
   supplies of your own. Drinks, potions and food count what suits your level. Per supply:
   threshold, how often the sound comes, in or out of combat, in or out of instances,
   specialization. The
-  built-in warnings are on by default from level 60; below that you switch on the ones you want.
+  built-in warnings start switched off: you switch on the ones you want.
 - **Cooldown bar** with the cooldowns of your class and race, freely chosen, plus your
   trinkets, the best healing and mana potion in your bags with their number and the
   healthstone. Warlocks also get the soulstone and the Soul Shard count there. Shamans also
   get the totem bar with their active totems.
+  The bar starts empty: pick what it shows, or let the Preset button fill in the suggestion
+  of your class.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
 - **888 graphics** made for this addon: 326 painted ones, 270 in the style of WoW ability
@@ -177,10 +179,12 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
 - Abklingzeit-Leiste mit den Abklingzeiten deiner Klasse und deines Volks, dazu Schmuckstücke,
   Tränke und Gesundheitsstein, für Hexenmeister Seelenstein und Splitterzahl, für Schamanen
   auch die Totem-Leiste.
+  Ab Werk ist die Leiste leer: Man wählt, was sie zeigt, oder lässt den Knopf „Voreinstellung“
+  den Vorschlag der Klasse eintragen.
 - Vorräte: eine große Warnung mit eigenem Klang, wenn Wasser, Essen, Tränke, Munition,
   Seelensplitter, Reagenzien, Ankh, Totems, Wetzsteine oder die Haltbarkeit knapp werden, dazu
   bis zu sechs eigene Vorräte. Die
-  eingebauten Warnungen sind ab Werk erst ab Stufe 60 an, darunter schaltet man sie selbst ein.
+  eingebauten Warnungen sind ab Werk aus: Man schaltet ein, was man haben will.
 - Jede Klasse von einem Charakter aus einstellen: Oben links im Optionsfenster die Klasse
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor

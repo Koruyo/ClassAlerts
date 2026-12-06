@@ -50,7 +50,9 @@ local DEFAULTS = {
 	cdItemRow = false, -- Gegenstände beginnen hinter den Zaubern eine eigene Reihe
 	-- Namen aus dem Zauberbuch, durch Komma getrennt. Unbekannte Zauber bleiben weg.
 	itemRevision = 1, -- die Gegenstände sind schon in der Liste (siehe bind); ein geladenes Profil behält seine Liste
-	cdSpells = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"] .. ", " .. L["Nature's Swiftness"],
+	-- Ab Werk leer: Welche Abklingzeiten die Leiste zeigt, wählt man selbst. Der
+	-- Knopf "Voreinstellung" trägt den Vorschlag der Klasse ein (Totems.preset).
+	cdSpells = "",
 	hotkeys = true, -- die Taste des Zaubers auf den Symbolen der Abklingzeit-Reihe zeigen
 	hotkeySize = 0, -- Schriftgröße dieser Tasten (0 = passend zur Symbolgröße)
 	locked = true, -- gesperrt lässt sich die Leiste nur verschieben, solange ihre Seite offen ist
@@ -59,6 +61,7 @@ local DEFAULTS = {
 -- In anderen Sprachen als Deutsch und Englisch kommen die Namen der drei Totems
 -- und der Schnelligkeit der Natur aus dem Spiel selbst (über ihre IDs), damit die
 -- Reihe sicher gefunden wird.
+local SHAMAN_SPELLS = L["Grounding Totem, Earthbind Totem, Mana Tide Totem"] .. ", " .. L["Nature's Swiftness"]
 do
 	local lookup = C_Spell and C_Spell.GetSpellName
 	if lookup and ns.locale ~= "deDE" and ns.locale ~= "enUS" and ns.locale ~= "enGB" then
@@ -67,9 +70,12 @@ do
 			local ok, name = pcall(lookup, id)
 			if ok and type(name) == "string" and name ~= "" then names[#names + 1] = name end
 		end
-		if #names == 4 then DEFAULTS.cdSpells = table.concat(names, ", ") end
+		if #names == 4 then SHAMAN_SPELLS = table.concat(names, ", ") end
 	end
 end
+
+-- Die Abklingzeit-Reihe ist ab Werk leer.
+Totems.START_EMPTY = true
 
 local GROWTH_NAMES = { RIGHT = L["to the right"], LEFT = L["to the left"], DOWN = L["downwards"], UP = L["upwards"] }
 local GROWTH_ORDER = { "RIGHT", "LEFT", "DOWN", "UP" }
@@ -867,7 +873,6 @@ function Totems.IsUnlocked() return unlocked end
 -- Die Zauber einer Klasse für die Leiste: ihre Namen in der Sprache des Spiels
 -- und dazu Name -> ID. Beim Schamanen sind es die drei Totems und die
 -- Schnelligkeit der Natur, sonst ns.CLASS_COOLDOWNS aus Classes.lua.
-local SHAMAN_SPELLS = DEFAULTS.cdSpells
 -- Beim Schamanen zusätzlich zur Auswahl, aber nicht ab Werk in der Leiste:
 -- Elementarbeherrschung und Totem der Steinklaue.
 local SHAMAN_EXTRA = { 16166, 5730 }
@@ -910,22 +915,20 @@ local function bind(class)
 	choiceMap, choiceOrder, choiceRacial = map, order, racial
 	local extras = table.concat(presetExtras(class), ", ")
 	if withTotems then
-		DEFAULTS.cdSpells = SHAMAN_SPELLS .. ", " .. extras
+		Totems.preset = SHAMAN_SPELLS .. ", " .. extras
 		db.totems = type(db.totems) == "table" and db.totems or {}
 		settings = db.totems
 	else
-		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste. Ab Werk zeigt sie die
+		-- Jede Klasse hat ihre eigene Abklingzeit-Leiste. Ihr Vorschlag sind die
 		-- wichtigen Abklingzeiten der Klasse, soweit der Charakter sie kennt.
-		DEFAULTS.cdSpells = table.concat(names, ", ") .. (#names > 0 and ", " or "") .. extras
+		Totems.preset = table.concat(names, ", ") .. (#names > 0 and ", " or "") .. extras
 		db.classBars = type(db.classBars) == "table" and db.classBars or {}
 		db.classBars[class] = type(db.classBars[class]) == "table" and db.classBars[class] or {}
 		settings = db.classBars[class]
-		-- Bis 0.2.2 war die Leiste ab Werk leer: Wer nichts eingetragen hat, bekommt einmalig die Zauber der Klasse.
-		if #names > 0 then
-			if settings.cdSpells == "" and settings.cdRevision == nil then settings.cdSpells = nil end
-			if settings.cdRevision == nil then settings.cdRevision = 1 end
-		end
+		if settings.cdRevision == nil then settings.cdRevision = 1 end
 	end
+	-- Für die Tests: als stünde der Vorschlag der Klasse ab Werk in der Leiste.
+	DEFAULTS.cdSpells = Totems.START_EMPTY and "" or Totems.preset
 	-- Seit 0.6 stehen ab Werk auch Gegenstände in der Reihe. Wer schon eine Liste
 	-- hat, bekommt sie einmalig angehängt; eine leere Liste bleibt leer.
 	if (tonumber(settings.itemRevision) or 0) < 1 then
@@ -1065,9 +1068,9 @@ function Totems.AddSpells(text)
 	return added
 end
 
--- Wieder die Zauber, die die Klasse ab Werk zeigt.
+-- Trägt den Vorschlag der Klasse ein.
 function Totems.PresetSpells()
-	settings.cdSpells = DEFAULTS.cdSpells
+	settings.cdSpells = Totems.preset or ""
 	Totems.Apply()
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
 end
@@ -1268,7 +1271,7 @@ function Totems.SetField(field, value)
 		if not wanted then return false, L["Allowed: bottom, top, left, right."] end
 		settings.cdSide = wanted
 	elseif field == "cdspells" then
-		-- leer = wieder die Voreinstellung
+		-- leer = wieder die Voreinstellung (ab Werk: keine Symbole)
 		local list = (value or ""):match("^%s*(.-)%s*$")
 		settings.cdSpells = list ~= "" and list or DEFAULTS.cdSpells
 	else

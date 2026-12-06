@@ -874,7 +874,7 @@ L["Not in instances"] = "不在副本中"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "當需要購買或從銀行取出的物品快用完時，顯示帶專屬音效的大型警告。飲料、藥水和食物會依你的等級自動計數，無需輸入。"
 L["Click a supply to set it up on the right."] = "點擊一項補給，在右側進行設定。"
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "開啟或關閉此警告。60級以下時，內建警告預設關閉。"
+L["Switches this warning on or off. The built-in warnings start switched off."] = "開啟或關閉此警告。內建警告預設關閉。"
 L["free slots"] = "個空位"
 L["The warning appears as soon as you have this many or fewer."] = "數量不高於此值時出現警告。"
 L["Play"] = "播放"
@@ -1165,7 +1165,7 @@ L["Not in the bar. Click to add it."] = "不在冷卻條中。點擊加入。"
 L["Your character does not know this spell. It appears in the bar once learned."] = "角色尚未學會此法術。學會後會出現在冷卻條中。"
 L["Another spell (name or ID), Enter adds it:"] = "其他法術（名稱或 ID），按 Enter 加入："
 L["Preset"] = "預設"
-L["Puts back the spells this class shows out of the box."] = "恢復該職業預設顯示的法術。"
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "填入該職業的推薦冷卻技能。初始時冷卻條為空。"
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "只顯示角色已學會的法術。亮色圖示表示就緒，帶數字的灰色圖示表示仍在冷卻。"
 
 -- 0.4.2: clearer wording

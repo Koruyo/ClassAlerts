@@ -870,7 +870,7 @@ L["Not in instances"] = "인스턴스 제외"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "구매하거나 은행에서 꺼내야 할 물품이 떨어져 갈 때 전용 소리와 함께 큰 경고를 표시합니다. 음료, 물약, 음식은 레벨에 맞는 것을 자동으로 셉니다."
 L["Click a supply to set it up on the right."] = "보급품을 누르면 오른쪽에서 설정할 수 있습니다."
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "이 경고를 켜거나 끕니다. 60레벨 미만에서는 기본 제공 경고가 처음에 꺼져 있습니다."
+L["Switches this warning on or off. The built-in warnings start switched off."] = "이 경고를 켜거나 끕니다. 기본 제공 경고는 처음에 꺼져 있습니다."
 L["free slots"] = "빈 칸"
 L["The warning appears as soon as you have this many or fewer."] = "이 수량 이하가 되면 경고가 나타납니다."
 L["Play"] = "재생"
@@ -1161,7 +1161,7 @@ L["Not in the bar. Click to add it."] = "바에 없음. 클릭하여 추가합�
 L["Your character does not know this spell. It appears in the bar once learned."] = "캐릭터가 이 주문을 모릅니다. 배우면 바에 나타납니다."
 L["Another spell (name or ID), Enter adds it:"] = "다른 주문(이름 또는 ID), Enter로 추가:"
 L["Preset"] = "기본값"
-L["Puts back the spells this class shows out of the box."] = "이 직업이 기본으로 표시하는 주문으로 되돌립니다."
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "이 직업의 추천 재사용 대기시간을 채웁니다. 처음에는 바가 비어 있습니다."
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "캐릭터가 아는 주문만 표시됩니다. 밝은 아이콘은 준비됨, 숫자가 있는 회색 아이콘은 아직 재사용 대기 중입니다."
 
 -- 0.4.2: clearer wording

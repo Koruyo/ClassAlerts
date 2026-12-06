@@ -859,7 +859,7 @@ L["Not in instances"] = "Nicht in Instanzen"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "Eine große Warnung mit eigenem Klang, wenn etwas knapp wird, das du kaufen oder aus der Bank holen solltest. Getränke, Tränke und Essen zählen, was zu deiner Stufe passt, du musst nichts eintragen."
 L["Click a supply to set it up on the right."] = "Einen Vorrat anklicken, um ihn rechts einzustellen."
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "Schaltet diese Warnung ein oder aus. Unter Stufe 60 sind die eingebauten Warnungen zunächst aus."
+L["Switches this warning on or off. The built-in warnings start switched off."] = "Schaltet diese Warnung ein oder aus. Die eingebauten Warnungen sind zunächst aus."
 L["free slots"] = "freie Plätze"
 L["The warning appears as soon as you have this many or fewer."] = "Die Warnung erscheint, sobald du so viel oder weniger hast."
 L["Play"] = "Abspielen"
@@ -1150,7 +1150,7 @@ L["Not in the bar. Click to add it."] = "Nicht in der Leiste. Klick nimmt ihn au
 L["Your character does not know this spell. It appears in the bar once learned."] = "Dein Charakter kennt diesen Zauber nicht. Er erscheint in der Leiste, sobald er gelernt ist."
 L["Another spell (name or ID), Enter adds it:"] = "Anderer Zauber (Name oder ID), Eingabetaste fügt ihn hinzu:"
 L["Preset"] = "Voreinstellung"
-L["Puts back the spells this class shows out of the box."] = "Stellt wieder die Zauber ein, die diese Klasse ab Werk zeigt."
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "Trägt die vorgeschlagenen Abklingzeiten dieser Klasse ein. Ab Werk ist die Leiste leer."
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Gezeigt werden nur Zauber, die dein Charakter kennt. Ein helles Symbol heißt bereit, ein graues mit Zahl klingt noch ab."
 
 -- 0.4.2: clearer wording

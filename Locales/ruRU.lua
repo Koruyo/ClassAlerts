@@ -869,7 +869,7 @@ L["Not in instances"] = "Не в подземельях"
 -- 2.58.0: Vorräte, Wiederholung je Vorrat
 L["A big warning with its own sound when something runs low that you should buy or take from the bank. Drinks, potions and food count what suits your level, you do not need to enter anything."] = "Крупное предупреждение со своим звуком, когда заканчивается то, что нужно купить или взять из банка. Напитки, зелья и еда учитываются по вашему уровню, ничего вводить не нужно."
 L["Click a supply to set it up on the right."] = "Щёлкните припас, чтобы настроить его справа."
-L["Switches this warning on or off. Below level 60 the built-in warnings start switched off."] = "Включает или выключает это предупреждение. До 60-го уровня встроенные предупреждения изначально выключены."
+L["Switches this warning on or off. The built-in warnings start switched off."] = "Включает или выключает это предупреждение. Встроенные предупреждения изначально выключены."
 L["free slots"] = "свободных ячеек"
 L["The warning appears as soon as you have this many or fewer."] = "Предупреждение появляется, как только у вас останется столько или меньше."
 L["Play"] = "Прослушать"
@@ -1160,7 +1160,7 @@ L["Not in the bar. Click to add it."] = "Не на панели. Щёлкнит�
 L["Your character does not know this spell. It appears in the bar once learned."] = "Ваш персонаж не знает этого заклинания. Оно появится на панели, когда будет изучено."
 L["Another spell (name or ID), Enter adds it:"] = "Другое заклинание (название или ID), Enter добавляет:"
 L["Preset"] = "По умолчанию"
-L["Puts back the spells this class shows out of the box."] = "Возвращает заклинания, которые этот класс показывает по умолчанию."
+L["Fills in the suggested cooldowns of this class. The bar starts empty."] = "Добавляет рекомендуемые восстановления для этого класса. Изначально панель пуста."
 L["Only spells your character knows are shown. A bright icon means ready, a gray one with a number is still cooling down."] = "Показываются только заклинания, которые знает ваш персонаж. Яркий значок — готово, серый с числом — ещё восстанавливается."
 
 -- 0.4.2: clearer wording

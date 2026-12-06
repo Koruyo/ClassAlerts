@@ -37,10 +37,12 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 - **Cooldown bar** with the cooldowns of your class and race, your trinkets, potions and
   healthstone, for warlocks the soulstone and the Soul Shard count; for shamans also the
   totem bar with the active totems.
+  The bar starts empty: pick what it shows, or let the Preset button fill in the suggestion
+  of your class.
 - **Supply warnings** with their own sounds: water, food, potions, bandages, ammunition, soul
   shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
   and up to six supplies of your own. The
-  built-in warnings are on by default from level 60; below that you switch on the ones you want.
+  built-in warnings start switched off: you switch on the ones you want.
 - **888 graphics made for this addon** in three styles (painted, WoW ability icon style,
   plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
