@@ -1363,3 +1363,8 @@ L["The alert only counts while you carry at least this many soul shards. 0 switc
 L["The alert only counts while you carry at most this many soul shards, for example a reminder to collect some. 0 switches the condition off."] = "영혼의 조각을 이만큼 이하로 가지고 있을 때만 알림이 적용됩니다. 예: 더 모으라는 알림. 0이면 조건을 끕니다."
 L["Allowed: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."] = "허용: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."
 L["Allowed: everywhere, group, raid, instance, solo."] = "허용: everywhere, group, raid, instance, solo."
+
+-- 0.7.6: display time
+L["Show for at most"] = "최대 표시 시간"
+L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "이유가 계속 유효하더라도 이 시간(초)이 지나면 그래픽이 사라집니다. 다음에 알림이 다시 작동할 때, 예를 들어 재사용 대기시간이 다시 끝났을 때 돌아옵니다. 0이면 조건이 맞는 동안 계속 표시됩니다."
+L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "표시 시간은 애드온이 직접 켜고 끄는 알림에만 있습니다: 주문 준비, 무기, 소환수, 토템, 카운터."

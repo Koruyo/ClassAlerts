@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.6
+- New on the Conditions tab: "Show for at most". The graphic disappears after the set number
+  of seconds, even while its reason still holds, and comes back the next time the alert
+  triggers, for example when the cooldown has run out again. It exists for the alerts the
+  addon switches itself (spell ready, weapon, pet, totem, counters); 0 leaves the graphic up
+  as before. By command: `/cla set <alert> showfor <seconds>`
+
 ## 0.7.5
 - New conditions for spell-ready and missing alerts, on the Conditions tab: "From combo
   points" and "Up to combo points" (rogue, druid), "From energy" and "Up to energy" (rogue,

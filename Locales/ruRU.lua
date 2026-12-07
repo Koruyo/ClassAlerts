@@ -1362,3 +1362,8 @@ L["The alert only counts while you carry at least this many soul shards. 0 switc
 L["The alert only counts while you carry at most this many soul shards, for example a reminder to collect some. 0 switches the condition off."] = "Оповещение действует, только пока у вас не больше стольких осколков души, например как напоминание набрать ещё. 0 отключает условие."
 L["Allowed: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."] = "Допустимо: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."
 L["Allowed: everywhere, group, raid, instance, solo."] = "Допустимо: everywhere, group, raid, instance, solo."
+
+-- 0.7.6: display time
+L["Show for at most"] = "Показывать не дольше"
+L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "Графика исчезает через столько секунд, даже если причина ещё действует. Она вернётся, когда оповещение сработает в следующий раз, например когда восстановление снова закончится. При 0 она остаётся, пока выполняются условия."
+L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "Время показа есть у оповещений, которые аддон переключает сам: заклинание готово, оружие, питомец, тотем и счётчики."

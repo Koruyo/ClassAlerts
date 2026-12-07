@@ -1350,3 +1350,8 @@ L["The alert only counts while you carry at least this many soul shards. 0 switc
 L["The alert only counts while you carry at most this many soul shards, for example a reminder to collect some. 0 switches the condition off."] = "L'alerte ne compte que tant que vous portez au plus autant de fragments d'âme, par exemple pour penser à en récolter. 0 désactive la condition."
 L["Allowed: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."] = "Autorisé : any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."
 L["Allowed: everywhere, group, raid, instance, solo."] = "Autorisé : everywhere, group, raid, instance, solo."
+
+-- 0.7.6: display time
+L["Show for at most"] = "Afficher au plus"
+L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "Le graphisme disparaît après ce nombre de secondes, même si sa raison est toujours valable. Il revient la prochaine fois que l'alerte se déclenche, par exemple quand le temps de recharge est de nouveau écoulé. À 0, il reste tant que ses conditions sont remplies."
+L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "Une durée d'affichage existe pour les alertes que l'addon commute lui-même : sort prêt, arme, familier, totem et compteurs."

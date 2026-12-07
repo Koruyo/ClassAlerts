@@ -1367,3 +1367,8 @@ L["The alert only counts while you carry at least this many soul shards. 0 switc
 L["The alert only counts while you carry at most this many soul shards, for example a reminder to collect some. 0 switches the condition off."] = "只有當你攜帶的靈魂碎片不多於此數時提醒才生效，例如提醒你去收集。0 表示關閉此條件。"
 L["Allowed: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."] = "允許：any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth。"
 L["Allowed: everywhere, group, raid, instance, solo."] = "允許：everywhere, group, raid, instance, solo。"
+
+-- 0.7.6: display time
+L["Show for at most"] = "最多顯示"
+L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "即使原因仍然成立，圖形也會在這麼多秒後消失。下次提醒觸發時它會再次出現，例如冷卻再次結束時。設為 0 時，只要條件滿足就一直顯示。"
+L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "顯示時長僅適用於插件自行切換的提醒：法術就緒、武器、寵物、圖騰和計數。"
