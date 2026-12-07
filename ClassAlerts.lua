@@ -51,10 +51,11 @@ local CATEGORY_ART = { name = L["Painted"], keys = {} }
 local CATEGORY_WOW = { name = L["WoW style"], keys = {} }
 local TEXTURE_CATEGORIES = { CATEGORY_ART, CATEGORY_WOW, { name = L["Simple"], keys = {} }, { name = L["In parts"], keys = {} } }
 
-local function registerTextures(category, folder, prefix, entries, colored, blend)
+-- extension: Dateiendung, wenn es keine TGA ist (die zweiten Varianten sind PNG)
+local function registerTextures(category, folder, prefix, entries, colored, blend, extension)
 	for _, entry in ipairs(entries) do
 		local key = prefix .. entry[1]:lower()
-		TEXTURES[key] = { name = entry[2], path = MEDIA .. folder .. "\\" .. entry[1] .. ".tga", colored = colored, blend = blend }
+		TEXTURES[key] = { name = entry[2], path = MEDIA .. folder .. "\\" .. entry[1] .. (extension or ".tga"), colored = colored, blend = blend }
 		if entry[4] then TEXTURES[key].class = entry[4] end -- gehört zu den Zaubern dieser Klasse
 		if entry[3] then
 			TEXTURES[key].parts = entry[3]
@@ -1364,6 +1365,12 @@ do
 					if def.class ~= "SHAMAN" then TEXTURES[style[2] .. def.art].class = def.class or "RACE" end
 				end
 			end
+			-- Zweite Variante im WoW-Stil, wo es sie gibt: ein anderes Motiv für denselben Zauber
+			if TEXTURES["wow_" .. def.art] and ns.CLASS_ART_SECOND and ns.CLASS_ART_SECOND[def.art] then
+				registerTextures(CATEGORY_WOW, "Wow", "wow_", { { def.art .. "_2", (def.artName or def.noteName or def.art) .. " 2" } }, true, "BLEND", ".png")
+				TEXTURES["wow_" .. def.art .. "_2"].class = TEXTURES["wow_" .. def.art].class
+				TEXTURES["wow_" .. def.art .. "_2"].second = true
+			end
 		end
 		-- Ab Werk die Grafik im WoW-Stil, sonst die gemalte oder die schlichte.
 		local picture
@@ -1430,6 +1437,15 @@ local CUSTOM_DEFAULTS = {
 	castFirst = false, -- nur bei "Zauber bereit": Vorrang an seiner Stelle, solange das Ziel etwas Unterbrechbares zaubert
 	maxMana = 0, -- nur zeigen, solange das eigene Mana höchstens so viel Prozent hat (0 = immer)
 	minMana = 0, -- nur zeigen, solange das eigene Mana mindestens so viel Prozent hat (0 = immer)
+	minCombo = 0, -- erst ab so vielen Combopunkten auf dem Ziel zeigen (0 = immer)
+	maxCombo = 0, -- nur bis zu so vielen Combopunkten zeigen (0 = immer)
+	minRage = 0, maxRage = 0, -- nur zeigen, solange die eigene Wut mindestens / höchstens so hoch ist (0 = immer)
+	minEnergy = 0, maxEnergy = 0, -- dasselbe für die Energie
+	maxOwnHealth = 0, -- nur zeigen, solange das eigene Leben höchstens so viel Prozent hat (0 = immer)
+	minShards = 0, maxShards = 0, -- Hexenmeister: nur mit mindestens / höchstens so vielen Seelensplittern (0 = immer)
+	form = "", -- nur in dieser Haltung oder Gestalt ("" = in jeder, "none" = in keiner; sonst ein Schlüssel aus ns.FORMS)
+	where = "", -- nur hier: "group" (Gruppe oder Schlachtzug), "raid", "instance", "solo" ("" = überall)
+	needBoss = false, -- nur solange das Ziel ein Boss ist
 	specs = "", -- nur in diesen Spezialisierungen zeigen (Schlüssel durch Komma getrennt, "" = in jeder)
 	needPlayer = false, -- nur solange das Ziel ein Spieler ist (PvP)
 	noPlayer = false, -- nicht, solange das Ziel ein Spieler ist
@@ -3860,6 +3876,9 @@ local function applyHealthGate(alert)
 		local ok, value = pcall(UnitPowerPercent, "player", 0, true, mana) -- 0 = Mana
 		if ok and value ~= nil then alpha = value end
 	end
+	-- Combopunkte, Energie oder Wut ("ab X", "bis X") gehen einer Mana-Schwelle vor.
+	local resource = ns.resourceGate and ns.resourceGate(alert)
+	if resource ~= nil then alpha = resource end
 	for _, visual in ipairs(visuals) do pcall(visual.SetAlpha, visual, alpha) end
 end
 
@@ -4048,6 +4067,134 @@ local function comboCurve(threshold)
 	return comboCurves[threshold] or nil
 end
 
+-- Bedingungen an Combopunkte, Energie und Wut ("ab X", "bis X") für Alarme der
+-- Arten "Zauber bereit" und "fehlt", etwa Ausweiden ab 5 Combopunkten.
+-- Kennt das Addon die Zahl, entscheidet es selbst (ns.resourcesAllow). Verrät das
+-- Spiel sie nicht, rechnet es sie über eine Stufenkurve in eine Deckkraft um,
+-- die ungelesen an die Grafik geht. Deckkräfte lassen sich nicht verrechnen:
+-- Dann gilt von mehreren Bedingungen nur eine, Combopunkte vor Energie vor Wut.
+local COMBO = { key = "Combo", power = COMBO_POWER, max = COMBO_MAX }
+local RESOURCES = {
+	{ key = "OwnHealth", health = true, max = 100 }, -- eigenes Leben in Prozent, nur "bis X"
+	COMBO,
+	{ key = "Energy", power = (Enum and Enum.PowerType and Enum.PowerType.Energy) or 3, max = 100 },
+	{ key = "Rage", power = (Enum and Enum.PowerType and Enum.PowerType.Rage) or 1, max = 100 },
+}
+ns.RESOURCES = RESOURCES
+
+local function gated(alert)
+	local kind = alert.def.kind
+	return kind == "ready" or kind == "missing"
+end
+
+-- Untere und obere Schwelle eines Alarms für eine Ressource (0 = keine)
+local function bounds(alert, resource)
+	local low = math.min(tonumber(alert.s["min" .. resource.key]) or 0, resource.max)
+	local high = math.min(tonumber(alert.s["max" .. resource.key]) or 0, resource.max)
+	return math.max(low, 0), math.max(high, 0)
+end
+
+-- Der Stand einer Ressource, wenn das Spiel ihn verrät, sonst nil.
+local function amount(resource)
+	if resource.key == "Combo" then return ns.comboPoints() end
+	if resource.health then
+		if type(UnitHealth) ~= "function" or type(UnitHealthMax) ~= "function" then return nil end
+		local ok, value, most = pcall(function() return UnitHealth("player"), UnitHealthMax("player") end)
+		if ok and type(value) == "number" and type(most) == "number" and not isSecret(value) and not isSecret(most) and most > 0 then
+			return value / most * 100
+		end
+		return nil
+	end
+	if type(UnitPower) == "function" then
+		local ok, value = pcall(UnitPower, "player", resource.power)
+		if ok and type(value) == "number" and not isSecret(value) then return value end
+	end
+	return nil
+end
+
+-- Die größte Menge einer Ressource (Energie kann durch Talente über 100 liegen)
+local function capacity(resource)
+	if resource.key ~= "Combo" and not resource.health and type(UnitPowerMax) == "function" then
+		local ok, value = pcall(UnitPowerMax, "player", resource.power)
+		if ok and type(value) == "number" and not isSecret(value) and value > 0 then return value end
+	end
+	return resource.max
+end
+
+-- Stufenkurve: 1 zwischen "ab" und "bis", sonst 0
+local gateCurves = {}
+local function gateCurve(low, high, most)
+	local key = low .. ":" .. high .. ":" .. most
+	if gateCurves[key] == nil then
+		gateCurves[key] = false
+		if C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType then
+			local ok, curve = pcall(function()
+				local created = C_CurveUtil.CreateCurve()
+				created:SetType(Enum.LuaCurveType.Step)
+				created:AddPoint(0, low > 0 and 0 or 1)
+				if low > 0 then created:AddPoint((low - 0.5) / most, 1) end
+				if high > 0 and high < most then created:AddPoint((math.max(high, low) + 0.5) / most, 0) end
+				return created
+			end)
+			if ok and curve then gateCurves[key] = curve end
+		end
+	end
+	return gateCurves[key] or nil
+end
+
+-- Deckkraft der Grafik nach einer Ressource; nil, wenn der Alarm dazu keine Bedingung hat.
+local function gateOf(alert, resource)
+	local low, high = bounds(alert, resource)
+	if (low <= 0 and high <= 0) or not gated(alert) then return nil end
+	local value = amount(resource)
+	if value ~= nil then return (value >= low and (high <= 0 or value <= high)) and 1 or 0 end
+	local curve = gateCurve(low, high, capacity(resource))
+	if curve then
+		local ok, alpha
+		if resource.health then
+			ok, alpha = pcall(UnitHealthPercent, "player", false, curve)
+		else
+			ok, alpha = pcall(UnitPowerPercent, "player", resource.power, true, curve)
+		end
+		if ok and alpha ~= nil then return alpha end
+	end
+	return 1 -- nicht zu ermitteln: lieber zeigen als verschweigen
+end
+
+function ns.comboGate(alert) return gateOf(alert, COMBO) end
+
+-- Die erste Bedingung, die der Alarm hat (Combopunkte, dann Energie, dann Wut)
+function ns.resourceGate(alert)
+	for _, resource in ipairs(RESOURCES) do
+		local alpha = gateOf(alert, resource)
+		if alpha ~= nil then return alpha end
+	end
+	return nil
+end
+
+-- Hat der Alarm eine solche Bedingung?
+function ns.hasResourceRule(alert)
+	if not gated(alert) then return false end
+	for _, resource in ipairs(RESOURCES) do
+		local low, high = bounds(alert, resource)
+		if low > 0 or high > 0 then return true end
+	end
+	return false
+end
+
+-- Soweit das Spiel die Zahlen verrät: Sind alle Bedingungen erfüllt?
+function ns.resourcesAllow(alert)
+	if not gated(alert) then return true end
+	for _, resource in ipairs(RESOURCES) do
+		local low, high = bounds(alert, resource)
+		if low > 0 or high > 0 then
+			local value = amount(resource)
+			if value ~= nil and (value < low or (high > 0 and value > high)) then return false end
+		end
+	end
+	return true
+end
+
 -- Setzt jedes Teil der Grafik nach der Punktzahl. Antwort: false, wenn sicher
 -- kein Punkt da ist, sonst true.
 function ns.updateCombo(alert)
@@ -4089,6 +4236,89 @@ end
 
 local function wallTime()
 	return (GetServerTime and GetServerTime()) or (time and time()) or 0
+end
+
+-- Haltung oder Gestalt als Bedingung. Erkannt wird sie am Zauber der Formleiste;
+-- weicht dessen Nummer in diesem Client ab, hilft sein Name.
+local FORM_SPELLS = {
+	[2457] = "battle", [71] = "defensive", [2458] = "berserker",
+	[5487] = "bear", [9634] = "bear", [768] = "cat", [24858] = "moonkin", [783] = "travel", [1066] = "travel",
+	[1784] = "stealth", [1785] = "stealth", [1786] = "stealth", [1787] = "stealth",
+}
+-- Was je Klasse zur Wahl steht ("none" = keine Haltung oder Gestalt), und ein Zauber, der den Namen liefert
+ns.FORMS = {
+	WARRIOR = { "battle", "defensive", "berserker" },
+	DRUID = { "none", "bear", "cat", "moonkin", "travel" },
+	ROGUE = { "stealth", "none" },
+}
+ns.FORM_SPELL = { battle = 2457, defensive = 71, berserker = 2458, bear = 5487, cat = 768, moonkin = 24858, travel = 783, stealth = 1784 }
+local formNames
+
+-- Schlüssel der aktiven Haltung oder Gestalt, "none" ohne, nil, wenn es nicht zu ermitteln ist.
+function ns.currentForm()
+	if type(GetNumShapeshiftForms) ~= "function" or type(GetShapeshiftFormInfo) ~= "function" then return nil end
+	local ok, count = pcall(GetNumShapeshiftForms)
+	if not ok or type(count) ~= "number" or isSecret(count) then return nil end
+	local lookup = C_Spell and C_Spell.GetSpellName
+	for index = 1, count do
+		local fine, _, active, _, spellID = pcall(GetShapeshiftFormInfo, index)
+		if not fine or isSecret(active) then return nil end
+		if active then
+			if not isSecret(spellID) and FORM_SPELLS[spellID] then return FORM_SPELLS[spellID] end
+			if lookup and type(spellID) == "number" and not isSecret(spellID) then
+				if not formNames then
+					formNames = {}
+					for id, key in pairs(FORM_SPELLS) do
+						local named, name = pcall(lookup, id)
+						if named and type(name) == "string" and name ~= "" then formNames[name] = key end
+					end
+				end
+				local named, name = pcall(lookup, spellID)
+				if named and type(name) == "string" and formNames[name] then return formNames[name] end
+			end
+			return "other" -- eine Gestalt, die keine der wählbaren ist
+		end
+	end
+	return "none"
+end
+
+-- Gruppe, Schlachtzug, Instanz oder allein: gilt der Alarm hier?
+function ns.placeAllows(alert)
+	local where = alert.s.where or ""
+	if where == "" then return true end
+	local function ask(fn)
+		if type(fn) ~= "function" then return nil end
+		local ok, result = pcall(fn)
+		if not ok or isSecret(result) then return nil end
+		return result and true or false
+	end
+	local raid, group, instance = ask(IsInRaid), ask(IsInGroup), ask(IsInInstance)
+	if where == "raid" then return raid ~= false end
+	if where == "group" then return group ~= false or raid == true end
+	if where == "instance" then return instance ~= false end
+	if where == "solo" then return not (group == true or raid == true) end
+	return true
+end
+
+-- Hexenmeister: genug oder wenig genug Seelensplitter im Gepäck?
+function ns.shardsAllow(alert)
+	local low, high = tonumber(alert.s.minShards) or 0, tonumber(alert.s.maxShards) or 0
+	if low <= 0 and high <= 0 then return true end
+	local count = bagCount(SOUL_SHARD_ITEM)
+	if count == nil then return true end
+	return count >= low and (high <= 0 or count <= high)
+end
+
+-- Die Bedingungen, die das Addon immer selbst entscheiden kann
+function ns.plainRulesAllow(alert)
+	local form = alert.s.form or ""
+	if form ~= "" then
+		local now = ns.currentForm()
+		if now ~= nil and now ~= form then return false end
+	end
+	if not ns.placeAllows(alert) then return false end
+	if not ns.shardsAllow(alert) then return false end
+	return true
 end
 
 -- Unter diesem Schlüssel liegt die Seelenstein-Uhr des Charakters in den Einstellungen.
@@ -4170,6 +4400,13 @@ function conditionMet(alert)
 	end
 	-- Nur gegen Spieler: für Zauber, die sich nur im PvP lohnen (Frostschock als Bremse)
 	if alert.s.needPlayer and not targetIsPlayer() then return false end
+	-- Combopunkte, Energie, Wut: Kennt das Addon die Zahl, entscheidet es hier. Verrät das
+	-- Spiel sie nicht, regelt es die Deckkraft der Grafik (ns.resourceGate).
+	if ns.resourcesAllow and not ns.resourcesAllow(alert) then return false end
+	-- Haltung oder Gestalt, Gruppe/Schlachtzug/Instanz, Seelensplitter
+	if ns.plainRulesAllow and not ns.plainRulesAllow(alert) then return false end
+	-- Nur gegen Bosse
+	if alert.s.needBoss and not targetIsBoss() then return false end
 	-- Nicht gegen Spieler: für Zauber, die sich im PvP nicht lohnen (Flammenschock)
 	if alert.s.noPlayer and targetIsPlayer(false) then return false end
 	if ready and alert.s.needRange and spellInRange(alert) == false then return false end
@@ -5017,6 +5254,8 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 				for _, prefix in ipairs({ "wow_", "art_", "simple_" }) do
 					local entry = TEXTURES[prefix .. def.art]
 					if entry and not def.artName and def.noteName and def.art == def.key then entry.name = def.noteName end
+					local second = TEXTURES[prefix .. def.art .. "_2"]
+					if second and not def.artName and def.noteName and def.art == def.key then second.name = def.noteName .. " 2" end
 				end
 			end
 		end
@@ -5029,7 +5268,11 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		self:RegisterUnitEvent("UNIT_AURA", "player", "target")
 		self:RegisterUnitEvent("UNIT_FACTION", "target")
-		self:RegisterUnitEvent("UNIT_HEALTH", "target")
+		self:RegisterUnitEvent("UNIT_HEALTH", "target", "player") -- das eigene Leben für "nur bis X % Leben"
+		-- Haltung oder Gestalt, Gruppe, Ort und Gepäck als Bedingungen
+		for _, name in ipairs({ "UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "ZONE_CHANGED_NEW_AREA", "BAG_UPDATE_DELAYED" }) do
+			pcall(self.RegisterEvent, self, name)
+		end
 		self:RegisterUnitEvent("UNIT_THREAT_SITUATION_UPDATE", "player")
 		pcall(self.RegisterUnitEvent, self, "UNIT_POWER_UPDATE", "player") -- für die Mana-Schwelle
 		-- Talente geändert: für die Beschränkung auf eine Spezialisierung
@@ -5090,6 +5333,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		for _, alert in ipairs(alerts) do
 			if alert.def.unit == "target" and alert.s.minHealth > 0 then applyHealthGate(alert) end
 			applyLowGate(alert)
+			if (alert.s.maxOwnHealth or 0) > 0 then updateAlert(alert) end
 		end
 	elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" or event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" then
 		-- Talente geändert: Spezialisierung neu lesen
@@ -5103,9 +5347,13 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		for _, alert in ipairs(alerts) do
 			if ((alert.s.maxMana or 0) > 0 or (alert.s.minMana or 0) > 0) and alert.current then applyHealthGate(alert) end
 			if alert.def.kind == "combo" and alert.current then pcall(ns.updateCombo, alert) end
+			-- Combopunkte, Energie, Wut: neu bewerten (bekannte Zahl) und die Deckkraft nachführen (geheime)
+			if ns.hasResourceRule(alert) then updateAlert(alert) end
 		end
 	elseif event == "UNIT_AURA" then
 		onAuraChanged()
+	elseif event == "UPDATE_SHAPESHIFT_FORM" or event == "GROUP_ROSTER_UPDATE" or event == "ZONE_CHANGED_NEW_AREA" or event == "BAG_UPDATE_DELAYED" then
+		updateConditions()
 	end
 end)
 
@@ -5173,6 +5421,17 @@ local function booleanField(key)
 end
 
 -- Feldname im Befehl -> Funktion, die den Wert prüft und setzt
+-- Felder für die Bedingungen an Combopunkte, Wut und Energie ("min…" und "max…")
+function ns.resourceField(key, maximum)
+	local set = numberField(key, 0, maximum, true)
+	return function(alert, text)
+		if alert.def.kind ~= "ready" and alert.def.kind ~= "missing" then
+			return false, L["Conditions on combo points, rage and energy exist for spell-ready and missing alerts only."]
+		end
+		return set(alert, text)
+	end
+end
+
 local FIELDS = {
 	enabled = booleanField("enabled"),
 	threshold = numberField("threshold", 1, 20, true),
@@ -5319,6 +5578,35 @@ local FIELDS = {
 		return true
 	end,
 	minhealth = numberField("minHealth", 0, 95, true),
+	mincombo = ns.resourceField("minCombo", ns.COMBO_MAX), maxcombo = ns.resourceField("maxCombo", ns.COMBO_MAX),
+	minrage = ns.resourceField("minRage", 100), maxrage = ns.resourceField("maxRage", 100),
+	maxownhealth = ns.resourceField("maxOwnHealth", 95),
+	minshards = numberField("minShards", 0, 32, true), maxshards = numberField("maxShards", 0, 32, true),
+	needboss = function(alert, text)
+		alert.s.needBoss = toBoolean(text, alert.s.needBoss)
+		return true
+	end,
+	form = function(alert, text)
+		local wanted = (text or ""):lower():match("^%s*(%S*)")
+		if wanted == "" or wanted == "any" or wanted == "alle" then wanted = "" end
+		local known = wanted == "" or wanted == "none"
+		for _, list in pairs(ns.FORMS) do
+			for _, key in ipairs(list) do known = known or key == wanted end
+		end
+		if not known then return false, L["Allowed: any, none, battle, defensive, berserker, bear, cat, moonkin, travel, stealth."] end
+		alert.s.form = wanted
+		return true
+	end,
+	where = function(alert, text)
+		local wanted = (text or ""):lower():match("^%s*(%S*)")
+		if wanted == "everywhere" or wanted == "any" or wanted == "überall" then wanted = "" end
+		if wanted ~= "" and wanted ~= "group" and wanted ~= "raid" and wanted ~= "instance" and wanted ~= "solo" then
+			return false, L["Allowed: everywhere, group, raid, instance, solo."]
+		end
+		alert.s.where = wanted
+		return true
+	end,
+	minenergy = ns.resourceField("minEnergy", 100), maxenergy = ns.resourceField("maxEnergy", 100),
 	maxmana = function(alert, text)
 		if alert.def.unit ~= "player" or (alert.def.kind ~= "ready" and alert.def.kind ~= "missing") then
 			return false, L["The mana threshold exists for spell-ready and missing alerts on yourself only."]

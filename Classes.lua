@@ -163,6 +163,7 @@ local function ready(class, key, o)
 	d.lead = 1
 	d.leadRevision = 1
 	d.maxMana = o.maxMana or 0
+	d.minCombo = o.minCombo or 0
 	if o.combat == nil then d.combatOnly = o.cd == true end
 	local title = o.title and fixedTitle(o.title) or patternTitle(o.casting and L["Interrupt: %s"] or L["%s ready"], o)
 	return add(class, key, "ready", o, d, title, o.group or (o.casting and "target") or (o.cd and "cooldowns") or "attacks")
@@ -353,6 +354,7 @@ weapon("ROGUE", "rog_poison", { word = L["Poison"], known = false, minLevel = 20
 missing("ROGUE", "rog_sliceanddice", { ids = { 5171, 6774 }, names = { "Slice and Dice", "Zerhäckseln" }, usable = true, combat = true, slot = "above", sound = "blade_whirl.ogg" })
 ready("ROGUE", "rog_riposte", { ids = { 14251 }, names = { "Riposte", "Riposte" }, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
 ready("ROGUE", "rog_shank", { ids = { 1329283 }, names = { "Shank" }, strict = true, slot = "left", range = true, pulse = true, sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_eviscerate", { ids = { 2098, 6760, 6761, 6762, 8623, 8624, 11299, 11300, 31016 }, names = { "Eviscerate", "Ausweiden" }, minCombo = 5, off = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
 ready("ROGUE", "rog_kick", { ids = { 1766, 1767, 1768, 1769 }, names = { "Kick", "Tritt" }, casting = true, slot = "above", size = 120, range = true, pulse = true, sound = "boot_kick.ogg" })
 ready("ROGUE", "rog_coldblood", { ids = { 14177 }, names = { "Cold Blood", "Kaltblütigkeit" }, cd = true, usable = false, slot = "lowLeft", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_adrenalinerush", { ids = { 13750 }, names = { "Adrenaline Rush", "Adrenalinrausch" }, cd = true, usable = false, sound = "power_surge.ogg" })
@@ -463,6 +465,7 @@ missing("DRUID", "dru_moonfire", { ids = { 8921, 8924, 8925, 8926, 8927, 8928, 8
 missing("DRUID", "dru_insectswarm", { ids = { 5570, 24974, 24975, 24976, 24977 }, names = { "Insect Swarm", "Insektenschwarm" }, target = true, mine = true, slot = "left", minHealth = 30, duration = 12, reach = true, sound = "nature_bloom.ogg" })
 missing("DRUID", "dru_faeriefire", { ids = { 770, 778, 9749, 9907, 16857, 17390, 17391, 17392 }, names = { "Faerie Fire", "Feenfeuer", "Faerie Fire (Feral)", "Feenfeuer (Tiergestalt)" }, target = true, slot = "right", off = true, minHealth = 30, sound = "moon_chime.ogg" })
 ready("DRUID", "dru_feralcharge", { ids = { 1238122, 16979 }, names = { "Feral Charge", "Wilde Attacke" }, casting = true, strict = true, slot = "above", size = 120, range = true, pulse = true, sound = "beast_growl.ogg" })
+ready("DRUID", "dru_ferociousbite", { ids = { 22568, 22827, 22828, 22829, 31018 }, names = { "Ferocious Bite", "Wilder Biss" }, minCombo = 5, off = true, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "beast_growl.ogg" })
 ready("DRUID", "dru_tigersfury", { ids = { 5217, 6793, 9845, 9846 }, names = { "Tiger's Fury", "Tigerfuror" }, cd = true, strict = true, off = true, sound = "beast_growl.ogg" })
 missing("DRUID", "dru_moonkinform", { ids = { 24858 }, names = { "Moonkin Form", "Mondkingestalt" }, combat = true, specs = "balance", slot = "higher", sound = "moon_chime.ogg" })
 ready("DRUID", "dru_swiftmend", { ids = { 18562 }, names = { "Swiftmend", "Rasche Heilung" }, cd = true, usable = false, needTarget = false, off = true, slot = "left", sound = "nature_bloom.ogg" })

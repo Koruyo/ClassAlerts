@@ -8,3 +8,6 @@ Alle Sounds wurden für ClassAlerts berechnet.
 Der Hintergrund des Optionsfensters (Window/panel.png) wurde für ClassAlerts mit der
 Bilderzeugung von ChatGPT (Codex) erstellt, der Schein darüber (Window/glow_*.png)
 wurde berechnet.
+
+Die zweiten Varianten der Klassen-Grafiken im WoW-Stil (Wow/*_2.png) wurden ebenfalls für
+ClassAlerts mit der Bilderzeugung von ChatGPT (Codex) erstellt.

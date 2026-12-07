@@ -2560,6 +2560,62 @@ local function createFrame()
 	end)
 	left:add(rangeButton, 42, 214, RISE - 2)
 
+	-- Haltung oder Gestalt, in der allein der Alarm gilt (Krieger, Druide, Schurke)
+	local function formName(key)
+		if key == "" then return L["any"] end
+		if key == "none" then return viewClass() == "ROGUE" and L["not stealthed"] or L["no stance or form"] end
+		local id, lookup = ns.FORM_SPELL[key], C_Spell and C_Spell.GetSpellName
+		if id and lookup then
+			local ok, name = pcall(lookup, id)
+			if ok and type(name) == "string" and name ~= "" then return name end
+		end
+		return key
+	end
+	local function formChoices()
+		local list = { { "", formName("") } }
+		for _, key in ipairs(ns.FORMS[viewClass()] or {}) do list[#list + 1] = { key, formName(key) } end
+		return list
+	end
+	local function setForm(key)
+		cur().form = key
+		ns.RefreshOptions()
+		changed()
+	end
+	local formButton = tip(addButton(rules, "", 330, 0, 0, function()
+		local list, index = formChoices(), 1
+		for position, choice in ipairs(list) do
+			if choice[1] == (cur().form or "") then index = position end
+		end
+		setForm(list[index % #list + 1][1])
+	end), L["The alert only counts while you are in this stance or form, for example a cat ability only in Cat Form."], L["Stance or form"])
+	formButton.Refresh = function(self) self:SetText(L["Stance or form: "] .. formName(cur().form or "")) end
+	formButton.visibleIf = function() return ns.FORMS[viewClass()] ~= nil end
+	formButton.formChoice = true
+	widgets[#widgets + 1] = formButton
+	addDropdown(formButton, formChoices, function() return cur().form or "" end, setForm)
+	left:add(formButton, 28, 0, 4)
+
+	-- Wo der Alarm gilt: überall, in Gruppe oder Schlachtzug, in einer Instanz, allein
+	local WHERE_ORDER = { "", "group", "raid", "instance", "solo" }
+	local WHERE_NAMES = { [""] = L["everywhere"], group = L["in a group or raid"], raid = L["in a raid"], instance = L["in an instance"], solo = L["alone"] }
+	local function setWhere(key)
+		cur().where = key
+		ns.RefreshOptions()
+		changed()
+	end
+	local whereButton = tip(addButton(rules, "", 330, 0, 0, function()
+		local index = 1
+		for position, key in ipairs(WHERE_ORDER) do
+			if key == (cur().where or "") then index = position end
+		end
+		setWhere(WHERE_ORDER[index % #WHERE_ORDER + 1])
+	end), L["The alert only counts here: in a group or raid, in a raid, inside an instance, or while you are alone."], L["Where"])
+	whereButton.Refresh = function(self) self:SetText(L["Where: "] .. WHERE_NAMES[cur().where or ""]) end
+	whereButton.whereChoice = true
+	widgets[#widgets + 1] = whereButton
+	addDropdown(whereButton, choicesOf(WHERE_ORDER, WHERE_NAMES), function() return cur().where or "" end, setWhere)
+	left:add(whereButton, 28, 0, 4)
+
 	-- Links Mitte: alles, was vom Ziel abhängt -----------------------------------
 	left:section(L["Target"])
 	left:add(tip(addCheck(rules, L["Only with an attackable target"], 0, 0,
@@ -2606,6 +2662,12 @@ local function createFrame()
 		end), L["While your target is a player, the alert stays invisible. Against ordinary enemies it appears as usual."]), CHECK).visibleIf = function()
 			return selected.def.kind == "missing" and selected.def.unit == "target"
 		end
+	left:add(tip(addCheck(rules, L["Only against bosses"], 0, 0,
+		function() return cur().needBoss == true end,
+		function(value)
+			cur().needBoss = value
+			changed()
+		end), L["The alert only counts while your target is a boss: what the game ranks as one or what shows a skull as its level."]), CHECK)
 	left:add(tip(addCheck(rules, L["Always against bosses"], 0, 0,
 		function() return cur().bossAlways end,
 		function(value)
@@ -2696,6 +2758,76 @@ local function createFrame()
 		L["The alert only appears while your own mana is at or below this share. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
 			local kind = selected.def.kind
 			return selected.def.unit == "player" and (kind == "ready" or kind == "missing")
+		end
+	right:add(tip(addSlider(rules, "MaxOwnHealth", L["Own health at most"], 0, 0, 0, 95, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d %%"):format(value) end,
+		function() return cur().maxOwnHealth or 0 end,
+		function(value) cur().maxOwnHealth = value end),
+		L["The alert only appears while your own health is at or below this share, for example an emergency spell below 35 %. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			local kind = selected.def.kind
+			return kind == "ready" or kind == "missing"
+		end
+	right:add(tip(addSlider(rules, "MinShards", L["From soul shards"], 0, 0, 0, 32, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().minShards or 0 end,
+		function(value) cur().minShards = value end),
+		L["The alert only counts while you carry at least this many soul shards. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			return viewClass() == "WARLOCK"
+		end
+	right:add(tip(addSlider(rules, "MaxShards", L["Up to soul shards"], 0, 0, 0, 32, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().maxShards or 0 end,
+		function(value) cur().maxShards = value end),
+		L["The alert only counts while you carry at most this many soul shards, for example a reminder to collect some. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			return viewClass() == "WARLOCK"
+		end
+	right:add(tip(addSlider(rules, "MinCombo", L["From combo points"], 0, 0, 0, 5, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().minCombo or 0 end,
+		function(value) cur().minCombo = value end),
+		L["The alert only appears once you have at least this many combo points on your target, for example Eviscerate from 5. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "ROGUE" or class == "DRUID")
+		end
+	right:add(tip(addSlider(rules, "MaxCombo", L["Up to combo points"], 0, 0, 0, 5, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().maxCombo or 0 end,
+		function(value) cur().maxCombo = value end),
+		L["The alert only appears while you have at most this many combo points on your target. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "ROGUE" or class == "DRUID")
+		end
+	right:add(tip(addSlider(rules, "MinEnergy", L["From energy"], 0, 0, 0, 100, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().minEnergy or 0 end,
+		function(value) cur().minEnergy = value end),
+		L["The alert only appears while you have at least this much energy. 0 switches the condition off. If several of these conditions are set, only one of them works in combat: combo points before energy before rage."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "ROGUE" or class == "DRUID")
+		end
+	right:add(tip(addSlider(rules, "MaxEnergy", L["Up to energy"], 0, 0, 0, 100, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().maxEnergy or 0 end,
+		function(value) cur().maxEnergy = value end),
+		L["The alert only appears while you have at most this much energy. 0 switches the condition off. If several of these conditions are set, only one of them works in combat: combo points before energy before rage."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "ROGUE" or class == "DRUID")
+		end
+	right:add(tip(addSlider(rules, "MinRage", L["From rage"], 0, 0, 0, 100, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().minRage or 0 end,
+		function(value) cur().minRage = value end),
+		L["The alert only appears while you have at least this much rage, for example to spend rage you have to spare. 0 switches the condition off. If several of these conditions are set, only one of them works in combat: combo points before energy before rage."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "WARRIOR" or class == "DRUID")
+		end
+	right:add(tip(addSlider(rules, "MaxRage", L["Up to rage"], 0, 0, 0, 100, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().maxRage or 0 end,
+		function(value) cur().maxRage = value end),
+		L["The alert only appears while you have at most this much rage. 0 switches the condition off. If several of these conditions are set, only one of them works in combat: combo points before energy before rage."]), SLIDER, 4, RISE).visibleIf = function()
+			local class, kind = viewClass(), selected.def.kind
+			return (kind == "ready" or kind == "missing") and (class == "WARRIOR" or class == "DRUID")
 		end
 	right:add(tip(addSlider(rules, "Refresh", L["Early refresh"], 0, 0, 0, 5, 0.5,
 		function(value) return value == 0 and L["(off)"] or ((L["from %.1f s remaining"]):format(value):gsub("%.", L["."])) end,

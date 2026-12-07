@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.5
+- New conditions for spell-ready and missing alerts, on the Conditions tab: "From combo
+  points" and "Up to combo points" (rogue, druid), "From energy" and "Up to energy" (rogue,
+  druid), "From rage" and "Up to rage" (warrior, druid). The alert only appears inside the
+  range you set, for example Eviscerate from five combo points or a rage dump from 60 rage.
+  By command: `/cla set <alert> mincombo|maxcombo|minenergy|maxenergy|minrage|maxrage <number>`
+- Where the game keeps these numbers secret in combat, it switches the graphic itself. Then
+  only one of several such conditions can work at a time: combo points before energy before
+  rage
+- More conditions on the Conditions tab: "Own health at most" (for emergency spells), "Stance or
+  form" (warrior stances, bear, cat, moonkin, travel form, stealth), "Where" (in a group or
+  raid, in a raid, in an instance, alone), "Only against bosses", and for warlocks "From soul
+  shards" and "Up to soul shards". By command: `/cla set <alert> maxownhealth|form|where|needboss|minshards|maxshards <value>`
+- Two finisher alerts that use it, switched off until you want them: Eviscerate (rogue) and
+  Ferocious Bite (druid), both from five combo points, with pictures of their own in all
+  three styles
+- A second picture for every class spell: 155 new graphics in the WoW style, each a different
+  motif for the same spell (an owl instead of the hawk's head for the hunter's aspect, a
+  cobra instead of the wolf for Intimidation ...). In the picture browser the second one
+  stands right behind the first, named like the spell with a 2
+
 ## 0.7.4
 - The modern options window has a painted background: a dark plate with the addon's emblem
   engraved faintly, and a soft glow in the accent colour at the top. It can be switched off

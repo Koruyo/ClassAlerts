@@ -47,8 +47,8 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   colour and font are taken over when EllesmereUI is loaded; the classic look stays
   available). Scale it, collapse it to a small bar, choose its font, and let a guided tour
   walk you through every page.
-- **888 graphics made for this addon** in three styles (painted, WoW ability icon style,
-  plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
+- **1049 graphics made for this addon** in three styles (painted, WoW ability icon style with
+  two different pictures for every class spell, plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.
 - **Per alert**: place, size, color, glow, pulse, rotation, layer, sound and conditions (in
