@@ -1376,3 +1376,10 @@ L["Hides the alert while the game reports the spell as not usable, for example b
 -- 0.7.8: Öl für Zauberklassen
 L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "Avisa em masmorras, raides e campos de batalha enquanto a sua arma não tiver óleo: óleo de feiticeiro para dano, óleo de mana para cura."
 L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "Conta o óleo que combina com a sua especialização: óleo de feiticeiro para dano, óleo de mana para cura."
+
+-- 0.7.9: Spezialisierung wählen
+L["Class and specialization"] = "Classe e especialização"
+L["Your specialization"] = "Sua especialização"
+L["Your specialization: "] = "Sua especialização: "
+L["automatic (%s)"] = "automática (%s)"
+L["The addon takes the talent tree that holds most of your points as your specialization. With a mixed build, set it yourself here. This applies to all alerts and supplies."] = "O addon usa como especialização a árvore de talentos com mais pontos. Com uma build mista, defina-a aqui você mesmo. Vale para todos os alertas e suprimentos."

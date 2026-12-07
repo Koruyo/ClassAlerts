@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.9
+- New on the Conditions tab: "Your specialization". It shows which specialization the addon
+  reads from your talents (the tree with the most points) and lets you set it yourself. With a
+  mixed build an alert that is limited to one specialization could stay away without a visible
+  reason, for example "Water Shield missing", which is preset to Restoration. The choice
+  applies to all alerts and supplies and is the same as `/cla spec`
+- The Conditions tab is tidier: conditions that belong together ("at least" and "at most",
+  "from" and "up to") stand side by side, and class and specialization moved to the right column.
+  For druids the right column had grown past the bottom of the tab
+
 ## 0.7.8
 - Supplies: oil warnings for the caster classes. "Apply wizard oil!" or "Apply mana oil!" in
   dungeons, raids and battlegrounds while the main-hand weapon carries none, and the matching

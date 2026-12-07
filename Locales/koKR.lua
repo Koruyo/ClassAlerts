@@ -1384,3 +1384,10 @@ L["Hides the alert while the game reports the spell as not usable, for example b
 -- 0.7.8: Öl für Zauberklassen
 L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "던전, 공격대, 전장에서 무기에 오일이 없으면 경고합니다. 공격에는 마법사 오일, 치유에는 마나 오일."
 L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "전문화에 맞는 오일을 셉니다. 공격에는 마법사 오일, 치유에는 마나 오일."
+
+-- 0.7.9: Spezialisierung wählen
+L["Class and specialization"] = "직업과 전문화"
+L["Your specialization"] = "내 전문화"
+L["Your specialization: "] = "내 전문화: "
+L["automatic (%s)"] = "자동 (%s)"
+L["The addon takes the talent tree that holds most of your points as your specialization. With a mixed build, set it yourself here. This applies to all alerts and supplies."] = "애드온은 특성 점수가 가장 많은 계열을 전문화로 봅니다. 혼합 특성이라면 여기서 직접 정하세요. 모든 알림과 보급품에 적용됩니다."

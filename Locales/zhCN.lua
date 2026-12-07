@@ -1383,3 +1383,10 @@ L["Hides the alert while the game reports the spell as not usable, for example b
 -- 0.7.8: Öl für Zauberklassen
 L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "在地下城、团队副本和战场中，武器上没有油时发出警告：输出用巫师之油，治疗用法力之油。"
 L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "统计适合你专精的油：输出用巫师之油，治疗用法力之油。"
+
+-- 0.7.9: Spezialisierung wählen
+L["Class and specialization"] = "职业与专精"
+L["Your specialization"] = "你的专精"
+L["Your specialization: "] = "你的专精："
+L["automatic (%s)"] = "自动（%s）"
+L["The addon takes the talent tree that holds most of your points as your specialization. With a mixed build, set it yourself here. This applies to all alerts and supplies."] = "插件把点数最多的天赋树当作你的专精。混合加点时请在这里自行指定。对所有提醒和补给都有效。"
