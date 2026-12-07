@@ -1379,3 +1379,7 @@ L["Show only with enough mana, rage or energy"] = "Показывать толь
 L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки ярости."
 L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки энергии."
 L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки маны, ярости или энергии."
+
+-- 0.7.8: Öl für Zauberklassen
+L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "Предупреждает в подземельях, рейдах и на полях боя, пока на оружии нет масла: волшебное масло для урона, масло маны для исцеления."
+L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "Считает масло, подходящее вашей специализации: волшебное масло для урона, масло маны для исцеления."

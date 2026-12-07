@@ -3629,6 +3629,16 @@ local function createFrame()
 		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
 		healthstone = L["Warns in dungeons, raids and battlegrounds while you carry no Healthstone."],
 	}
+	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
+	local OIL_TIPS = {
+		stones = L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."],
+		weaponstock = L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."],
+	}
+	function SUPPLY_TIPS.of(key)
+		if OIL_TIPS[key] and S and S.OIL_CLASSES and S.OIL_CLASSES[viewClass()] then return OIL_TIPS[key] end
+		local text = SUPPLY_TIPS[key]
+		return type(text) == "string" and text or ""
+	end
 	-- nur die Vorräte, die für die gespielte Klasse gelten
 	local function kinds() return S and S.ShownKinds(viewClass()) or {} end
 	local chosenKind = kinds()[1]
@@ -3707,7 +3717,7 @@ local function createFrame()
 			self.supplyKey = kind.key
 			self.label:SetText(S.Text(kind))
 			self.tipTitle = S.Text(kind)
-			self.tipBody = kind.custom and L["Your own supply."] or SUPPLY_TIPS[kind.key] or ""
+			self.tipBody = kind.custom and L["Your own supply."] or SUPPLY_TIPS.of(kind.key)
 			self.chosenMark:SetShown(chosenKind == kind)
 			if chosenKind == kind then self.label:SetTextColor(skin.accent()) elseif on then self.label:SetTextColor(1, 1, 1) else self.label:SetTextColor(0.6, 0.6, 0.6) end
 		end
@@ -3720,7 +3730,7 @@ local function createFrame()
 	chosenTitle.Refresh = function(self) self:SetText(chosenKind.text) end
 	widgets[#widgets + 1] = chosenTitle
 	local chosenTip = addText(supply, "", skin.font("GameFontHighlightSmall"), RX, -108, CONTENT_W - RX)
-	chosenTip.Refresh = function(self) self:SetText(SUPPLY_TIPS[chosenKind.key] or "") end
+	chosenTip.Refresh = function(self) self:SetText(SUPPLY_TIPS.of(chosenKind.key)) end
 	chosenTip.visibleIf = function() return not chosenKind.custom end
 	widgets[#widgets + 1] = chosenTip
 

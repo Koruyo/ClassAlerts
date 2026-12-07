@@ -1379,3 +1379,7 @@ L["Show only with enough mana, rage or energy"] = "仅在法力、怒气或能�
 L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "当游戏报告法术无法使用时隐藏提示，例如怒气不足。"
 L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "当游戏报告法术无法使用时隐藏提示，例如能量不足。"
 L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "当游戏报告法术无法使用时隐藏提示，例如法力、怒气或能量不足。"
+
+-- 0.7.8: Öl für Zauberklassen
+L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "在地下城、团队副本和战场中，武器上没有油时发出警告：输出用巫师之油，治疗用法力之油。"
+L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "统计适合你专精的油：输出用巫师之油，治疗用法力之油。"

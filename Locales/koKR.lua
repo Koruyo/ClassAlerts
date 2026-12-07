@@ -1380,3 +1380,7 @@ L["Show only with enough mana, rage or energy"] = "마나, 분노 또는 기력�
 L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 분노가 부족할 때."
 L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 기력이 부족할 때."
 L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 마나, 분노 또는 기력이 부족할 때."
+
+-- 0.7.8: Öl für Zauberklassen
+L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "던전, 공격대, 전장에서 무기에 오일이 없으면 경고합니다. 공격에는 마법사 오일, 치유에는 마나 오일."
+L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "전문화에 맞는 오일을 셉니다. 공격에는 마법사 오일, 치유에는 마나 오일."

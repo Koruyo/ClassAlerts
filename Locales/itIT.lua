@@ -1370,3 +1370,7 @@ L["Show only with enough mana, rage or energy"] = "Mostra solo con mana, rabbia 
 L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca rabbia."
 L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca energia."
 L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca mana, rabbia o energia."
+
+-- 0.7.8: Öl für Zauberklassen
+L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."] = "Avvisa in spedizioni, incursioni e campi di battaglia finché la tua arma non porta olio: olio da mago per i danni, olio di mana per le cure."
+L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] = "Conta l'olio adatto alla tua specializzazione: olio da mago per i danni, olio di mana per le cure."

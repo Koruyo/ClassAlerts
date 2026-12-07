@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.8
+- Supplies: oil warnings for the caster classes. "Apply wizard oil!" or "Apply mana oil!" in
+  dungeons, raids and battlegrounds while the main-hand weapon carries none, and the matching
+  supply warning ("Buy wizard oil!", "Buy mana oil!"). Mages and warlocks use wizard oil,
+  priests mana oil (wizard oil as Shadow), druids wizard oil as Balance and mana oil as
+  Restoration; feral druids get no warning. Both are off by default, like every supply
+- The weapon-stone warning no longer counts a weapon that takes nothing, such as the off hand
+  of a shaman who uses oil
+
 ## 0.7.7
 - New condition on the Conditions tab: "Own health at least", the counterpart of "Own health at
   most", for spell-ready and missing alerts. Both together give a range. By command:

@@ -117,8 +117,12 @@ local TOTEMS = {
 
 -- Klassen, die Mana haben: nur sie brauchen Wasser und Manatränke.
 local MANA_CLASSES = { SHAMAN = true, MAGE = true, PRIEST = true, WARLOCK = true, DRUID = true, PALADIN = true, HUNTER = true }
--- Klassen, die Wetz- und Gewichtssteine auf ihre Waffe tun. Schurken nehmen Gifte.
-local STONE_CLASSES = { SHAMAN = true, WARRIOR = true, PALADIN = true }
+-- Klassen, die etwas auf ihre Waffe tun: Wetz- und Gewichtssteine oder, bei den
+-- Zauberklassen, Öl. Schurken nehmen Gifte.
+local STONE_CLASSES = { SHAMAN = true, WARRIOR = true, PALADIN = true, MAGE = true, WARLOCK = true, PRIEST = true, DRUID = true }
+-- Zauberklassen: nur Öl, nie ein Stein
+local OIL_CLASSES = { MAGE = true, WARLOCK = true, PRIEST = true, DRUID = true }
+Supplies.OIL_CLASSES = OIL_CLASSES
 local SOUL_SHARD = 6265
 -- Reagenzien je Klasse: { Gegenstand, ab Stufe, bis Stufe }. Gezählt wird nur,
 -- was der Charakter auf seiner Stufe braucht: Runen und Arkanes Pulver (Magier),
@@ -252,6 +256,17 @@ Supplies.WEAPON_SUPPLIES = WEAPON_SUPPLIES
 local BLADES = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [15] = true }
 local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
 
+-- Öl statt Stein: Zauberöl für Schaden, Manaöl für Heilung. nil: kein Öl.
+local function oilFor(class, spec)
+	if class == "SHAMAN" then return spec == "elemental" and "wizard" or spec == "restoration" and "mana" or nil end
+	if class == "PALADIN" then return spec == "holy" and "mana" or nil end
+	if class == "MAGE" or class == "WARLOCK" then return "wizard" end
+	if class == "PRIEST" then return spec == "shadow" and "wizard" or "mana" end
+	if class == "DRUID" then return spec == "balance" and "wizard" or spec == "restoration" and "mana" or nil end
+	return nil
+end
+Supplies.oilFor = oilFor
+
 -- Was gehört auf die Waffe in diesem Platz? nil: keine passende Waffe.
 local function weaponSupply(invSlot)
 	local link = GetInventoryItemLink and GetInventoryItemLink("player", invSlot)
@@ -262,12 +277,12 @@ local function weaponSupply(invSlot)
 	if not ok or classID ~= 2 then return nil end
 	local melee = BLADES[subclassID] and "sharp" or BLUNT[subclassID] and "blunt"
 	if not melee then return nil end
-	-- Öle statt Steinen: Elementar-Schamanen nehmen Zauberöl, heilende Schamanen und
-	-- Heilig-Paladine Manaöl. Öl kommt nur auf die Haupthand.
+	-- Öl kommt nur auf die Haupthand. Zauberklassen nehmen nie einen Stein: Ein Druide
+	-- im Wilden Kampf bekommt nichts, in Tiergestalt wirkt die Waffe nicht.
 	local class = playerClass()
-	local spec = (class == "SHAMAN" or class == "PALADIN") and ns.currentSpec and ns.currentSpec()
-	if class == "SHAMAN" and spec == "elemental" then return invSlot == 16 and "wizard" or nil end
-	if (class == "SHAMAN" and spec == "restoration") or (class == "PALADIN" and spec == "holy") then return invSlot == 16 and "mana" or nil end
+	local oil = oilFor(class, ns.currentSpec and ns.currentSpec() or nil)
+	if oil then return invSlot == 16 and oil or nil end
+	if OIL_CLASSES[class] then return nil end
 	return melee
 end
 Supplies.weaponSupply = weaponSupply
@@ -411,7 +426,8 @@ Supplies.KINDS = {
 			local absent, armed, info = {}, false, nil
 			for _, slot in ipairs({ 16, 17 }) do
 				local state = ns.weaponStone(slot)
-				if state ~= "none" then
+				-- nur Waffen, auf die bei dieser Klasse und Spezialisierung etwas gehört
+				if state ~= "none" and weaponSupply(slot) ~= nil then
 					armed = true
 					if state == false then
 						absent[#absent + 1] = slot == 16 and L["main hand"] or L["off hand"]
