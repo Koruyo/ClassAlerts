@@ -262,13 +262,27 @@ local function weaponSupply(invSlot)
 	if not ok or classID ~= 2 then return nil end
 	local melee = BLADES[subclassID] and "sharp" or BLUNT[subclassID] and "blunt"
 	if not melee then return nil end
-	-- Öle statt Steinen kennt das Addon nur für die Spezialisierungen des Schamanen.
-	local spec = playerClass() == "SHAMAN" and ns.currentSpec and ns.currentSpec()
-	if spec == "elemental" then return invSlot == 16 and "wizard" or nil end
-	if spec == "restoration" then return invSlot == 16 and "mana" or nil end
+	-- Öle statt Steinen: Elementar-Schamanen nehmen Zauberöl, heilende Schamanen und
+	-- Heilig-Paladine Manaöl. Öl kommt nur auf die Haupthand.
+	local class = playerClass()
+	local spec = (class == "SHAMAN" or class == "PALADIN") and ns.currentSpec and ns.currentSpec()
+	if class == "SHAMAN" and spec == "elemental" then return invSlot == 16 and "wizard" or nil end
+	if (class == "SHAMAN" and spec == "restoration") or (class == "PALADIN" and spec == "holy") then return invSlot == 16 and "mana" or nil end
 	return melee
 end
 Supplies.weaponSupply = weaponSupply
+
+-- Was auf die angelegten Waffen gehört: zuerst die Haupthand, sonst die Nebenhand.
+-- Daraus kommen Text, Name und Bild der Warnungen zu den Waffensteinen.
+local function equippedFamily(buying)
+	for _, slot in ipairs({ 16, 17 }) do
+		local family = WEAPON_SUPPLIES[weaponSupply(slot) or ""]
+		if family then
+			return { text = buying and family.text or family.apply, icon = family.icon, art = family.art, label = family.label }
+		end
+	end
+	return nil
+end
 
 -- Die niedrigste Haltbarkeit der angelegten Ausrüstung in Prozent
 local function lowestDurability()
@@ -391,6 +405,7 @@ Supplies.KINDS = {
 		key = "stones", icon = 12404, label = L["Weapon stones"], text = L["Apply a weapon stone!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
 		classes = STONE_CLASSES, enabled = false, missing = true, instanceOnly = true, poll = true,
 		specs = "elemental,enhancement", -- beim Schamanen: Heiler tragen die Flammenzunge
+		words = function() return equippedFamily(false) end,
 		measure = function()
 			if not ns.weaponStone then return nil end
 			local absent, armed, info = {}, false, nil
@@ -401,7 +416,7 @@ Supplies.KINDS = {
 					if state == false then
 						absent[#absent + 1] = slot == 16 and L["main hand"] or L["off hand"]
 						local family = WEAPON_SUPPLIES[weaponSupply(slot) or ""]
-						if family and not info then info = { text = family.apply, icon = family.icon, art = family.art } end
+						if family and not info then info = { text = family.apply, icon = family.icon, art = family.art, label = family.label } end
 					end
 				end
 			end
@@ -414,6 +429,7 @@ Supplies.KINDS = {
 		key = "weaponstock", icon = 12404, label = L["Weapon stone supply"], text = L["Buy weapon stones!"], sound = "war_horn.ogg", sharedSound = true, color = { 0.8, 0.85, 0.95 },
 		classes = STONE_CLASSES, enabled = false, at = 2, max = 40, step = 1,
 		specs = "elemental,enhancement",
+		words = function() return equippedFamily(true) end,
 		measure = function(level)
 			local best, seen
 			for _, slot in ipairs({ 16, 17 }) do
@@ -749,10 +765,21 @@ function Supplies.ShownKinds(class)
 	return list
 end
 
+-- Der Text einer Warnung. Bei den Waffensteinen richtet er sich nach der angelegten
+-- Waffe und der Spezialisierung: Wetzstein, Gewichtsstein, Zauberöl oder Manaöl.
+function Supplies.Text(kind)
+	local info = kind.words and Supplies.ForClass(kind) and kind.words() or nil
+	return info and info.text or kind.text
+end
+
 function Supplies.Check(kind)
 	local level = playerLevel()
 	local value, extra, older, info
-	if Supplies.ForClass(kind) then value, extra, older, info = kind.measure(level) end
+	if Supplies.ForClass(kind) then
+		value, extra, older, info = kind.measure(level)
+		-- auch ohne Anlass (Test, Platzieren) der Text zur angelegten Waffe
+		if info == nil and kind.words then info = kind.words() end
+	end
 	local stored = kindSettings(kind)
 	local entry = { kind = kind, value = value, detail = extra, older = older, info = info, applies = value ~= nil }
 	if value ~= nil and stored.enabled then
@@ -806,8 +833,9 @@ end
 local function detailText(entry)
 	local kind, stored = entry.kind, kindSettings(entry.kind)
 	if kind.missing then
-		if entry.detail and entry.detail ~= "" then return kind.label .. ": " .. entry.detail end
-		return kind.label
+		local label = entry.info and entry.info.label or kind.label
+		if entry.detail and entry.detail ~= "" then return label .. ": " .. entry.detail end
+		return label
 	end
 	local value = entry.value or 0
 	if kind.percent then return ("%s: %d %%"):format(kind.label, value) end
@@ -1372,7 +1400,7 @@ local function printStatus()
 		places[#places + 1] = Supplies.RepeatText(stored)
 		if stored.hideAfter then places[#places + 1] = L["text hides after the last sound"] end
 		state = state .. " (" .. table.concat(places, ", ") .. ")"
-		msg("  %s [%s]%s: %s – %s", kind.text, kind.key, limit, entry.applies and detailText(entry) or "-", state)
+		msg("  %s [%s]%s: %s – %s", Supplies.Text(kind), kind.key, limit, entry.applies and detailText(entry) or "-", state)
 	end
 end
 

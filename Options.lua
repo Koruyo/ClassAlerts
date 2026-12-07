@@ -55,6 +55,11 @@ local function cur() return selected.s end
 
 -- Alarme anderer Klassen stehen nicht in der Liste und werden nicht gewählt.
 local function viewClass() return (ns.viewClass and ns.viewClass()) or (ns.state and ns.state.class) end
+-- Hat die Klasse, die das Fenster gerade zeigt, Mana? (Krieger und Schurken nicht)
+function ns.viewHasMana()
+	local classes = ns.Supplies and ns.Supplies.MANA_CLASSES
+	return classes == nil or classes[viewClass()] == true
+end
 local function visibleAlert(alert)
 	local class = viewClass()
 	return alert ~= nil and (alert.def.class == nil or class == nil or alert.def.class == class)
@@ -2446,12 +2451,32 @@ local function createFrame()
 			cur().combatOnly = value
 			changed()
 		end), L["Out of combat the alert stays invisible."]), CHECK).hideFor = "stacks"
-	left:add(tip(addCheck(rules, L["Show only with enough mana"], 0, 0,
+	local usableCheck = tip(addCheck(rules, L["Show only with enough mana"], 0, 0,
 		function() return cur().needUsable end,
 		function(value)
 			cur().needUsable = value
 			changed()
-		end), L["Hides the alert while the game reports the spell as not usable, for example because mana is missing."]), CHECK).hideFor = "stacks"
+		end), L["Hides the alert while the game reports the spell as not usable, for example because mana is missing."])
+	left:add(usableCheck, CHECK).hideFor = "stacks"
+	-- Krieger und Schurken haben kein Mana: dort heißt es Wut oder Energie, beim Druiden alles drei
+	local usableRefresh = usableCheck.Refresh
+	usableCheck.Refresh = function(self)
+		local class = viewClass()
+		if class == "WARRIOR" then
+			self.label:SetText(L["Show only with enough rage"])
+			self.tipBody = L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."]
+		elseif class == "ROGUE" then
+			self.label:SetText(L["Show only with enough energy"])
+			self.tipBody = L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."]
+		elseif class == "DRUID" then
+			self.label:SetText(L["Show only with enough mana, rage or energy"])
+			self.tipBody = L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."]
+		else
+			self.label:SetText(L["Show only with enough mana"])
+			self.tipBody = L["Hides the alert while the game reports the spell as not usable, for example because mana is missing."]
+		end
+		if usableRefresh then usableRefresh(self) end
+	end
 	left:add(tip(addCheck(rules, L["In combat only with aggro"], 0, 0,
 		function() return cur().needAggro end,
 		function(value)
@@ -2650,7 +2675,7 @@ local function createFrame()
 			ns.RefreshOptions()
 			changed()
 		end), L["The alert only appears while your target is a player. Against ordinary enemies it stays invisible."]), CHECK).visibleIf = function()
-			return selected.def.kind == "missing" and selected.def.unit == "target"
+			return selected.def.kind ~= "stacks" -- bei jedem Alarm, den das Addon selbst schaltet
 		end
 	left:add(tip(addCheck(rules, L["Not against players (PvP)"], 0, 0,
 		function() return cur().noPlayer end,
@@ -2660,7 +2685,7 @@ local function createFrame()
 			ns.RefreshOptions()
 			changed()
 		end), L["While your target is a player, the alert stays invisible. Against ordinary enemies it appears as usual."]), CHECK).visibleIf = function()
-			return selected.def.kind == "missing" and selected.def.unit == "target"
+			return selected.def.kind ~= "stacks" -- bei jedem Alarm, den das Addon selbst schaltet
 		end
 	left:add(tip(addCheck(rules, L["Only against bosses"], 0, 0,
 		function() return cur().needBoss == true end,
@@ -2759,7 +2784,7 @@ local function createFrame()
 		function(value) cur().minMana = value end),
 		L["The alert only appears while your own mana is at or above this share, so it does not ask for a spell you cannot afford. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
 			local kind = selected.def.kind
-			return selected.def.unit == "player" and (kind == "ready" or kind == "missing")
+			return selected.def.unit == "player" and (kind == "ready" or kind == "missing") and ns.viewHasMana()
 		end
 	right:add(tip(addSlider(rules, "MaxMana", L["Own mana at most"], 0, 0, 0, 95, 5,
 		function(value) return value == 0 and L["(off)"] or (L["%d %% mana"]):format(value) end,
@@ -2767,7 +2792,15 @@ local function createFrame()
 		function(value) cur().maxMana = value end),
 		L["The alert only appears while your own mana is at or below this share. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
 			local kind = selected.def.kind
-			return selected.def.unit == "player" and (kind == "ready" or kind == "missing")
+			return selected.def.unit == "player" and (kind == "ready" or kind == "missing") and ns.viewHasMana()
+		end
+	right:add(tip(addSlider(rules, "MinOwnHealth", L["Own health at least"], 0, 0, 0, 95, 5,
+		function(value) return value == 0 and L["(off)"] or ("%d %%"):format(value) end,
+		function() return cur().minOwnHealth or 0 end,
+		function(value) cur().minOwnHealth = value end),
+		L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."]), SLIDER, 4, RISE).visibleIf = function()
+			local kind = selected.def.kind
+			return kind == "ready" or kind == "missing"
 		end
 	right:add(tip(addSlider(rules, "MaxOwnHealth", L["Own health at most"], 0, 0, 0, 95, 5,
 		function(value) return value == 0 and L["(off)"] or ("%d %%"):format(value) end,
@@ -3645,7 +3678,7 @@ local function createFrame()
 		enable.Refresh = function(self)
 			local kind = kindAt()
 			self.supplyEnabled = kind and kind.key
-			self.tipTitle = kind and kind.text
+			self.tipTitle = kind and S.Text(kind)
 			enableRefresh(self)
 		end
 		local row = CreateFrame("Button", nil, supply)
@@ -3672,8 +3705,8 @@ local function createFrame()
 			if not kind then return end
 			local on = S.kindSettings(kind).enabled
 			self.supplyKey = kind.key
-			self.label:SetText(kind.text)
-			self.tipTitle = kind.text
+			self.label:SetText(S.Text(kind))
+			self.tipTitle = S.Text(kind)
 			self.tipBody = kind.custom and L["Your own supply."] or SUPPLY_TIPS[kind.key] or ""
 			self.chosenMark:SetShown(chosenKind == kind)
 			if chosenKind == kind then self.label:SetTextColor(skin.accent()) elseif on then self.label:SetTextColor(1, 1, 1) else self.label:SetTextColor(0.6, 0.6, 0.6) end

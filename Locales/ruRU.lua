@@ -1367,3 +1367,15 @@ L["Allowed: everywhere, group, raid, instance, solo."] = "Допустимо: ev
 L["Show for at most"] = "Показывать не дольше"
 L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "Графика исчезает через столько секунд, даже если причина ещё действует. Она вернётся, когда оповещение сработает в следующий раз, например когда восстановление снова закончится. При 0 она остаётся, пока выполняются условия."
 L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "Время показа есть у оповещений, которые аддон переключает сам: заклинание готово, оружие, питомец, тотем и счётчики."
+
+-- 0.7.7: eigenes Leben mindestens
+L["Own health at least"] = "Своё здоровье не менее"
+L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."] = "Оповещение появляется, только пока ваше здоровье не ниже этой доли, например заклинание, которое стоит здоровья, только выше 50 %. 0 отключает условие."
+
+-- 0.7.7: genug Wut oder Energie
+L["Show only with enough rage"] = "Показывать только при достаточном количестве ярости"
+L["Show only with enough energy"] = "Показывать только при достаточном количестве энергии"
+L["Show only with enough mana, rage or energy"] = "Показывать только при достаточном количестве маны, ярости или энергии"
+L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки ярости."
+L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки энергии."
+L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Скрывает оповещение, пока игра сообщает, что заклинание нельзя применить, например из-за нехватки маны, ярости или энергии."

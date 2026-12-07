@@ -1360,3 +1360,15 @@ L["Allowed: everywhere, group, raid, instance, solo."] = "Permitido: everywhere,
 L["Show for at most"] = "Mostrar no máximo"
 L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "O gráfico desaparece depois destes segundos, mesmo que o motivo continue valendo. Ele volta na próxima vez que o alerta disparar, por exemplo quando a recarga terminar de novo. Com 0, ele fica enquanto as condições valerem."
 L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "O tempo de exibição existe para os alertas que o addon alterna sozinho: feitiço pronto, arma, mascote, totem e contadores."
+
+-- 0.7.7: eigenes Leben mindestens
+L["Own health at least"] = "Sua vida no mínimo"
+L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."] = "O alerta só aparece enquanto a sua vida está nesta proporção ou acima, por exemplo um feitiço que custa vida só acima de 50 %. 0 desliga a condição."
+
+-- 0.7.7: genug Wut oder Energie
+L["Show only with enough rage"] = "Mostrar somente com raiva suficiente"
+L["Show only with enough energy"] = "Mostrar somente com energia suficiente"
+L["Show only with enough mana, rage or energy"] = "Mostrar somente com mana, raiva ou energia suficiente"
+L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Oculta o alerta enquanto o jogo informa que o feitiço não pode ser usado, por exemplo por falta de raiva."
+L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Oculta o alerta enquanto o jogo informa que o feitiço não pode ser usado, por exemplo por falta de energia."
+L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Oculta o alerta enquanto o jogo informa que o feitiço não pode ser usado, por exemplo por falta de mana, raiva ou energia."

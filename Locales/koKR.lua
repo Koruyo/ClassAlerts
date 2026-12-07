@@ -1368,3 +1368,15 @@ L["Allowed: everywhere, group, raid, instance, solo."] = "허용: everywhere, gr
 L["Show for at most"] = "최대 표시 시간"
 L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "이유가 계속 유효하더라도 이 시간(초)이 지나면 그래픽이 사라집니다. 다음에 알림이 다시 작동할 때, 예를 들어 재사용 대기시간이 다시 끝났을 때 돌아옵니다. 0이면 조건이 맞는 동안 계속 표시됩니다."
 L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "표시 시간은 애드온이 직접 켜고 끄는 알림에만 있습니다: 주문 준비, 무기, 소환수, 토템, 카운터."
+
+-- 0.7.7: eigenes Leben mindestens
+L["Own health at least"] = "내 생명력 이상"
+L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."] = "내 생명력이 이 비율 이상일 때만 알림이 나타납니다. 예: 생명력을 소모하는 주문은 50% 위에서만. 0이면 조건을 끕니다."
+
+-- 0.7.7: genug Wut oder Energie
+L["Show only with enough rage"] = "분노가 충분할 때만 표시"
+L["Show only with enough energy"] = "기력이 충분할 때만 표시"
+L["Show only with enough mana, rage or energy"] = "마나, 분노 또는 기력이 충분할 때만 표시"
+L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 분노가 부족할 때."
+L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 기력이 부족할 때."
+L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "게임이 주문을 사용할 수 없다고 알리는 동안 알림을 숨깁니다. 예: 마나, 분노 또는 기력이 부족할 때."

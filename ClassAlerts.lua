@@ -1443,6 +1443,7 @@ local CUSTOM_DEFAULTS = {
 	minRage = 0, maxRage = 0, -- nur zeigen, solange die eigene Wut mindestens / höchstens so hoch ist (0 = immer)
 	minEnergy = 0, maxEnergy = 0, -- dasselbe für die Energie
 	maxOwnHealth = 0, -- nur zeigen, solange das eigene Leben höchstens so viel Prozent hat (0 = immer)
+	minOwnHealth = 0, -- nur zeigen, solange das eigene Leben mindestens so viel Prozent hat (0 = immer)
 	minShards = 0, maxShards = 0, -- Hexenmeister: nur mit mindestens / höchstens so vielen Seelensplittern (0 = immer)
 	form = "", -- nur in dieser Haltung oder Gestalt ("" = in jeder, "none" = in keiner; sonst ein Schlüssel aus ns.FORMS)
 	where = "", -- nur hier: "group" (Gruppe oder Schlachtzug), "raid", "instance", "solo" ("" = überall)
@@ -4076,7 +4077,7 @@ end
 -- Dann gilt von mehreren Bedingungen nur eine, Combopunkte vor Energie vor Wut.
 local COMBO = { key = "Combo", power = COMBO_POWER, max = COMBO_MAX }
 local RESOURCES = {
-	{ key = "OwnHealth", health = true, max = 100 }, -- eigenes Leben in Prozent, nur "bis X"
+	{ key = "OwnHealth", health = true, max = 100 }, -- eigenes Leben in Prozent
 	COMBO,
 	{ key = "Energy", power = (Enum and Enum.PowerType and Enum.PowerType.Energy) or 3, max = 100 },
 	{ key = "Rage", power = (Enum and Enum.PowerType and Enum.PowerType.Rage) or 1, max = 100 },
@@ -5359,7 +5360,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		for _, alert in ipairs(alerts) do
 			if alert.def.unit == "target" and alert.s.minHealth > 0 then applyHealthGate(alert) end
 			applyLowGate(alert)
-			if (alert.s.maxOwnHealth or 0) > 0 then updateAlert(alert) end
+			if (alert.s.maxOwnHealth or 0) > 0 or (alert.s.minOwnHealth or 0) > 0 then updateAlert(alert) end
 		end
 	elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" or event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" then
 		-- Talente geändert: Spezialisierung neu lesen
@@ -5616,7 +5617,7 @@ local FIELDS = {
 	end,
 	mincombo = ns.resourceField("minCombo", ns.COMBO_MAX), maxcombo = ns.resourceField("maxCombo", ns.COMBO_MAX),
 	minrage = ns.resourceField("minRage", 100), maxrage = ns.resourceField("maxRage", 100),
-	maxownhealth = ns.resourceField("maxOwnHealth", 95),
+	maxownhealth = ns.resourceField("maxOwnHealth", 95), minownhealth = ns.resourceField("minOwnHealth", 95),
 	minshards = numberField("minShards", 0, 32, true), maxshards = numberField("maxShards", 0, 32, true),
 	needboss = function(alert, text)
 		alert.s.needBoss = toBoolean(text, alert.s.needBoss)

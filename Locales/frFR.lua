@@ -1355,3 +1355,15 @@ L["Allowed: everywhere, group, raid, instance, solo."] = "Autorisé : everywhere
 L["Show for at most"] = "Afficher au plus"
 L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "Le graphisme disparaît après ce nombre de secondes, même si sa raison est toujours valable. Il revient la prochaine fois que l'alerte se déclenche, par exemple quand le temps de recharge est de nouveau écoulé. À 0, il reste tant que ses conditions sont remplies."
 L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "Une durée d'affichage existe pour les alertes que l'addon commute lui-même : sort prêt, arme, familier, totem et compteurs."
+
+-- 0.7.7: eigenes Leben mindestens
+L["Own health at least"] = "Votre vie au moins"
+L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."] = "L'alerte n'apparaît que tant que votre vie est à cette part ou au-dessus, par exemple un sort qui coûte de la vie seulement au-dessus de 50 %. 0 désactive la condition."
+
+-- 0.7.7: genug Wut oder Energie
+L["Show only with enough rage"] = "Afficher uniquement avec assez de rage"
+L["Show only with enough energy"] = "Afficher uniquement avec assez d'énergie"
+L["Show only with enough mana, rage or energy"] = "Afficher uniquement avec assez de mana, de rage ou d'énergie"
+L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Masque l'alerte tant que le jeu signale le sort comme inutilisable, par exemple par manque de rage."
+L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Masque l'alerte tant que le jeu signale le sort comme inutilisable, par exemple par manque d'énergie."
+L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Masque l'alerte tant que le jeu signale le sort comme inutilisable, par exemple par manque de mana, de rage ou d'énergie."

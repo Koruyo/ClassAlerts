@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.7
+- New condition on the Conditions tab: "Own health at least", the counterpart of "Own health at
+  most", for spell-ready and missing alerts. Both together give a range. By command:
+  `/cla set <alert> minownhealth <percent>`
+- "Only against players (PvP)" and "Not against players (PvP)" can now be set on every alert
+  the addon switches itself, not just on missing alerts for the target
+- The Conditions tab shows only what fits the class: the two mana conditions are gone for
+  warriors and rogues, and "Show only with enough mana" is called "… rage" for warriors,
+  "… energy" for rogues and "… mana, rage or energy" for druids
+- Supplies: the weapon-stone warnings name what fits the equipped weapon and specialization
+  everywhere (sharpening stone, weightstone, wizard oil or mana oil): in the list of the
+  options window and in the test too, not just when a stone is really missing. Holy paladins
+  are asked for mana oil instead of a stone
+
 ## 0.7.6
 - New on the Conditions tab: "Show for at most". The graphic disappears after the set number
   of seconds, even while its reason still holds, and comes back the next time the alert

@@ -1358,3 +1358,15 @@ L["Allowed: everywhere, group, raid, instance, solo."] = "Consentito: everywhere
 L["Show for at most"] = "Mostra al massimo"
 L["The graphic disappears after this many seconds, even while its reason still holds. It comes back the next time the alert triggers, for example when the cooldown has run out again. 0 leaves it up as long as its conditions hold."] = "La grafica scompare dopo questi secondi, anche se il suo motivo è ancora valido. Torna la prossima volta che l'avviso scatta, per esempio quando il tempo di recupero è di nuovo terminato. Con 0 resta finché le sue condizioni valgono."
 L["A display time exists for alerts the addon switches itself: spell ready, weapon, pet, totem and counters."] = "Una durata di visualizzazione esiste per gli avvisi che l'addon commuta da sé: magia pronta, arma, famiglio, totem e contatori."
+
+-- 0.7.7: eigenes Leben mindestens
+L["Own health at least"] = "La tua salute almeno"
+L["The alert only appears while your own health is at or above this share, for example a spell that costs health only above 50 %. 0 switches the condition off."] = "L'avviso appare solo finché la tua salute è a questa quota o sopra, per esempio una magia che costa salute solo sopra il 50 %. 0 disattiva la condizione."
+
+-- 0.7.7: genug Wut oder Energie
+L["Show only with enough rage"] = "Mostra solo con rabbia sufficiente"
+L["Show only with enough energy"] = "Mostra solo con energia sufficiente"
+L["Show only with enough mana, rage or energy"] = "Mostra solo con mana, rabbia o energia sufficienti"
+L["Hides the alert while the game reports the spell as not usable, for example because rage is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca rabbia."
+L["Hides the alert while the game reports the spell as not usable, for example because energy is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca energia."
+L["Hides the alert while the game reports the spell as not usable, for example because mana, rage or energy is missing."] = "Nasconde l'avviso finché il gioco segnala la magia come non utilizzabile, per esempio perché manca mana, rabbia o energia."
