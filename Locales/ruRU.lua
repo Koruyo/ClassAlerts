@@ -1444,3 +1444,12 @@ L["(nothing chosen)"] = "(ничего не выбрано)"
 -- 0.8.6: Rotation tab
 L["Rotation"] = "Ротация"
 L["Other spells and the fight"] = "Другие заклинания и бой"
+
+-- 0.8.7: talents and kind of enemy
+L["Talents and kind of enemy"] = "Таланты и тип врага"
+L["Only if one of these is learned"] = "Только если одно из этого изучено"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert only shows if you have learned at least one of them. For a spell that is only worth it with a certain talent."] = "Заклинания или таланты, по названию или ID заклинания, через запятую, затем Enter. Оповещение показывается, только если вы изучили хотя бы одно из них. Для заклинания, которое выгодно только с определённым талантом."
+L["Only if none of these is learned"] = "Только если ничего из этого не изучено"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "Заклинания или таланты, по названию или ID заклинания, через запятую, затем Enter. Оповещение молчит, как только вы изучили одно из них. Для заклинания, которое заменяет талант."
+L["Only against these kinds of enemy"] = "Только против этих типов врагов"
+L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "Типы врагов так, как их называет игра на вашем языке, например Нежить, Демон, через запятую, затем Enter. Против любого другого типа оповещение молчит."

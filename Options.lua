@@ -3076,6 +3076,31 @@ local function createFrame()
 		L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."])
 	paired.CombatDelay.visibleIf = function() return selected.def.kind ~= "stacks" and selected.def.kind ~= "active" end
 	rota.right:row({ paired.MaxEnemies, paired.CombatDelay }, SLIDER, { 4, 190 }, RISE)
+	-- Talente und Art des Gegners: drei Eingabefelder, Enter übernimmt
+	rota.left:section(L["Talents and kind of enemy"])
+	local function addListBox(field, label, body)
+		local caption = addText(rota.tab, label, skin.font("GameFontNormalSmall"), 0, 0, 350)
+		widgets[#widgets + 1] = caption
+		local box = addEditBox(rota.tab, 340, 0, 0, function(_, text)
+			cur()[field] = text
+			ns.RefreshOptions()
+			changed()
+		end)
+		box.Refresh = function(self) if not (self.HasFocus and self:HasFocus()) then self:SetText(cur()[field] or "") end end
+		box.listField = field
+		tip(box, body, label)
+		widgets[#widgets + 1] = box
+		caption.visibleIf = function() return selected.def.kind ~= "stacks" and selected.def.kind ~= "active" end
+		box.visibleIf = caption.visibleIf
+		rota.left:add(caption, 18, 0, 0)
+		rota.left:add(box, 30, 0, 0)
+	end
+	addListBox("knownSpells", L["Only if one of these is learned"],
+		L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert only shows if you have learned at least one of them. For a spell that is only worth it with a certain talent."])
+	addListBox("unknownSpells", L["Only if none of these is learned"],
+		L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."])
+	addListBox("creatureTypes", L["Only against these kinds of enemy"],
+		L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."])
 	-- Regeln, die fest zum Alarm gehören und sich sonst nirgends zeigen
 	local fixedText = addText(rota.tab, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
 	fixedText.visibleIf = function() return selected.def.unlessKnown ~= nil and ns.alertTitle and ns.alertTitle(selected.def.unlessKnown) ~= nil end

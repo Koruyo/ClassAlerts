@@ -1444,3 +1444,12 @@ L["(nothing chosen)"] = "(未选择)"
 -- 0.8.6: Rotation tab
 L["Rotation"] = "循环"
 L["Other spells and the fight"] = "其他法术与战斗"
+
+-- 0.8.7: talents and kind of enemy
+L["Talents and kind of enemy"] = "天赋与敌人类型"
+L["Only if one of these is learned"] = "仅当学会其中之一"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert only shows if you have learned at least one of them. For a spell that is only worth it with a certain talent."] = "法术或天赋，用名称或法术 ID，以逗号分隔，然后按回车。只有学会其中至少一个时才显示提醒。用于只有带某个天赋才值得用的法术。"
+L["Only if none of these is learned"] = "仅当其中一个都没学"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "法术或天赋，用名称或法术 ID，以逗号分隔，然后按回车。只要学会其中一个，提醒就保持沉默。用于被天赋取代的法术。"
+L["Only against these kinds of enemy"] = "仅针对这些类型的敌人"
+L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "按游戏在你语言中的叫法填写敌人类型，例如 亡灵、恶魔，以逗号分隔，然后按回车。面对其他类型时提醒保持沉默。"

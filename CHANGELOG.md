@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.7
+- Two more conditions on the "Rotation" tab, found by counting every kind of condition the sim
+  lists use: "Only if one of these is learned" and "Only if none of these is learned" (spells
+  or talents, by name or spell ID), and "Only against these kinds of enemy". Used by default as
+  in the lists: Heroic Strike not with Improved Slam, Slice and Dice not with Death Mark, Rupture
+  only with Blood Splatter or Hemorrhage
+
 ## 0.8.6
 All priority lists of the sim were checked line by line against the alerts. Where a list states a
 condition the addon can check, the alert now has it as a default; settings you never changed

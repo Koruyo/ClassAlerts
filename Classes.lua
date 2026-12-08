@@ -107,7 +107,7 @@ local function baseDefaults(o, slotKey)
 		spellIDs = idSet(o.ids),
 	}
 	-- Bedingungen, die nur einzelne Alarme mitbringen: Wut, eigenes Leben, Combopunkte, Gestalt
-	for _, field in ipairs({ "minRage", "maxRage", "maxEnergy", "minCombo", "maxCombo", "minMana", "maxOwnHealth", "form", "outOfRange", "afterShot", "shotWindow", "whileCooling", "whileReady", "ignoreCooldown", "maxEnemies", "maxHealth", "combatDelay" }) do
+	for _, field in ipairs({ "minRage", "maxRage", "maxEnergy", "minCombo", "maxCombo", "minMana", "maxOwnHealth", "form", "outOfRange", "afterShot", "shotWindow", "whileCooling", "whileReady", "ignoreCooldown", "maxEnemies", "maxHealth", "combatDelay", "knownSpells", "unknownSpells", "creatureTypes" }) do
 		if o[field] ~= nil then d[field] = o[field] end
 	end
 	return d
@@ -301,7 +301,7 @@ stacks("WARRIOR", "war_sunder", { ids = { 7386, 7405, 8380, 11596, 11597 }, name
 ready("WARRIOR", "war_recklessness", { ids = { 1719 }, names = { "Recklessness", "Tollkühnheit" }, cd = true, usable = false, off = true, slot = "lowRight", sound = "war_horn.ogg" })
 ready("WARRIOR", "war_shieldblock", { ids = { 2565 }, names = { "Shield Block", "Schildblock" }, strict = true, needTarget = false, combat = true, specs = "protection", slot = "higher", sound = "shield_block.ogg" })
 ready("WARRIOR", "war_shieldwall", { ids = { 871 }, names = { "Shield Wall", "Schildwall" }, cd = true, usable = false, needTarget = false, maxOwnHealth = 35, off = true, slot = "higher", sound = "shield_block.ogg" })
-ready("WARRIOR", "war_heroicstrike", { ids = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, names = { "Heroic Strike", "Heldenhafter Stoß" }, minRage = 90, range = true, slot = "lowRight", sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_heroicstrike", { ids = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, names = { "Heroic Strike", "Heldenhafter Stoß" }, unknownSpells = "12862", minRage = 90, range = true, slot = "lowRight", sound = "blade_slash.ogg" })
 -- 0.8.6: der Rest der Listen
 ready("WARRIOR", "war_cleave", { ids = { 845, 7369, 11608, 11609, 20569 }, names = { "Cleave", "Spalten" }, enemies = 2, minRage = 40, range = true, off = true, slot = "lowLeft", sound = "blade_whirl.ogg" })
 ready("WARRIOR", "war_berserkerrage", { ids = { 18499 }, names = { "Berserker Rage", "Berserkerwut" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "beast_growl.ogg" })
@@ -386,7 +386,7 @@ ready("HUNTER", "hun_wingclip", { ids = { 2974, 14267, 14268 }, names = { "Wing 
 -------------------------------------------------------------------------------
 
 weapon("ROGUE", "rog_poison", { word = L["Poison"], known = false, minLevel = 20, sound = "poison_bubble.ogg" })
-missing("ROGUE", "rog_sliceanddice", { ids = { 5171, 6774 }, names = { "Slice and Dice", "Zerhäckseln" }, minCombo = 1, usable = true, combat = true, slot = "above", sound = "blade_whirl.ogg" })
+missing("ROGUE", "rog_sliceanddice", { ids = { 5171, 6774 }, names = { "Slice and Dice", "Zerhäckseln" }, unknownSpells = "1316709", minCombo = 1, usable = true, combat = true, slot = "above", sound = "blade_whirl.ogg" })
 ready("ROGUE", "rog_riposte", { ids = { 14251 }, names = { "Riposte", "Riposte" }, off = true, strict = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
 ready("ROGUE", "rog_shank", { ids = { 1329283 }, names = { "Shank" }, maxEnergy = 80, strict = true, slot = "left", range = true, pulse = true, sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_eviscerate", { ids = { 2098, 6760, 6761, 6762, 8623, 8624, 11299, 11300, 31016 }, names = { "Eviscerate", "Ausweiden" }, minCombo = 5, off = true, slot = "sides", size = 120, range = true, pulse = true, sound = "blade_slash.ogg" })
@@ -394,7 +394,7 @@ ready("ROGUE", "rog_kick", { ids = { 1766, 1767, 1768, 1769 }, names = { "Kick",
 ready("ROGUE", "rog_coldblood", { ids = { 14177 }, names = { "Cold Blood", "Kaltblütigkeit" }, minCombo = 5, cd = true, usable = false, slot = "lowLeft", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_adrenalinerush", { ids = { 13750 }, names = { "Adrenaline Rush", "Adrenalinrausch" }, maxEnergy = 50, cd = true, usable = false, sound = "power_surge.ogg" })
 ready("ROGUE", "rog_bladeflurry", { ids = { 13877 }, names = { "Blade Flurry", "Klingenwirbel" }, cd = true, slot = "lowRight", sound = "blade_whirl.ogg" })
-missing("ROGUE", "rog_rupture", { ids = { 1943, 8639, 8640, 11273, 11274, 11275 }, names = { "Rupture", "Blutung" }, minCombo = 4, target = true, mine = true, slot = "right", off = true, minHealth = 40, sound = "dagger_stab.ogg" })
+missing("ROGUE", "rog_rupture", { ids = { 1943, 8639, 8640, 11273, 11274, 11275 }, names = { "Rupture", "Blutung" }, knownSpells = "1329256,16511", minCombo = 4, target = true, mine = true, slot = "right", off = true, minHealth = 40, sound = "dagger_stab.ogg" })
 active("ROGUE", "rog_remorseless", { ids = { 14143, 14149 }, names = { "Remorseless Attacks", "Gnadenlose Angriffe" }, off = true, title = L["%s active"]:format(spellName(14143, "Remorseless")), slot = "inner", size = 120, sound = "shadow_whisper.ogg" })
 active("ROGUE", "rog_cutthroat", { ids = { 462707 }, names = { "Cutthroat" }, off = true, slot = "low", sound = "dagger_stab.ogg" })
 combo("ROGUE", "rog_combo", { parts = "parts_comboblades", size = 130, sound = "dagger_stab.ogg" })
@@ -623,10 +623,11 @@ ns.TUNED_086 = {
 	pal_consecration = { minMana = 0 }, pal_exorcism = { minMana = 0 }, pal_swiftjudgement = { whileCooling = "" },
 	hun_weaveout = { whileCooling = "hun_raptorstrike,hun_striderkick,hun_mongoosebite" },
 	rog_shank = { maxEnergy = 0 }, rog_adrenalinerush = { maxEnergy = 0 }, rog_premeditation = { maxCombo = 0 }, rog_deathmark = { minCombo = 0 },
-	rog_rupture = { minCombo = 0 }, rog_sliceanddice = { minCombo = 0 }, rog_coldblood = { minCombo = 0 }, rog_ghostlystrike = { maxCombo = 0 },
+	rog_coldblood = { minCombo = 0 }, rog_ghostlystrike = { maxCombo = 0 },
 	rog_preparation = { whileCooling = "" }, pri_innerfocus = { whileCooling = "" }, mag_coldsnap = { whileCooling = "" },
 	wlk_baneofhavoc = { needEnemies = false }, dru_barkskin = { maxOwnHealth = 0 }, dru_shiftingpower = { maxEnergy = 0 },
 	pal_divinefavor = { whileReady = "" }, mag_presenceofmind = { whileReady = "" }, hun_rapidfire = { combatDelay = 0 },
+	war_heroicstrike = { unknownSpells = "" }, rog_sliceanddice = { minCombo = 0, unknownSpells = "" }, rog_rupture = { minCombo = 0, knownSpells = "" },
 }
 for _, def in ipairs(defs) do
 	if ns.TUNED_086[def.key] then def.defaults.tuneRevision = 1 end -- eine neue Installation hat die Werte schon

@@ -1432,3 +1432,12 @@ L["(nothing chosen)"] = "(rien de choisi)"
 -- 0.8.6: Rotation tab
 L["Rotation"] = "Rotation"
 L["Other spells and the fight"] = "Autres sorts et combat"
+
+-- 0.8.7: talents and kind of enemy
+L["Talents and kind of enemy"] = "Talents et type d'ennemi"
+L["Only if one of these is learned"] = "Seulement si l'un d'eux est appris"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert only shows if you have learned at least one of them. For a spell that is only worth it with a certain talent."] = "Sorts ou talents, par nom ou ID de sort, séparés par des virgules, puis Entrée. L'alerte ne s'affiche que si vous en avez appris au moins un. Pour un sort qui ne vaut qu'avec un certain talent."
+L["Only if none of these is learned"] = "Seulement si aucun d'eux n'est appris"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "Sorts ou talents, par nom ou ID de sort, séparés par des virgules, puis Entrée. L'alerte reste silencieuse dès que vous en avez appris un. Pour un sort qu'un talent remplace."
+L["Only against these kinds of enemy"] = "Seulement contre ces types d'ennemis"
+L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "Types d'ennemis tels que le jeu les nomme dans votre langue, par exemple Mort-vivant, Démon, séparés par des virgules, puis Entrée. Contre tout autre type, l'alerte reste silencieuse."

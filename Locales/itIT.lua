@@ -1435,3 +1435,12 @@ L["(nothing chosen)"] = "(niente scelto)"
 -- 0.8.6: Rotation tab
 L["Rotation"] = "Rotazione"
 L["Other spells and the fight"] = "Altri incantesimi e il combattimento"
+
+-- 0.8.7: talents and kind of enemy
+L["Talents and kind of enemy"] = "Talenti e tipo di nemico"
+L["Only if one of these is learned"] = "Solo se uno di questi è appreso"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert only shows if you have learned at least one of them. For a spell that is only worth it with a certain talent."] = "Incantesimi o talenti, per nome o ID incantesimo, separati da virgole, poi Invio. L'avviso si mostra solo se ne hai appreso almeno uno. Per un incantesimo che vale solo con un certo talento."
+L["Only if none of these is learned"] = "Solo se nessuno di questi è appreso"
+L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "Incantesimi o talenti, per nome o ID incantesimo, separati da virgole, poi Invio. L'avviso tace non appena ne hai appreso uno. Per un incantesimo sostituito da un talento."
+L["Only against these kinds of enemy"] = "Solo contro questi tipi di nemico"
+L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "Tipi di nemico come li chiama il gioco nella tua lingua, per esempio Non Morto, Demone, separati da virgole, poi Invio. Contro ogni altro tipo l'avviso tace."

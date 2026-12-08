@@ -1519,6 +1519,9 @@ local CUSTOM_DEFAULTS = {
 	whileReady = "", -- nur bei "Zauber bereit": nur solange die Zauber dieser Alarme bereit sind (Schlüssel durch Komma getrennt)
 	maxHealth = 0, -- nur zeigen, solange das Ziel höchstens so viel Prozent Leben hat (0 = immer)
 	combatDelay = 0, -- erst so viele Sekunden nach Kampfbeginn zeigen (0 = sofort)
+	knownSpells = "", -- nur wenn einer dieser Zauber oder Talente gelernt ist (IDs oder Namen, durch Komma getrennt)
+	unknownSpells = "", -- nur wenn keiner dieser Zauber oder Talente gelernt ist
+	creatureTypes = "", -- nur gegen diese Arten von Gegnern (so benannt wie im Spiel, durch Komma getrennt)
 	needFireTotem = false, -- nur solange ein Feuertotem steht
 	needCasting = false, -- nur solange das Ziel etwas Unterbrechbares zaubert
 	castFirst = false, -- nur bei "Zauber bereit": Vorrang an seiner Stelle, solange das Ziel etwas Unterbrechbares zaubert
@@ -4617,6 +4620,41 @@ function ns.othersCooling(alert)
 	return false
 end
 
+-- Ist einer der genannten Zauber oder eines der Talente gelernt? Eine Zahl ist eine Zauber-ID (auch die
+-- eines Talents), alles andere ein Name aus dem Zauberbuch.
+function ns.anyKnown(list)
+	for token in tostring(list or ""):gmatch("[^,]+") do
+		token = token:match("^%s*(.-)%s*$")
+		local id = tonumber(token)
+		if id then
+			for _, byID in ipairs({ IsPlayerSpell, IsSpellKnown }) do
+				if type(byID) == "function" then
+					local ok, result = pcall(byID, id)
+					if ok and not isSecret(result) and result == true then return true end
+				end
+			end
+			local rank = ns.talentRank and ns.talentRank(id)
+			if type(rank) == "number" and rank > 0 then return true end
+		elseif token ~= "" then
+			local lookup = C_Spell and C_Spell.GetSpellInfo
+			if lookup then
+				local ok, info = pcall(lookup, token)
+				if ok and info ~= nil then return true end
+			end
+		end
+	end
+	return false
+end
+
+-- Passt die Art des Ziels (Untoter, Dämon ...)? nil, wenn das Spiel sie nicht verrät.
+function ns.creatureAllowed(list)
+	if type(UnitCreatureType) ~= "function" then return nil end
+	local ok, kind = pcall(UnitCreatureType, "target")
+	if not ok or type(kind) ~= "string" or isSecret(kind) or kind == "" then return nil end
+	local wanted = "," .. tostring(list):lower():gsub("%s*,%s*", ","):gsub("^%s+", ""):gsub("%s+$", "") .. ","
+	return wanted:find("," .. kind:lower() .. ",", 1, true) ~= nil
+end
+
 -- Seit wann läuft der Kampf? Für "erst nach so vielen Sekunden im Kampf".
 do
 	local watcher = CreateFrame("Frame")
@@ -4682,6 +4720,11 @@ function conditionMet(alert)
 		local enemies = nearbyEnemies(alert.s.enemyRange)
 		if enemies ~= nil and enemies > alert.s.maxEnemies then return false end
 	end
+	-- Talente und andere Zauber: nur mit einem von ihnen, oder nur ohne sie
+	if (alert.s.knownSpells or "") ~= "" and not ns.anyKnown(alert.s.knownSpells) then return false end
+	if (alert.s.unknownSpells or "") ~= "" and ns.anyKnown(alert.s.unknownSpells) then return false end
+	-- Art des Gegners: nur gegen die genannten
+	if (alert.s.creatureTypes or "") ~= "" and ns.creatureAllowed(alert.s.creatureTypes) == false then return false end
 	-- Erst einige Sekunden nach Kampfbeginn (Abklingzeiten nicht in den ersten Sekunden zünden)
 	if (alert.s.combatDelay or 0) > 0 and combat and state.combatSince
 		and (GetTime and GetTime() or 0) - state.combatSince < alert.s.combatDelay then
@@ -5888,6 +5931,9 @@ local FIELDS = {
 	end,
 	aftershot = booleanField("afterShot"),
 	ignorecooldown = booleanField("ignoreCooldown"),
+	knownspells = function(alert, text) alert.s.knownSpells = text:lower() == "none" and "" or text; return true end,
+	unknownspells = function(alert, text) alert.s.unknownSpells = text:lower() == "none" and "" or text; return true end,
+	creaturetypes = function(alert, text) alert.s.creatureTypes = text:lower() == "none" and "" or text; return true end,
 	maxenemies = function(alert, text)
 		local value = toNumber(text)
 		if not value or value < 0 or value > 10 then return false, (L["Please enter a number from %s to %s."]):format(0, 10) end
