@@ -1506,6 +1506,9 @@ local CUSTOM_DEFAULTS = {
 	needRange = false, -- nur bei "Zauber bereit": Ziel muss in Reichweite sein
 	outOfRange = false, -- nur bei "Zauber bereit": Ziel muss außer Reichweite des Zaubers sein (Zeit zum Reinlaufen)
 	afterShot = false, -- nur bei "Zauber bereit", Jäger: erst wieder, wenn seit dem letzten Wirken ein Automatischer Schuss fiel
+	shotWindow = 0, -- nur bei "Zauber bereit", Jäger: nur so viele Sekunden nach einem Automatischen Schuss (0 = immer)
+	whileCooling = "", -- nur bei "Zauber bereit": nur solange die Zauber dieser Alarme nicht bereit sind (Schlüssel durch Komma getrennt)
+	ignoreCooldown = false, -- nur bei "Zauber bereit": auch zeigen, während der eigene Zauber abklingt (er liefert dann nur Reichweite und Bild)
 	reachDim = false, -- je weiter das Ziel weg ist, desto blasser zeigen (siehe ns.reachBand)
 	needReach = false, -- nur mit einem angreifbaren Ziel in Reichweite des weitesten Schadenszaubers (meist Blitzschlag)
 	totemHint = false, -- nur bei "Zauber bereit": ohne Feuertotem das Bild eines Feuertotems zeigen
@@ -3093,6 +3096,11 @@ function ns.alertTitle(key)
 	local alert = alerts[key]
 	return alert and alert.def.title or nil
 end
+-- Name des Zaubers eines Alarms nach seinem Schlüssel, sonst sein Titel
+function ns.alertSpellName(key)
+	local alert = alerts[key]
+	return alert and (alert.def.noteName or alert.def.title) or nil
+end
 
 -- Ist der Zauber des Alarms gerade wirkbar? false heißt: bekannt, aber das Mana
 -- reicht nicht. nil heißt: unbekannt oder vom Spiel nicht verraten. Das Spiel
@@ -4564,6 +4572,18 @@ function ns.counterState(alert)
 end
 end
 
+-- "Nur solange diese Zauber abklingen": Ist einer der Zauber der genannten Alarme gerade bereit und
+-- wirkbar? Ein unbekannter Zauber zählt nicht, er kann nichts aufhalten.
+function ns.othersAvailable(alert)
+	local list = alert.s.whileCooling
+	if type(list) ~= "string" or list == "" then return false end
+	for key in list:gmatch("[^,%s]+") do
+		local other = alerts[key]
+		if other and other ~= alert and spellReady(other) == true and spellUsable(other) ~= false then return true, other end
+	end
+	return false
+end
+
 function conditionMet(alert)
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
@@ -4603,6 +4623,13 @@ function conditionMet(alert)
 	-- Erst nach einem Automatischen Schuss: Seit der Zauber zuletzt gewirkt wurde, muss ein Schuss gefallen
 	-- sein (so läuft der Weave in der Liste der Sim: schießen, rein, zuschlagen, raus).
 	if ready and alert.s.afterShot and state.lastAutoShot and alert.usedAt and state.lastAutoShot < alert.usedAt then return false end
+	-- Nur kurz nach einem Automatischen Schuss: Dann kostet der Weg in den Nahkampf keinen Schuss.
+	-- Meldet das Spiel den Schuss gar nicht, gilt die Bedingung nicht.
+	if ready and (alert.s.shotWindow or 0) > 0 and state.lastAutoShot then
+		if (GetTime and GetTime() or 0) - state.lastAutoShot > alert.s.shotWindow then return false end
+	end
+	-- Nur solange die Zauber anderer Alarme abklingen (beim Weave: erst die Schüsse, dann reinlaufen)
+	if ready and (alert.s.whileCooling or "") ~= "" and ns.othersAvailable(alert) then return false end
 	-- Angriffsreichweite: ohne Ziel oder außer Reichweite des weitesten Schadenszaubers unsichtbar
 	if alert.s.needReach and ns.inReach() == false then return false end
 	if ready and alert.s.needEnemies then
@@ -4644,7 +4671,9 @@ local function updateAlert(alert)
 		if timed then ready = spellReady(alert) end
 		-- Mit Vorlaufzeit bleibt die Grafik auch während der Abklingzeit
 		-- "eingeblendet"; sichtbar macht sie dann erst die Deckkraft.
-		local cooling = timed and ready == false and (alert.s.lead or 0) > 0
+		-- "ignoreCooldown": Der eigene Zauber darf abklingen, der Alarm hängt nur an seinen Bedingungen.
+		local anytime = kind == "ready" and alert.s.ignoreCooldown == true
+		local cooling = timed and ready == false and (alert.s.lead or 0) > 0 and not anytime
 		local met = conditionMet(alert)
 		-- Was außer den Bedingungen gelten muss: Waffe unverzaubert, Zauber bereit oder in der Vorlaufzeit.
 		local own = true
@@ -4668,7 +4697,7 @@ local function updateAlert(alert)
 			end
 		end
 		if kind == "ready" then
-			own = own and (ready == true or cooling)
+			own = own and (ready == true or cooling or anytime)
 		elseif timed then
 			-- Verrät das Spiel die Abklingzeit nicht, warnt der Alarm wie bisher.
 			own = own and (ready ~= false or cooling)
@@ -5330,6 +5359,14 @@ local function upgradeSettings(def, stored)
 		for _, id in ipairs({ 980, 1014, 6217, 11711, 11712, 11713, 603 }) do stored.spellIDs[id] = nil end
 		stored.baneRevision = 1
 	end
+	-- Bis 0.8.4 hing der Weave-Alarm am Raptorstoß und am Schuss seit dem letzten Raptorstoß. Seit 0.8.5 folgt
+	-- er dem "Normal Weave" der Sim; die neuen Bedingungen bringt initSettings mit, die alte fällt hier weg.
+	if def.key == "hun_weave" and stored.weaveRevision == nil then
+		if stored.afterShot == true then stored.afterShot = false end
+		if stored.lead == 2 then stored.lead = 1 end
+		if stored.specs == "" then stored.specs = def.defaults.specs end
+		stored.weaveRevision = 1
+	end
 	-- 0.8.0 zeigte bei seinen neuen Alarmen das Zaubersymbol, weil es noch keine Grafik gab.
 	if def.artRevision and (tonumber(stored.artRevision) or 0) < def.artRevision then
 		if stored.display == "icon" and stored.texture == "art_spark" then
@@ -5772,6 +5809,28 @@ local FIELDS = {
 		return true
 	end,
 	aftershot = booleanField("afterShot"),
+	ignorecooldown = booleanField("ignoreCooldown"),
+	shotwindow = function(alert, text)
+		local value = toNumber(text)
+		if not value or value < 0 or value > 5 then return false, (L["Please enter a number from %s to %s."]):format(0, 5) end
+		alert.s.shotWindow = math.floor(value * 10 + 0.5) / 10
+		return true
+	end,
+	whilecooling = function(alert, text)
+		local wanted = text:lower():gsub("%s+", "")
+		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
+			alert.s.whileCooling = ""
+			return true
+		end
+		local keys = {}
+		for key in wanted:gmatch("[^,]+") do
+			local other = alerts[key]
+			if not other or other.def.kind ~= "ready" then return false, (L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."]):format(key) end
+			keys[#keys + 1] = key
+		end
+		alert.s.whileCooling = table.concat(keys, ",")
+		return true
+	end,
 	reachdim = booleanField("reachDim"),
 	needreach = booleanField("needReach"),
 	totemhint = function(alert, text)

@@ -1408,3 +1408,13 @@ L["Only after an Auto Shot"] = "Solo tras un Disparo automático"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "La alerta espera hasta que haya salido un Disparo automático desde la última vez que usaste este hechizo. Para la alternancia cuerpo a cuerpo: disparar, acercarse, golpear, alejarse, y la alerta vuelve con el siguiente disparo."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Integrado: esta alerta calla mientras hayas aprendido el hechizo de «%s» y esa alerta esté activada."
 L["Only a \"spell ready\" alert has a range."] = "Solo una alerta de «hechizo listo» tiene alcance."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Alternar cuerpo a cuerpo: aléjate"
+L["Melee weave"] = "Alternar cuerpo a cuerpo"
+L["Only this long after an Auto Shot"] = "Solo este tiempo tras un Disparo automático"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "La alerta solo se muestra durante este tiempo tras un Disparo automático. Para la alternancia cuerpo a cuerpo: justo después de un disparo, ir al cuerpo a cuerpo no cuesta ningún disparo. Si el juego no informa de tus Disparos automáticos, la condición no se aplica."
+L["Also while the spell is on cooldown"] = "También mientras el hechizo se recarga"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "La alerta no espera a su propio hechizo. Entonces depende solo de sus demás condiciones; el hechizo sigue dando el alcance y la imagen. La alternancia cuerpo a cuerpo lo usa: te acercas para el hechizo cuerpo a cuerpo que esté listo."
+L["Only while none of these spells is ready: "] = "Solo mientras ninguno de estos hechizos esté listo: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "No hay ninguna alerta de «hechizo listo» «%s». Introduce claves como hun_aimedshot,hun_arcaneshot, o none."

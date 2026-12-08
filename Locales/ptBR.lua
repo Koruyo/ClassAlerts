@@ -1407,3 +1407,13 @@ L["Only after an Auto Shot"] = "Só após um Tiro Automático"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "O alerta espera até que um Tiro Automático tenha saído desde a última vez que você usou este feitiço. Para a alternância corpo a corpo: atirar, aproximar-se, golpear, afastar-se, e o alerta volta com o próximo tiro."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Embutido: este alerta fica em silêncio enquanto você tiver aprendido o feitiço de “%s” e aquele alerta estiver ligado."
 L["Only a \"spell ready\" alert has a range."] = "Só um alerta de “feitiço pronto” tem alcance."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Alternância corpo a corpo: afaste-se"
+L["Melee weave"] = "Alternância corpo a corpo"
+L["Only this long after an Auto Shot"] = "Só por este tempo após um Tiro Automático"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "O alerta só aparece por este tempo após um Tiro Automático. Para a alternância corpo a corpo: logo após um tiro, ir ao corpo a corpo não custa nenhum tiro. Se o jogo não informar seus Tiros Automáticos, a condição não se aplica."
+L["Also while the spell is on cooldown"] = "Também enquanto o feitiço recarrega"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "O alerta não espera pelo próprio feitiço. Ele depende então só das outras condições; o feitiço ainda fornece o alcance e a imagem. A alternância corpo a corpo usa isso: você se aproxima para o feitiço corpo a corpo que estiver pronto."
+L["Only while none of these spells is ready: "] = "Só enquanto nenhum destes feitiços estiver pronto: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Não há alerta de “feitiço pronto” “%s”. Digite chaves como hun_aimedshot,hun_arcaneshot, ou none."

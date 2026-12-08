@@ -1405,3 +1405,13 @@ L["Only after an Auto Shot"] = "Solo dopo un Tiro Automatico"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "L'avviso aspetta che sia partito un Tiro Automatico dall'ultima volta che hai usato questo incantesimo. Per l'alternanza in mischia: tirare, avvicinarsi, colpire, allontanarsi, e l'avviso torna con il tiro successivo."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Incorporato: questo avviso tace finché hai imparato l'incantesimo di «%s» e quell'avviso è attivo."
 L["Only a \"spell ready\" alert has a range."] = "Solo un avviso «incantesimo pronto» ha una portata."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Alternanza in mischia: allontanati"
+L["Melee weave"] = "Alternanza in mischia"
+L["Only this long after an Auto Shot"] = "Solo per questo tempo dopo un Tiro Automatico"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "L'avviso si mostra solo per questo tempo dopo un Tiro Automatico. Per l'alternanza in mischia: subito dopo un tiro, entrare in mischia non costa alcun tiro. Se il gioco non segnala i tuoi Tiri Automatici, la condizione non si applica."
+L["Also while the spell is on cooldown"] = "Anche mentre l'incantesimo è in recupero"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "L'avviso non aspetta il proprio incantesimo. Dipende allora solo dalle altre condizioni; l'incantesimo fornisce comunque portata e immagine. L'alternanza in mischia lo usa: ti avvicini per l'incantesimo di mischia che è pronto."
+L["Only while none of these spells is ready: "] = "Solo finché nessuno di questi incantesimi è pronto: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Non c'è alcun avviso «incantesimo pronto» «%s». Inserisci chiavi come hun_aimedshot,hun_arcaneshot, oppure none."

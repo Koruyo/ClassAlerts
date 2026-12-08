@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.5
+- Hunter: the melee weave follows the sim's "Melee Weave (Normal)" list now, and every rule of
+  it is a condition you can see and change on the Conditions tab.
+  "Melee weave: walk in" shows while the target is out of melee range, Aimed Shot and Arcane
+  Shot are both on cooldown ("Only while none of these spells is ready") and an Auto Shot went
+  off within the last second ("Only this long after an Auto Shot"). It no longer waits for
+  Raptor Strike ("Also while the spell is on cooldown").
+  New: "Melee weave: walk out" shows in melee range while Raptor Strike, Strider Kick and
+  Mongoose Bite are all not ready. Both are off by default and preset to Survival, the only
+  weave build of the sim
+- For the sim's "max weave", which walks in after every Auto Shot: `/cla set hun_weave
+  whilecooling none`, set the time after the Auto Shot to off and tick "Only after an Auto Shot"
+
 ## 0.8.4
 - The rules of the hunter's "Melee weave: walk in" are ordinary conditions now and show on the
   Conditions tab: "Only out of range" (the target is too far away for the spell, the moment to

@@ -1405,3 +1405,13 @@ L["Only after an Auto Shot"] = "Erst nach einem Automatischen Schuss"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "Der Alarm wartet, bis seit dem letzten Wirken dieses Zaubers ein Automatischer Schuss gefallen ist. Für den Nahkampf-Weave: schießen, reinlaufen, zuschlagen, rauslaufen, und mit dem nächsten Schuss ist der Alarm wieder da."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Fest eingebaut: Dieser Alarm schweigt, solange du den Zauber von „%s“ gelernt hast und jener Alarm eingeschaltet ist."
 L["Only a \"spell ready\" alert has a range."] = "Nur ein „Zauber bereit“-Alarm hat eine Reichweite."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Nahkampf-Weave: rauslaufen"
+L["Melee weave"] = "Nahkampf-Weave"
+L["Only this long after an Auto Shot"] = "Nur so lange nach einem Automatischen Schuss"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "Der Alarm zeigt sich nur so lange, nachdem ein Automatischer Schuss gefallen ist. Für den Nahkampf-Weave: Direkt nach einem Schuss kostet der Weg in den Nahkampf keinen Schuss. Meldet das Spiel deine Automatischen Schüsse nicht, gilt die Bedingung nicht."
+L["Also while the spell is on cooldown"] = "Auch während der Zauber abklingt"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "Der Alarm wartet nicht auf seinen eigenen Zauber. Er hängt dann nur an seinen übrigen Bedingungen; der Zauber liefert weiter Reichweite und Bild. Der Nahkampf-Weave nutzt das: Man läuft für den Nahkampfzauber rein, der gerade bereit ist."
+L["Only while none of these spells is ready: "] = "Nur solange keiner dieser Zauber bereit ist: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Es gibt keinen „Zauber bereit“-Alarm „%s“. Bitte Schlüssel wie hun_aimedshot,hun_arcaneshot eingeben, oder none."

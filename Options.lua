@@ -2695,7 +2695,22 @@ local function createFrame()
 			changed()
 		end), L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."])
 	shotCheck.visibleIf = function() return selected.def.kind == "ready" and viewClass() == "HUNTER" end
-	left:add(shotCheck, CHECK)
+	local windowSlider = tip(addSlider(rules, "ShotWindow", L["Only this long after an Auto Shot"], 0, 0, 0, 3, 0.5,
+		function(value) return value == 0 and L["(off)"] or (("%.1f s"):format(value):gsub("%.", L["."])) end,
+		function() return cur().shotWindow or 0 end,
+		function(value)
+			cur().shotWindow = value
+			changed()
+		end),
+		L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."])
+	windowSlider.visibleIf = shotCheck.visibleIf
+	local anytimeCheck = tip(addCheck(rules, L["Also while the spell is on cooldown"], 0, 0,
+		function() return cur().ignoreCooldown == true end,
+		function(value)
+			cur().ignoreCooldown = value
+			changed()
+		end), L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."])
+	anytimeCheck.visibleIf = function() return selected.def.kind == "ready" and (viewClass() == "HUNTER" or cur().ignoreCooldown == true) end
 	left:add(tip(addCheck(rules, L["Only with a target in attack range"], 0, 0,
 		function() return cur().needReach end,
 		function(value)
@@ -2978,6 +2993,25 @@ local function createFrame()
 		L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."])
 	behindSlider.visibleIf = behindText.visibleIf
 	right:add(behindSlider, SLIDER, 4, RISE)
+	-- "Nur solange diese Zauber abklingen": zum Nachlesen, geändert wird mit /cla set <alarm> whilecooling ...
+	local function coolingNames()
+		local names = {}
+		for key in tostring(cur().whileCooling or ""):gmatch("[^,%s]+") do
+			names[#names + 1] = ns.alertSpellName(key) or key
+		end
+		return names
+	end
+	local coolingText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
+	coolingText.visibleIf = function() return selected.def.kind == "ready" and #coolingNames() > 0 end
+	coolingText.Refresh = function(self)
+		self:SetText(L["Only while none of these spells is ready: "] .. table.concat(coolingNames(), ", ") .. ".")
+	end
+	widgets[#widgets + 1] = coolingText
+	right:add(coolingText, 44, 0, 6)
+	-- Jäger: die Schalter des Weave stehen rechts, links wäre die Spalte zu lang
+	right:add(anytimeCheck, CHECK)
+	right:add(shotCheck, CHECK)
+	right:add(windowSlider, SLIDER, 4, RISE)
 	-- Regeln, die fest zum Alarm gehören und sich sonst nirgends zeigen
 	local fixedText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
 	fixedText.visibleIf = function() return selected.def.unlessKnown ~= nil and ns.alertTitle and ns.alertTitle(selected.def.unlessKnown) ~= nil end

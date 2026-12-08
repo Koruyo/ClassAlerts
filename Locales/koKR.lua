@@ -1415,3 +1415,13 @@ L["Only after an Auto Shot"] = "자동 사격 후에만"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "이 주문을 마지막으로 쓴 뒤 자동 사격이 나갈 때까지 경보가 기다립니다. 근접 위브: 쏘고, 다가가고, 치고, 물러나면 다음 사격과 함께 경보가 돌아옵니다."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "내장 규칙: \"%s\"의 주문을 배웠고 그 경보가 켜져 있는 동안 이 경보는 조용합니다."
 L["Only a \"spell ready\" alert has a range."] = "\"주문 준비\" 경보에만 사거리가 있습니다."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "근접 위브: 물러나기"
+L["Melee weave"] = "근접 위브"
+L["Only this long after an Auto Shot"] = "자동 사격 후 이 시간 동안만"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "자동 사격이 나간 뒤 이 시간 동안만 경보가 표시됩니다. 근접 위브: 사격 직후에는 근접으로 들어가도 사격을 잃지 않습니다. 게임이 자동 사격을 알려 주지 않으면 이 조건은 적용되지 않습니다."
+L["Also while the spell is on cooldown"] = "주문이 재사용 대기 중일 때도"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "경보가 자신의 주문을 기다리지 않습니다. 나머지 조건에만 달려 있으며, 주문은 여전히 사거리와 그림을 제공합니다. 근접 위브가 이를 씁니다: 준비된 근접 주문을 위해 다가갑니다."
+L["Only while none of these spells is ready: "] = "다음 주문이 하나도 준비되지 않은 동안에만: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "\"주문 준비\" 경보 \"%s\"이(가) 없습니다. hun_aimedshot,hun_arcaneshot 같은 키나 none을 입력하세요."

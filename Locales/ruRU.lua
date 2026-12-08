@@ -1414,3 +1414,13 @@ L["Only after an Auto Shot"] = "Только после автоматическ
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "Оповещение ждёт, пока после последнего применения этого заклинания не произойдёт автоматический выстрел. Для вплетения ближнего боя: выстрел, подход, удар, отход, и со следующим выстрелом оповещение возвращается."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Встроено: это оповещение молчит, пока вы изучили заклинание «%s» и то оповещение включено."
 L["Only a \"spell ready\" alert has a range."] = "Дальность есть только у оповещения «заклинание готово»."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Вплетение ближнего боя: отходите"
+L["Melee weave"] = "Вплетение ближнего боя"
+L["Only this long after an Auto Shot"] = "Только столько после автоматического выстрела"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "Оповещение показывается только столько времени после автоматического выстрела. Для вплетения ближнего боя: сразу после выстрела подход в ближний бой не стоит выстрела. Если игра не сообщает о ваших автоматических выстрелах, условие не действует."
+L["Also while the spell is on cooldown"] = "Также пока заклинание восстанавливается"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "Оповещение не ждёт собственного заклинания. Тогда оно зависит только от остальных условий; заклинание по-прежнему даёт дальность и картинку. Так работает вплетение ближнего боя: вы подходите ради того заклинания ближнего боя, которое готово."
+L["Only while none of these spells is ready: "] = "Только пока ни одно из этих заклинаний не готово: "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Нет оповещения «заклинание готово» «%s». Введите ключи вроде hun_aimedshot,hun_arcaneshot или none."

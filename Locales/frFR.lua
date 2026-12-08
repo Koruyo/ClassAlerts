@@ -1402,3 +1402,13 @@ L["Only after an Auto Shot"] = "Seulement après un Tir automatique"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "L'alerte attend qu'un Tir automatique soit parti depuis la dernière utilisation de ce sort. Pour la mêlée alternée : tirer, avancer, frapper, reculer, et l'alerte revient au tir suivant."
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Intégré : cette alerte reste silencieuse tant que vous avez appris le sort de « %s » et que cette alerte-là est activée."
 L["Only a \"spell ready\" alert has a range."] = "Seule une alerte « sort prêt » a une portée."
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "Mêlée alternée : reculez"
+L["Melee weave"] = "Mêlée alternée"
+L["Only this long after an Auto Shot"] = "Seulement ce temps après un Tir automatique"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "L'alerte ne s'affiche que pendant ce temps après un Tir automatique. Pour la mêlée alternée : juste après un tir, aller en mêlée ne coûte aucun tir. Si le jeu ne signale pas vos Tirs automatiques, la condition ne s'applique pas."
+L["Also while the spell is on cooldown"] = "Aussi pendant le temps de recharge du sort"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "L'alerte n'attend pas son propre sort. Elle ne dépend alors que de ses autres conditions ; le sort donne toujours la portée et l'image. La mêlée alternée s'en sert : on avance pour le sort de mêlée qui est prêt."
+L["Only while none of these spells is ready: "] = "Seulement tant qu'aucun de ces sorts n'est prêt : "
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Il n'y a pas d'alerte « sort prêt » « %s ». Saisissez des clés comme hun_aimedshot,hun_arcaneshot, ou none."

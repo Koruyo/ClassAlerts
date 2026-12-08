@@ -1419,3 +1419,13 @@ L["Only after an Auto Shot"] = "僅在自動射擊之後"
 L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "提醒會等到你上次使用該法術之後出現一次自動射擊。近戰穿插：射擊、靠近、攻擊、退開，下一次射擊時提醒再次出現。"
 L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "內建規則：只要你學會了「%s」的法術且那個提醒已開啟，這個提醒就保持沉默。"
 L["Only a \"spell ready\" alert has a range."] = "只有「法術就緒」提醒才有距離。"
+
+-- 0.8.5: melee weave as in the sim
+L["Melee weave: walk out"] = "近戰穿插：退開"
+L["Melee weave"] = "近戰穿插"
+L["Only this long after an Auto Shot"] = "僅在自動射擊後的這段時間內"
+L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."] = "提醒只在自動射擊之後的這段時間內顯示。近戰穿插：剛射擊完走進近戰不會損失射擊。如果遊戲不回報你的自動射擊，該條件不生效。"
+L["Also while the spell is on cooldown"] = "法術冷卻期間也顯示"
+L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "提醒不等待自己的法術。它只取決於其他條件；該法術仍提供距離和圖片。近戰穿插用到它：為任何已就緒的近戰法術靠近。"
+L["Only while none of these spells is ready: "] = "僅當這些法術都未就緒時："
+L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "沒有「法術就緒」提醒「%s」。請輸入類似 hun_aimedshot,hun_arcaneshot 的鍵，或 none。"
