@@ -7,7 +7,7 @@ needs your attention: a proc is up, a buff or debuff is missing, a spell is read
 runs low. You keep your eyes on the fight instead of on the action bars. It works for all nine
 classes of WoW Forever and grows out of ShamanAlerts.
 
-### Around 210 built-in alerts
+### Around 225 built-in alerts
 
 Each alert belongs to its class and to the talent trees it matters for, so you only see what
 fits your character.
@@ -67,8 +67,8 @@ fits your character.
   of your class.
 - **Every class from one character**: the class picker in the options window shows the alerts,
   supplies and cooldown bar of any class, so you can set them up without logging over.
-- **1181 graphics** made for this addon: 361 painted ones, 493 in the style of WoW ability
-  icons (two different pictures for every class spell), 251 plain ones and 76 pictures in parts that build up piece by piece with every
+- **1241 graphics** made for this addon: 376 painted ones, 523 in the style of WoW ability
+  icons (two different pictures for every class spell), 266 plain ones and 76 pictures in parts that build up piece by piece with every
   stack or combo point (Maelstrom Weapon, Winter's Chill, Eclipse, Unsealed Wrath). Every alert has a painted, a WoW-style and a plain picture to choose from, and
   can use the pictures of other classes too. Hover a picture in the browser to see it large.
   Place every alert in the center, as an arc, on both sides or all around your character, and
@@ -176,7 +176,7 @@ neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Ein Proc ist 
 oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
 
 - `/cla` öffnet die Optionen, `/cla help` listet alle Befehle.
-- Rund 210 eingebaute Alarme für Krieger, Paladin, Jäger, Schurke, Priester, Schamane, Magier,
+- Rund 225 eingebaute Alarme für Krieger, Paladin, Jäger, Schurke, Priester, Schamane, Magier,
   Hexenmeister und Druide, je nach Talentbaum; dazu Rassenfähigkeiten und Buffs von anderen
   (Anregen, Seele der Macht, Segen des Schutzes, Segen der Freiheit).
 - Eigene Alarme für beliebige Buffs, Debuffs und Zauber.
@@ -197,7 +197,7 @@ oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
   wählen.
 - Ebenen: die Reihenfolge der Alarme per Ziehen festlegen und wählen, ob sie hinter oder vor
   Einheitenfenstern liegen.
-- 1181 eigene Grafiken: gemalt, im Stil der WoW-Symbole (je Klassenzauber zwei verschiedene Motive)
+- 1241 eigene Grafiken: gemalt, im Stil der WoW-Symbole (je Klassenzauber zwei verschiedene Motive)
   und schlicht, dazu Bilder in Teilen, die
   sich Stapel für Stapel aufbauen (Waffe des Mahlstroms, Winterkälte, Finsternis, Combopunkte).
   47 eigene Klänge.

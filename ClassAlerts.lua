@@ -1437,9 +1437,13 @@ ns.ROTATION_ORDER = {
 	{ "war_overpower", "war_whirlwind", "war_mortalstrike", "war_spearingstrike", "war_execute", "war_revenge", "war_shieldslam", "war_bloodthirst", "war_heroicstrike" },
 	{ "pal_judgement", "pal_hammerofwrath", "pal_holystrike", "pal_consecration", "pal_holyshock", "pal_holyshield", "pal_exorcism" },
 	{ "hun_raptorstrike", "hun_striderkick", "hun_mongoosebite", "hun_arcaneshot", "hun_aimedshot", "hun_multishot", "hun_snipershot" },
-	{ "rog_shank", "rog_ghostlystrike" },
-	{ "pri_mindblast", "pri_swdeath" },
-	{ "wlk_conflagrate", "wlk_shadowburn", "wlk_wrack" },
+	{ "rog_shank", "rog_ghostlystrike", "rog_mutilate", "rog_sinisterstrike" },
+	{ "pri_mindblast", "pri_swdeath", "pri_mindflay" },
+	{ "wlk_conflagrate", "wlk_shadowburn", "wlk_wrack", "wlk_incinerate", "wlk_shadowbolt", "wlk_searingpain" },
+	-- 0.8.8: die Füllzauber am Ende. Ein Alarm darf in mehreren Listen stehen, die Rangfolgen addieren sich.
+	{ "flameshock", "sha_lightningbolt" }, { "sha_chainlightning", "sha_lightningbolt" },
+	{ "mag_arcanewrath", "mag_arcaneblastfill" }, { "mag_fireblast", "mag_scorchfill" }, { "mag_fireblast", "mag_frostfirebolt" }, { "mag_coneofcold", "mag_frostbolt" },
+	{ "dru_primalbite", "dru_maul" },
 }
 -- Die Listen der ersten Fassung: Wer deren Rangfolge nie geändert hat, zieht auf die heutige um.
 local ROTATION_ORDER_1 = {
@@ -1471,7 +1475,16 @@ do
 						local other = list[before]
 						if byKey[other] and other ~= (def.defaults.yieldTo or "") then ahead[#ahead + 1] = other end
 					end
-					result[key] = table.concat(ahead, ",")
+					-- steht der Alarm schon aus einer anderen Liste hier, kommt nur dazu, was noch fehlt
+					local have = result[key]
+					if have then
+						for position = base[key] ~= "" and 2 or 1, #ahead do
+							if not ("," .. have .. ","):find("," .. ahead[position] .. ",", 1, true) then have = have .. "," .. ahead[position] end
+						end
+						result[key] = have
+					else
+						result[key] = table.concat(ahead, ",")
+					end
 				end
 			end
 		end
@@ -5469,6 +5482,13 @@ local function upgradeSettings(def, stored)
 			end
 		end
 		stored.tuneRevision = 1
+	end
+	local tuned2 = ns.TUNED_087 and ns.TUNED_087[def.key]
+	if tuned2 and (tonumber(stored.tuneRevision) or 0) < 2 then
+		for field, old in pairs(tuned2) do
+			if stored[field] == nil or stored[field] == old then stored[field] = def.defaults[field] end
+		end
+		stored.tuneRevision = 2
 	end
 	-- Bis 0.8.4 hing der Weave-Alarm am Raptorstoß und am Schuss seit dem letzten Raptorstoß. Seit 0.8.5 folgt
 	-- er dem "Normal Weave" der Sim; die neuen Bedingungen bringt initSettings mit, die alte fällt hier weg.

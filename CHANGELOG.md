@@ -1,11 +1,24 @@
 # Changelog
 
+## 0.8.8
+- Filler spells: fifteen new alerts for the basic spell a list falls back on when nothing else is
+  ready. They stand at the end of the order, so they step back while a spell in front of them
+  is ready and show in full when none is. Off by default.
+  Shaman: Lightning Bolt (Elemental). Rogue: Mutilate and Sinister Strike below five combo
+  points. Priest: Mind Flay (Shadow). Mage: Arcane Blast (Arcane), Scorch (Fire), Frostbolt
+  (Frost), Frostfire Bolt. Warlock: Incinerate (Destruction), Shadow Bolt, Searing Pain
+  (Demonology). Druid: Wrath (Balance), Shred with Shredding Attacks and Claw without it in Cat
+  Form, Maul in Bear Form. With graphics in all three styles and a second picture in WoW style
+
 ## 0.8.7
 - Two more conditions on the "Rotation" tab, found by counting every kind of condition the sim
   lists use: "Only if one of these is learned" and "Only if none of these is learned" (spells
   or talents, by name or spell ID), and "Only against these kinds of enemy". Used by default as
   in the lists: Heroic Strike not with Improved Slam, Slice and Dice not with Death Mark, Rupture
   only with Blood Splatter or Hemorrhage
+- A script now checks every cast line of every sim list (549 lines) against the alerts and their
+  defaults. It found two more: Berserker Rage only with Improved Berserker Rage, Stoneform at
+  50 % health
 
 ## 0.8.6
 All priority lists of the sim were checked line by line against the alerts. Where a list states a

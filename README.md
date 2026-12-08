@@ -14,7 +14,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 
 ## What it does
 
-- **Around 210 built-in alerts** for Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage,
+- **Around 225 built-in alerts** for Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage,
   Warlock and Druid, each tied to the talent trees it belongs to:
   - **Procs and openings**: Overpower, Revenge, Riposte, Counterattack, Maelstrom Weapon,
     Hot Streak, Fingers of Frost, Missile Barrage, Shadow Trance, Eclipse, Clearcasting ...
@@ -47,7 +47,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   colour and font are taken over when EllesmereUI is loaded; the classic look stays
   available). Scale it, collapse it to a small bar, choose its font, and let a guided tour
   walk you through every page.
-- **1181 graphics made for this addon** in three styles (painted, WoW ability icon style with
+- **1241 graphics made for this addon** in three styles (painted, WoW ability icon style with
   two different pictures for every class spell, plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.

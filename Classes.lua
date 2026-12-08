@@ -304,7 +304,7 @@ ready("WARRIOR", "war_shieldwall", { ids = { 871 }, names = { "Shield Wall", "Sc
 ready("WARRIOR", "war_heroicstrike", { ids = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, names = { "Heroic Strike", "Heldenhafter Stoß" }, unknownSpells = "12862", minRage = 90, range = true, slot = "lowRight", sound = "blade_slash.ogg" })
 -- 0.8.6: der Rest der Listen
 ready("WARRIOR", "war_cleave", { ids = { 845, 7369, 11608, 11609, 20569 }, names = { "Cleave", "Spalten" }, enemies = 2, minRage = 40, range = true, off = true, slot = "lowLeft", sound = "blade_whirl.ogg" })
-ready("WARRIOR", "war_berserkerrage", { ids = { 18499 }, names = { "Berserker Rage", "Berserkerwut" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "beast_growl.ogg" })
+ready("WARRIOR", "war_berserkerrage", { ids = { 18499 }, names = { "Berserker Rage", "Berserkerwut" }, knownSpells = "20500", cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "beast_growl.ogg" })
 missing("WARRIOR", "war_thunderclap", { ids = { 6343, 8198, 8204, 8205, 11580, 11581 }, names = { "Thunder Clap", "Donnerknall" }, target = true, off = true, slot = "left", duration = 30, sound = "thunder.ogg" })
 missing("WARRIOR", "war_demoshout", { ids = { 1160, 6190, 11554, 11555, 11556 }, names = { "Demoralizing Shout", "Demoralisierender Ruf" }, target = true, off = true, slot = "right", duration = 30, sound = "war_horn.ogg" })
 
@@ -404,6 +404,9 @@ ready("ROGUE", "rog_premeditation", { ids = { 14183 }, names = { "Premeditation"
 ready("ROGUE", "rog_preparation", { ids = { 14185 }, names = { "Preparation", "Vorbereitung" }, whileCooling = "rog_ghostlystrike,rog_premeditation,rog_coldblood", cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "shadow_whisper.ogg" })
 missing("ROGUE", "rog_garrote", { ids = { 703, 8631, 8632, 8633, 11289, 11290 }, names = { "Garrote", "Erdrosseln" }, target = true, mine = true, off = true, slot = "left", minHealth = 40, duration = 18, sound = "dagger_stab.ogg" })
 missing("ROGUE", "rog_hemorrhage", { ids = { 16511, 17347, 17348 }, names = { "Hemorrhage", "Blutsturz" }, target = true, mine = true, off = true, slot = "right", minHealth = 40, sound = "dagger_stab.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("ROGUE", "rog_mutilate", { ids = { 399956, 1241584 }, names = { "Mutilate", "Verstümmeln" }, maxCombo = 4, range = true, combat = true, off = true, slot = "below", sound = "dagger_stab.ogg" })
+ready("ROGUE", "rog_sinisterstrike", { ids = { 1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294 }, names = { "Sinister Strike", "Finsterer Stoß" }, maxCombo = 4, unknownSpells = "399956,16511", range = true, combat = true, off = true, slot = "below", sound = "dagger_stab.ogg" })
 
 -------------------------------------------------------------------------------
 -- Priester
@@ -427,6 +430,8 @@ ready("PRIEST", "pri_desperateprayer", { ids = { 13908, 19236, 19238, 19240, 192
 missing("PRIEST", "pri_devouringplague", { ids = { 2944, 19276, 19277, 19278, 19279, 19280 }, names = { "Devouring Plague", "Verschlingende Seuche" }, target = true, mine = true, needReady = true, slot = "left", minHealth = 30, duration = 24, reach = true, specs = "shadow", sound = "shadow_whisper.ogg" })
 ready("PRIEST", "pri_swdeath", { ids = { 1309595, 1309633, 1309635, 1309636, 32379 }, names = { "Shadow Word: Death", "Schattenwort: Tod" }, range = true, slot = "right", sound = "shadow_whisper.ogg" })
 ready("PRIEST", "pri_darksacrifice", { ids = { 1277324, 1277325, 1277326, 1277327, 1277328 }, names = { "Dark Sacrifice" }, maxMana = 30, usable = false, needTarget = false, off = true, specs = "shadow", slot = "lowLeft", sound = "shadow_whisper.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("PRIEST", "pri_mindflay", { ids = { 15407, 17311, 17312, 17313, 17314, 18807 }, names = { "Mind Flay", "Gedankenschinden" }, range = true, combat = true, off = true, specs = "shadow", slot = "below", sound = "shadow_whisper.ogg" })
 
 -------------------------------------------------------------------------------
 -- Magier
@@ -459,6 +464,11 @@ ready("MAGE", "mag_iceblock", { ids = { 11958 }, names = { "Ice Block", "Eisbloc
 stacks("MAGE", "mag_arcaneblast", { ids = { 400573 }, names = { "Arcane Blast", "Arkanschlag" }, stacks = 4, off = true, slot = "inner", sound = "arcane_chime.ogg" })
 stacks("MAGE", "mag_scorch", { ids = { 22959 }, names = { "Fire Vulnerability", "Feuerverwundbarkeit" }, target = true, stacks = 5, parts = "parts_sparks", off = true, slot = "below", sound = "fire_whoosh.ogg" })
 ready("MAGE", "mag_coneofcold", { ids = { 120, 8492, 10159, 10160, 10161 }, names = { "Cone of Cold", "Kältekegel" }, combat = true, off = true, specs = "frost", slot = "below", sound = "frost_crack.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("MAGE", "mag_arcaneblastfill", { ids = { 400574, 1239696, 1239697, 1239699, 1239700 }, names = { "Arcane Blast", "Arkanschlag" }, range = true, combat = true, off = true, specs = "arcane", slot = "below", sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_scorchfill", { ids = { 2948, 8444, 8445, 8446, 10205, 10206, 10207 }, names = { "Scorch", "Versengen" }, range = true, combat = true, off = true, specs = "fire", slot = "below", sound = "fire_whoosh.ogg" })
+ready("MAGE", "mag_frostbolt", { ids = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 }, names = { "Frostbolt", "Frostblitz" }, range = true, combat = true, off = true, specs = "frost", slot = "below", sound = "frost_crack.ogg" })
+ready("MAGE", "mag_frostfirebolt", { ids = { 401502, 1237312, 1237313 }, names = { "Frostfire Bolt" }, range = true, combat = true, off = true, slot = "below", sound = "fire_whoosh.ogg" })
 
 -------------------------------------------------------------------------------
 -- Hexenmeister
@@ -497,6 +507,10 @@ ready("WARLOCK", "wlk_wrack", { ids = { 1316697 }, names = { "Wrack" }, range = 
 ready("WARLOCK", "wlk_baneofhavoc", { ids = { 1225228 }, names = { "Bane of Havoc" }, enemies = 2, cd = true, range = true, off = true, slot = "low", sound = "fel_burst.ogg" })
 missing("WARLOCK", "wlk_brand", { ids = { 1293696 }, names = { "Demonic Brand" }, target = true, mine = true, known = false, off = true, slot = "above", minHealth = 30, sound = "fel_burst.ogg" })
 ready("WARLOCK", "wlk_hellfire", { ids = { 1949, 11683, 11684 }, names = { "Hellfire", "Höllenfeuer" }, enemies = 3, combat = true, needTarget = false, off = true, slot = "low", sound = "fel_burst.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("WARLOCK", "wlk_incinerate", { ids = { 412758, 1293812, 1293813 }, names = { "Incinerate" }, range = true, combat = true, off = true, specs = "destruction", slot = "below", sound = "fel_burst.ogg" })
+ready("WARLOCK", "wlk_shadowbolt", { ids = { 686, 695, 705, 1088, 1106, 7641, 11659, 11660, 11661, 25307 }, names = { "Shadow Bolt", "Schattenblitz" }, range = true, combat = true, off = true, slot = "below", sound = "shadow_whisper.ogg" })
+ready("WARLOCK", "wlk_searingpain", { ids = { 5676, 17919, 17920, 17921, 17922, 17923 }, names = { "Searing Pain", "Sengender Schmerz" }, range = true, combat = true, off = true, specs = "demonology", slot = "below", sound = "fel_burst.ogg" })
 ready("WARLOCK", "wlk_amplifycurse", { ids = { 18288 }, names = { "Amplify Curse", "Fluch verstärken" }, cd = true, usable = false, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
 ready("WARLOCK", "wlk_feldomination", { ids = { 18708 }, names = { "Fel Domination", "Teufelsbeherrschung" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "fel_burst.ogg" })
 
@@ -530,6 +544,11 @@ stacks("DRUID", "dru_lacerate", { ids = { 1235827, 1328617 }, names = { "Lacerat
 ready("DRUID", "dru_frenziedregen", { ids = { 22842, 22895, 22896 }, names = { "Frenzied Regeneration", "Rasende Regeneration" }, cd = true, usable = false, needTarget = false, maxOwnHealth = 28, off = true, slot = "higher", sound = "nature_bloom.ogg" })
 ready("DRUID", "dru_hurricane", { ids = { 16914, 17401, 17402, 1278965, 1278968, 1278759 }, names = { "Hurricane", "Hurrikan" }, enemies = 5, combat = true, needTarget = false, off = true, specs = "balance", slot = "low", sound = "thunder.ogg" })
 missing("DRUID", "dru_demoroar", { ids = { 99, 1735, 9490, 9747, 9898 }, names = { "Demoralizing Roar", "Demoralisierendes Gebrüll" }, target = true, form = "bear", off = true, slot = "right", duration = 30, sound = "beast_growl.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("DRUID", "dru_wrath", { ids = { 5176, 5177, 5178, 5179, 5180, 6780, 8905, 9912 }, names = { "Wrath", "Zorn" }, range = true, combat = true, off = true, specs = "balance", slot = "below", sound = "nature_bloom.ogg" })
+ready("DRUID", "dru_shred", { ids = { 5221, 6800, 8992, 9829, 9830 }, names = { "Shred", "Schreddern" }, form = "cat", knownSpells = "16966", strict = true, range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
+ready("DRUID", "dru_claw", { ids = { 1082, 3029, 5201, 9849, 9850 }, names = { "Claw", "Klaue" }, form = "cat", unknownSpells = "16966", range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
+ready("DRUID", "dru_maul", { ids = { 6807, 6808, 6809, 8972, 9745, 9880, 9881 }, names = { "Maul", "Zermalmen" }, form = "bear", range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
 
 -------------------------------------------------------------------------------
 -- Schamane: Ergänzungen. Seine übrigen Alarme stehen aus der Zeit von
@@ -538,6 +557,8 @@ missing("DRUID", "dru_demoroar", { ids = { 99, 1735, 9490, 9747, 9898 }, names =
 
 ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "power_surge.ogg" })
 ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, off = true, slot = "below", sound = "thunder.ogg" })
+-- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
+ready("SHAMAN", "sha_lightningbolt", { ids = { 403, 529, 548, 915, 943, 6041, 10391, 10392, 15207, 15208 }, names = { "Lightning Bolt", "Blitzschlag" }, range = true, combat = true, off = true, specs = "elemental", slot = "below", sound = "thunder.ogg" })
 -- Totem der Erdung, sobald das Ziel einen Zauber wirkt: Das Totem fängt ihn ab.
 ready("SHAMAN", "sha_grounding", { ids = { 8177 }, names = { "Grounding Totem", "Totem der Erdung" }, casting = true, usable = false, off = true, slot = "above", size = 120, pulse = true, sound = "totem_drum.ogg" })
 active("SHAMAN", "sha_devastation", { ids = { 30165, 29177, 29178 }, names = { "Elemental Devastation", "Elementare Verwüstung" }, off = true, slot = "lowRight", sound = "fire_whoosh.ogg" })
@@ -577,7 +598,7 @@ end
 
 ready(nil, "race_warstomp", { ids = { 20549 }, names = { "War Stomp", "Kriegsdonner" }, casting = true, slot = "above", size = 120, pulse = true, sound = "earth_thud.ogg" })
 ready(nil, "race_willoftheforsaken", { ids = { 7744 }, names = { "Will of the Forsaken", "Wille der Verlassenen" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "shadow_whisper.ogg" })
-ready(nil, "race_stoneform", { ids = { 20594 }, names = { "Stoneform", "Steingestalt" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "earth_thud.ogg" })
+ready(nil, "race_stoneform", { ids = { 20594 }, names = { "Stoneform", "Steingestalt" }, maxOwnHealth = 50, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "earth_thud.ogg" })
 ready(nil, "race_escapeartist", { ids = { 20589 }, names = { "Escape Artist", "Entfesselungskünstler" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "wind_gust.ogg" })
 
 -------------------------------------------------------------------------------
@@ -627,8 +648,18 @@ ns.TUNED_086 = {
 	rog_preparation = { whileCooling = "" }, pri_innerfocus = { whileCooling = "" }, mag_coldsnap = { whileCooling = "" },
 	wlk_baneofhavoc = { needEnemies = false }, dru_barkskin = { maxOwnHealth = 0 }, dru_shiftingpower = { maxEnergy = 0 },
 	pal_divinefavor = { whileReady = "" }, mag_presenceofmind = { whileReady = "" }, hun_rapidfire = { combatDelay = 0 },
-	war_heroicstrike = { unknownSpells = "" }, rog_sliceanddice = { minCombo = 0, unknownSpells = "" }, rog_rupture = { minCombo = 0, knownSpells = "" },
+	rog_sliceanddice = { minCombo = 0 }, rog_rupture = { minCombo = 0 },
+}
+-- 0.8.7: Talente als Bedingung, dazu zwei Werte aus der maschinellen Gegenprüfung aller Listen
+ns.TUNED_087 = {
+	war_heroicstrike = { unknownSpells = "" }, rog_sliceanddice = { unknownSpells = "" }, rog_rupture = { knownSpells = "" },
+	war_berserkerrage = { knownSpells = "" }, race_stoneform = { maxOwnHealth = 0 },
 }
 for _, def in ipairs(defs) do
-	if ns.TUNED_086[def.key] then def.defaults.tuneRevision = 1 end -- eine neue Installation hat die Werte schon
+	-- eine neue Installation hat die Werte schon
+	if ns.TUNED_087[def.key] then
+		def.defaults.tuneRevision = 2
+	elseif ns.TUNED_086[def.key] then
+		def.defaults.tuneRevision = 1
+	end
 end
