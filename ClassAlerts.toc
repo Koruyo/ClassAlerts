@@ -3,7 +3,7 @@
 ## Notes: Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, a cooldown bar, supply warnings, custom alerts and profiles. Options: /cla
 ## Notes-deDE: Alarme rund um den Charakter für jede Klasse: Procs, fehlende Buffs und Debuffs, bereite Zauber, eine Abklingzeit-Leiste, Vorratswarnungen, eigene Alarme und Profile. Optionen: /cla
 ## Author: Koruyo
-## Version: 0.8.1
+## Version: 0.8.2
 ## X-License: MIT
 ## X-Website: https://github.com/Koruyo/ClassAlerts
 ## X-Curse-Project-ID: 1853757
