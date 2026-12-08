@@ -1411,6 +1411,20 @@ do
 	end
 end
 
+-- Die Alarme aus 0.8.0 bekamen ihre Grafiken erst mit 0.8.1 und zeigten bis dahin das Zaubersymbol.
+-- Wer das nie geändert hat, bekommt einmalig die Grafik (siehe upgradeSettings).
+do
+	local LATE_ART = "war_recklessness war_shieldblock war_shieldwall war_heroicstrike pal_holystrike hun_raptorstrike hun_arcaneshot hun_weave rog_garrote rog_hemorrhage pri_swdeath mag_arcaneblast wlk_bane wlk_brand dru_rip dru_rake dru_frenziedregen"
+	local late = {}
+	for key in LATE_ART:gmatch("[%w_]+") do late[key] = true end
+	for _, def in ipairs(ALERT_DEFS) do
+		if late[def.key] and def.defaults.display == "texture" then
+			def.artRevision = 1
+			def.defaults.artRevision = 1
+		end
+	end
+end
+
 -- Reihenfolge nach den Prioritätslisten der Sim (wowsims Forever, Stand 12/2026): Ist ein Zauber
 -- weiter vorn in der Liste bereit, schweigen die dahinter, so dass von diesen Alarmen immer nur der
 -- nächste Zauber zu sehen ist. Das geht nur zwischen "Zauber bereit"-Alarmen: Stapel und Procs zeichnet
@@ -5185,6 +5199,14 @@ local function upgradeSettings(def, stored)
 	if def.key == "wlk_curse" and stored.baneRevision == nil and type(stored.spellIDs) == "table" then
 		for _, id in ipairs({ 980, 1014, 6217, 11711, 11712, 11713, 603 }) do stored.spellIDs[id] = nil end
 		stored.baneRevision = 1
+	end
+	-- 0.8.0 zeigte bei seinen neuen Alarmen das Zaubersymbol, weil es noch keine Grafik gab.
+	if def.artRevision and (tonumber(stored.artRevision) or 0) < def.artRevision then
+		if stored.display == "icon" and stored.texture == "art_spark" then
+			stored.display, stored.texture = def.defaults.display, def.defaults.texture
+			if stored.size == math.min(def.defaults.size, 64) then stored.size = def.defaults.size end
+		end
+		stored.artRevision = def.artRevision
 	end
 	-- Seit 0.8 folgt die Rangfolge den Prioritätslisten der Sim (ns.ROTATION_ORDER).
 	-- Wer sie nie geändert hat, bekommt einmalig die neue.

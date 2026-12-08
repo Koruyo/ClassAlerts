@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+- Graphics for the twenty alerts that came with 0.8.0, each in all three styles and with a
+  second, different picture in WoW style: Sunder Armor, Recklessness, Shield Block, Shield Wall,
+  Heroic Strike, Holy Strike, Raptor Strike, Arcane Shot, the melee weave, Garrote, Hemorrhage,
+  Shadow Word: Death, Arcane Blast, Fire Vulnerability, bane, Demonic Brand, Rip, Rake, Lacerate
+  and Frenzied Regeneration. Until now they showed the spell icon; who never changed that gets
+  the new picture once
+
 ## 0.8.0
 The built-in alerts now follow the priority lists of the WoW Forever sim (wowsims.com/forever).
 - Order: among the "spell ready" alerts of a rotation the next spell stands out. If a spell
