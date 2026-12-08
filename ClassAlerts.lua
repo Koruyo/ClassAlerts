@@ -589,9 +589,10 @@ local ALERT_DEFS = {
 		learnNames = { "Lightning Shield", "Blitzschlagschild" },
 		useSpellbook = true, -- die Zauber-ID ist auch die Buff-ID
 		requireKnown = true,
+		unlessKnown = "watershield", -- wer das Wasserschild gelernt hat, trägt es (so auch die Sim): dann schweigt dieser Alarm
 		defaultIcon = "Interface\\Icons\\Spell_Nature_LightningShield",
 		defaults = {
-			enabled = true,
+			enabled = false, -- seit 0.8 ab Werk aus: Die Prioritätslisten der Sim wirken es nie
 			threshold = 1,
 			size = 120, x = 0, y = 0, alpha = 1,
 			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
@@ -834,7 +835,7 @@ local ALERT_DEFS = {
 		learnNames = { "Clearcasting", "Freizaubern" },
 		defaultIcon = "Interface\\Icons\\Spell_Shadow_ManaBurn",
 		defaults = {
-			enabled = true,
+			enabled = false, -- seit 0.8 ab Werk aus: steht in keiner Prioritätsliste der Sim
 			threshold = 1,
 			-- Proc aus dem Talent Elementarfokus: unter dem Sturmschlag-Alarm
 			size = 120, x = 0, y = 0, alpha = 1,
@@ -1153,7 +1154,8 @@ local ALERT_DEFS = {
 		defaultIcon = "Interface\\Icons\\Ability_Shaman_WaterShield",
 		defaults = {
 			enabled = true,
-			specs = "restoration", -- wer das Blitzschlagschild trägt, braucht diesen Alarm nicht
+			specs = "", -- seit 0.8 in jeder Spezialisierung: Wer es geskillt hat, hält es oben (so die Sim)
+			shieldSpecRevision = 1,
 			threshold = 1,
 			size = 104, x = 0, y = 0, alpha = 1,
 			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
@@ -1405,6 +1407,41 @@ do
 		if def.key == "powerinfusion" then
 			def.defaults.specs = "elemental,restoration"
 			def.specClass = "SHAMAN"
+		end
+	end
+end
+
+-- Reihenfolge nach den Prioritätslisten der Sim (wowsims Forever, Stand 12/2026): Ist ein Zauber
+-- weiter vorn in der Liste bereit, schweigen die dahinter, so dass von diesen Alarmen immer nur der
+-- nächste Zauber zu sehen ist. Das geht nur zwischen "Zauber bereit"-Alarmen: Stapel und Procs zeichnet
+-- das Spiel selbst, und bei Debuffs weiß das Addon im Kampf nicht sicher, ob sie fehlen. Alarme, die an
+-- Wut, Energie oder Combopunkten hängen, stehen deshalb höchstens am Ende einer Liste.
+ns.ROTATION_ORDER = {
+	{ "stormstrike", "earthshock", "firenova" },
+	{ "war_overpower", "war_whirlwind", "war_mortalstrike", "war_spearingstrike", "war_execute", "war_revenge", "war_shieldslam", "war_bloodthirst", "war_heroicstrike" },
+	{ "pal_judgement", "pal_hammerofwrath", "pal_holystrike", "pal_consecration", "pal_holyshock", "pal_holyshield", "pal_exorcism" },
+	{ "hun_raptorstrike", "hun_striderkick", "hun_mongoosebite", "hun_arcaneshot", "hun_aimedshot", "hun_multishot", "hun_snipershot" },
+	{ "rog_shank", "rog_ghostlystrike" },
+	{ "pri_mindblast", "pri_swdeath" },
+	{ "wlk_conflagrate", "wlk_shadowburn", "wlk_wrack" },
+}
+do
+	local byKey = {}
+	for _, def in ipairs(ALERT_DEFS) do byKey[def.key] = def end
+	for _, list in ipairs(ns.ROTATION_ORDER) do
+		for index, key in ipairs(list) do
+			local def = byKey[key]
+			if def and index > 1 then
+				local old = def.defaults.behind or ""
+				local ahead = {}
+				if old ~= "" then ahead[1] = old end
+				for before = 1, index - 1 do
+					if byKey[list[before]] then ahead[#ahead + 1] = list[before] end
+				end
+				def.oldBehind = old -- wer die alte Rangfolge nie geändert hat, bekommt einmalig die neue
+				def.defaults.behind = table.concat(ahead, ",")
+				def.defaults.orderRevision = 1
+			end
 		end
 	end
 end
@@ -2295,6 +2332,8 @@ end
 -- Der Spieler hat einen Zauber gewirkt: bei den passenden Alarmen die Uhr starten.
 local function noteCast(spellID)
 	if isSecret(spellID) or type(spellID) ~= "number" then return end
+	-- Jäger-Weave: wann fiel der letzte Automatische Schuss, wann der letzte Raptorstoß?
+	if spellID == 75 then state.lastAutoShot = GetTime and GetTime() or 0 end
 	local name
 	if C_Spell and C_Spell.GetSpellName then
 		local ok, found = pcall(C_Spell.GetSpellName, spellID)
@@ -2310,6 +2349,9 @@ local function noteCast(spellID)
 				if name ~= nil and name == useName then used = true end
 			end
 			if used then ns.noteSoulstone() end
+		end
+		if alert.def.weave and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
+			state.lastWeaveSwing = GetTime and GetTime() or 0
 		end
 		if alert.def.kind == "missing" and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
 			alert.castAt = GetTime and GetTime() or 0
@@ -2971,6 +3013,9 @@ end
 -- (findet nur Zauber aus dem eigenen Zauberbuch) und über die Zauber-IDs. Gibt
 -- es keine der Funktionen, gilt "ja".
 local function spellKnown(alert)
+	-- "unlessKnown": Kann der Charakter den Zauber des anderen Alarms (und ist der eingeschaltet), schweigt dieser.
+	local rival = alert.def.unlessKnown and alerts[alert.def.unlessKnown]
+	if rival and rival ~= alert and rival.s.enabled and spellKnown(rival) then return false end
 	if not alert.def.requireKnown then return true end
 	if alert.known == nil then
 		local known, checked = false, false
@@ -2999,6 +3044,7 @@ local function spellKnown(alert)
 	end
 	return alert.known
 end
+ns.spellKnown = spellKnown
 
 -- Ist der Zauber des Alarms gerade wirkbar? false heißt: bekannt, aber das Mana
 -- reicht nicht. nil heißt: unbekannt oder vom Spiel nicht verraten. Das Spiel
@@ -4412,6 +4458,12 @@ function conditionMet(alert)
 	-- Nicht gegen Spieler: für Zauber, die sich im PvP nicht lohnen (Flammenschock)
 	if alert.s.noPlayer and targetIsPlayer(false) then return false end
 	if ready and alert.s.needRange and spellInRange(alert) == false then return false end
+	-- Reinlaufen beim Nahkampf-Weave des Jägers: nur solange das Ziel außer Nahkampfreichweite ist, und erst
+	-- wieder, wenn seit dem letzten Raptorstoß ein Automatischer Schuss fiel (so läuft die Liste der Sim).
+	if ready and alert.def.weave then
+		if spellInRange(alert) ~= false then return false end
+		if state.lastAutoShot and state.lastWeaveSwing and state.lastAutoShot < state.lastWeaveSwing then return false end
+	end
 	-- Angriffsreichweite: ohne Ziel oder außer Reichweite des weitesten Schadenszaubers unsichtbar
 	if alert.s.needReach and ns.inReach() == false then return false end
 	if ready and alert.s.needEnemies then
@@ -4435,6 +4487,8 @@ function conditionMet(alert)
 	end
 	return true
 end
+
+ns.conditionMet = function(alert) return conditionMet(alert) end
 
 -- Alarme, die das Addon selbst ein- und ausschaltet: Nur bei ihnen kennt es den
 -- Moment des Erscheinens und kann die Anzeige nach einer Zeit beenden.
@@ -5113,6 +5167,22 @@ local function upgradeSettings(def, stored)
 	end
 	-- Die Vorlaufzeit stand anfangs auf einer halben Sekunde; gewünscht ist eine ganze.
 	if stored.leadRevision == nil and stored.lead == 0.5 then stored.lead = def.defaults.lead end
+	-- Seit 0.8 zählen Pein und Verdammnis nicht mehr als Fluch, sondern beim Alarm "wlk_bane".
+	if def.key == "wlk_curse" and stored.baneRevision == nil and type(stored.spellIDs) == "table" then
+		for _, id in ipairs({ 980, 1014, 6217, 11711, 11712, 11713, 603 }) do stored.spellIDs[id] = nil end
+		stored.baneRevision = 1
+	end
+	-- Seit 0.8 folgt die Rangfolge den Prioritätslisten der Sim (ns.ROTATION_ORDER).
+	-- Wer sie nie geändert hat, bekommt einmalig die neue.
+	if def.defaults.orderRevision and stored.orderRevision == nil then
+		if (stored.behind or "") == (def.oldBehind or "") then stored.behind = def.defaults.behind end
+		stored.orderRevision = def.defaults.orderRevision
+	end
+	-- Seit 0.8 gilt der Wasserschild-Alarm in jeder Spezialisierung (vorher nur für Heiler).
+	if def.key == "watershield" and stored.shieldSpecRevision == nil then
+		if stored.specs == "restoration" then stored.specs = "" end
+		stored.shieldSpecRevision = 1
+	end
 end
 
 local function initSettings(def, stored)

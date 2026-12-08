@@ -14,7 +14,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 
 ## What it does
 
-- **Around 170 built-in alerts** for Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage,
+- **Around 190 built-in alerts** for Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage,
   Warlock and Druid, each tied to the talent trees it belongs to:
   - **Procs and openings**: Overpower, Revenge, Riposte, Counterattack, Maelstrom Weapon,
     Hot Streak, Fingers of Frost, Missile Barrage, Shadow Trance, Eclipse, Clearcasting ...

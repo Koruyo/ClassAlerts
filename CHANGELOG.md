@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.8.0
+The built-in alerts now follow the priority lists of the WoW Forever sim (wowsims.com/forever).
+- Order: among the "spell ready" alerts of a rotation only the next spell is visible. If a spell
+  further up in the sim's list is ready, the ones behind it stay hidden, for example Stormstrike
+  before Earth Shock before Fire Nova, or Overpower, Whirlwind, Mortal Strike, Execute,
+  Bloodthirst, Heroic Strike. Procs and stacks are drawn by the game and show on top as before.
+  An order you never changed moves to the sim's once; one you set yourself stays
+- Shaman: "Water Shield missing" now applies in every specialization as soon as you have learned
+  Water Shield, and the Lightning Shield alert stays silent for a character who has learned it.
+  With a mixed build the Water Shield alert no longer stays away
+- New alerts: Warrior: Sunder Armor up to five stacks, Recklessness, Shield Block (Protection),
+  Shield Wall at low health, Heroic Strike from 90 rage. Paladin: Holy Strike. Hunter: Raptor
+  Strike, Arcane Shot. Rogue: Garrote and Hemorrhage missing. Priest: Shadow Word: Death. Mage:
+  Arcane Blast stacks, Fire Vulnerability stacks from Scorch. Warlock: bane missing, Demonic
+  Brand missing. Druid: Rip (at five combo points) and Rake missing in Cat Form, Lacerate stacks,
+  Frenzied Regeneration at low health. They show the spell icon until they get their own graphics
+- Supplies: new warning "Raid consumables missing!" (off by default, like every supply). In a
+  raid group or raid it lists what the sim takes for your class and specialization and is not in
+  your bags: flask, food, elixirs, juju, Dragonbreath Chili and the like, potions, runes,
+  explosives. On the Supplies page a button opens the list; a click on an item decides whether it
+  counts. Oils and weapon stones stay with the weapon stone supply
+- Hunter: "Melee weave: walk in" (off by default). A hunter cannot shoot in melee range, so the
+  weave means walking in for a Raptor Strike and out again. The alert shows while Raptor Strike
+  is ready or about to be (two seconds of lead), the target is out of melee range, and an Auto
+  Shot went off since your last Raptor Strike
+- Warlock: a curse and a bane (Agony, Doom, Havoc) lie on a target at the same time, so "Curse
+  missing" no longer counts Agony and Doom; they belong to the new bane alert
+- Mage: the Heating Up alert counts the stacks and shows at three, when Pyroblast is instant.
+  Before, it showed with the first stack
+- Priest: Devouring Plague is an "is missing on the target" alert for Shadow instead of "ready"
+- Paladin: Consecration shows on a single target too
+- Thresholds as in the sim: Evocation from 10 % mana, Life Tap from 35 %, Innervate from 40 %
+- Off by default from now on, because no priority list contains them: Lightning Shield and
+  Clearcasting (Shaman), Victory Rush and Bloodthrill (Warrior), Counterattack and Rapid Killing
+  (Hunter), Riposte, Remorseless Attacks and Cutthroat (Rogue), Spirit Tap (Priest), Clearcasting
+  and Wit's End (Mage), Nature's Grace (Druid). Interrupts, buff reminders and the alerts of the
+  healing specializations, for which the sim has no lists, stay as they were. Settings you
+  already have keep their switches; "Reset" brings the new defaults
+
 ## 0.7.9
 - New on the Conditions tab: "Your specialization". It shows which specialization the addon
   reads from your talents (the tree with the most points) and lets you set it yourself. With a

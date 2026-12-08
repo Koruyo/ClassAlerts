@@ -7,7 +7,7 @@ needs your attention: a proc is up, a buff or debuff is missing, a spell is read
 runs low. You keep your eyes on the fight instead of on the action bars. It works for all nine
 classes of WoW Forever and grows out of ShamanAlerts.
 
-### Around 170 built-in alerts
+### Around 190 built-in alerts
 
 Each alert belongs to its class and to the talent trees it matters for, so you only see what
 fits your character.
@@ -176,7 +176,7 @@ neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Ein Proc ist 
 oder Debuff fehlt, ein Zauber ist bereit, ein Vorrat geht zur Neige.
 
 - `/cla` öffnet die Optionen, `/cla help` listet alle Befehle.
-- Rund 170 eingebaute Alarme für Krieger, Paladin, Jäger, Schurke, Priester, Schamane, Magier,
+- Rund 190 eingebaute Alarme für Krieger, Paladin, Jäger, Schurke, Priester, Schamane, Magier,
   Hexenmeister und Druide, je nach Talentbaum; dazu Rassenfähigkeiten und Buffs von anderen
   (Anregen, Seele der Macht, Segen des Schutzes, Segen der Freiheit).
 - Eigene Alarme für beliebige Buffs, Debuffs und Zauber.

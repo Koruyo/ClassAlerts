@@ -3697,6 +3697,7 @@ local function createFrame()
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
 		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
 		healthstone = L["Warns in dungeons, raids and battlegrounds while you carry no Healthstone."],
+		raid = L["Lists what the WoW Forever sim takes for your class and specialization and is not in your bags: flask, food, elixirs, juju and the like, potions, runes, explosives. It warns only in a raid group. The button below chooses which items count."],
 	}
 	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
 	local OIL_TIPS = {
@@ -3921,6 +3922,30 @@ local function createFrame()
 		atRefresh(self)
 	end
 	atSlider.visibleIf = function() return not chosenKind.missing end
+	-- Raid-Verbrauchsgüter: welche Gegenstände der Sim-Liste zählen. Ein Klick auf einen Eintrag schaltet ihn um.
+	local function raidItems() return S.RaidItems(viewClass()) end
+	local raidButton = tip(addButton(supply, "", 330, RX, -184, function(self)
+		pcall(skin.contextMenu, self, function(_, root)
+			for _, id in ipairs(raidItems()) do
+				root:CreateRadio(S.RaidName(id), function() return S.RaidWanted(id) end, function()
+					S.SetRaidWanted(id, not S.RaidWanted(id))
+					S.Update()
+					ns.RefreshOptions()
+				end)
+			end
+		end)
+	end), L["Opens the list of the sim's consumables for your class and specialization. A click on an item decides whether it counts."], L["Raid consumables"])
+	raidButton.Refresh = function(self)
+		local wanted, total = 0, 0
+		for _, id in ipairs(raidItems()) do
+			total = total + 1
+			if S.RaidWanted(id) then wanted = wanted + 1 end
+		end
+		self:SetText((L["Items: %d of %d count"]):format(wanted, total))
+	end
+	raidButton.visibleIf = function() return chosenKind.key == "raid" end
+	raidButton.raidChoice = true
+	widgets[#widgets + 1] = raidButton
 
 	local soundButton = tip(addButton(supply, "", 250, RX, -220, function(self)
 		local list = S.SoundChoices()
