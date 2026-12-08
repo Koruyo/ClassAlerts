@@ -1406,3 +1406,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "Непрозрачность, пока отступает"
 L["(invisible)"] = "(невидимо)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "Пока оповещение, стоящее выше в порядке, что-то показывает, это не скрывается, а показывается настолько бледным: вы уже видите, какое заклинание следующее. 0 скрывает его полностью. Значение действует для всех оповещений."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "Только вне досягаемости"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "Оповещение появляется, только пока цель слишком далеко для этого заклинания: момент подойти. Так работает вплетение ближнего боя у охотника: «Удар ящера» готов, но цель ещё не в радиусе ближнего боя."
+L["Only after an Auto Shot"] = "Только после автоматической стрельбы"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "Оповещение ждёт, пока после последнего применения этого заклинания не произойдёт автоматический выстрел. Для вплетения ближнего боя: выстрел, подход, удар, отход, и со следующим выстрелом оповещение возвращается."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Встроено: это оповещение молчит, пока вы изучили заклинание «%s» и то оповещение включено."
+L["Only a \"spell ready\" alert has a range."] = "Дальность есть только у оповещения «заклинание готово»."

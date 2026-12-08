@@ -1394,3 +1394,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "Opacité quand elle s'efface"
 L["(invisible)"] = "(invisible)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "Tant qu'une alerte placée plus haut dans l'ordre affiche quelque chose, celle-ci n'est pas masquée mais affichée aussi faiblement : vous voyez déjà quel sort vient ensuite. 0 la masque complètement. La valeur s'applique à toutes les alertes."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "Seulement hors de portée"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "L'alerte n'apparaît que tant que la cible est trop loin pour ce sort : le moment d'avancer. La mêlée alternée du chasseur s'en sert : Attaque du raptor est prête, mais la cible n'est pas encore à portée de mêlée."
+L["Only after an Auto Shot"] = "Seulement après un Tir automatique"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "L'alerte attend qu'un Tir automatique soit parti depuis la dernière utilisation de ce sort. Pour la mêlée alternée : tirer, avancer, frapper, reculer, et l'alerte revient au tir suivant."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Intégré : cette alerte reste silencieuse tant que vous avez appris le sort de « %s » et que cette alerte-là est activée."
+L["Only a \"spell ready\" alert has a range."] = "Seule une alerte « sort prêt » a une portée."

@@ -2675,8 +2675,27 @@ local function createFrame()
 		function() return cur().needRange end,
 		function(value)
 			cur().needRange = value
+			if value then cur().outOfRange = false end -- beides zugleich ginge nie auf
+			ns.RefreshOptions()
 			changed()
 		end, "ready"), L["The alert only appears if the target is close enough for this spell."]), CHECK)
+	left:add(tip(addCheck(rules, L["Only out of range"], 0, 0,
+		function() return cur().outOfRange == true end,
+		function(value)
+			cur().outOfRange = value
+			if value then cur().needRange = false end
+			ns.RefreshOptions()
+			changed()
+		end, "ready"), L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."]), CHECK)
+	-- Jäger: der Weave. Die Bedingung gibt es nur dort, wo es einen Automatischen Schuss gibt.
+	local shotCheck = tip(addCheck(rules, L["Only after an Auto Shot"], 0, 0,
+		function() return cur().afterShot == true end,
+		function(value)
+			cur().afterShot = value
+			changed()
+		end), L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."])
+	shotCheck.visibleIf = function() return selected.def.kind == "ready" and viewClass() == "HUNTER" end
+	left:add(shotCheck, CHECK)
 	left:add(tip(addCheck(rules, L["Only with a target in attack range"], 0, 0,
 		function() return cur().needReach end,
 		function(value)
@@ -2959,6 +2978,14 @@ local function createFrame()
 		L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."])
 	behindSlider.visibleIf = behindText.visibleIf
 	right:add(behindSlider, SLIDER, 4, RISE)
+	-- Regeln, die fest zum Alarm gehören und sich sonst nirgends zeigen
+	local fixedText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
+	fixedText.visibleIf = function() return selected.def.unlessKnown ~= nil and ns.alertTitle and ns.alertTitle(selected.def.unlessKnown) ~= nil end
+	fixedText.Refresh = function(self)
+		self:SetText((L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."]):format(ns.alertTitle(selected.def.unlessKnown) or "?"))
+	end
+	widgets[#widgets + 1] = fixedText
+	right:add(fixedText, 44, 0, 6)
 
 	-- Rechts unten: ein eigener Alarm gilt für die Klasse, für die er angelegt wurde
 	right:section(L["Class and specialization"])

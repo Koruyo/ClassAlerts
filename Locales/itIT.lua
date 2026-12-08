@@ -1397,3 +1397,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "Opacità mentre si fa da parte"
 L["(invisible)"] = "(invisibile)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "Finché un avviso più in alto nell'ordine mostra qualcosa, questo non viene nascosto ma mostrato così tenue: vedi già quale incantesimo viene dopo. 0 lo nasconde del tutto. Il valore vale per tutti gli avvisi."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "Solo fuori portata"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "L'avviso appare solo finché il bersaglio è troppo lontano per questo incantesimo: il momento di avvicinarsi. L'alternanza in mischia del cacciatore lo usa: Assalto del Raptor è pronto, ma il bersaglio non è ancora a portata di mischia."
+L["Only after an Auto Shot"] = "Solo dopo un Tiro Automatico"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "L'avviso aspetta che sia partito un Tiro Automatico dall'ultima volta che hai usato questo incantesimo. Per l'alternanza in mischia: tirare, avvicinarsi, colpire, allontanarsi, e l'avviso torna con il tiro successivo."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Incorporato: questo avviso tace finché hai imparato l'incantesimo di «%s» e quell'avviso è attivo."
+L["Only a \"spell ready\" alert has a range."] = "Solo un avviso «incantesimo pronto» ha una portata."

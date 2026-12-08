@@ -1407,3 +1407,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "물러나 있는 동안의 불투명도"
 L["(invisible)"] = "(보이지 않음)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "순서에서 더 앞선 경보가 표시되는 동안 이 경보는 숨겨지지 않고 이만큼 흐리게 표시됩니다. 다음에 쓸 주문을 미리 볼 수 있습니다. 0이면 완전히 숨깁니다. 이 값은 모든 경보에 적용됩니다."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "사거리 밖에서만"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "대상이 이 주문에 너무 멀리 있는 동안에만 경보가 나타납니다: 다가갈 순간입니다. 사냥꾼의 근접 위브가 이를 씁니다: 랩터의 일격은 준비됐지만 대상이 아직 근접 거리에 없습니다."
+L["Only after an Auto Shot"] = "자동 사격 후에만"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "이 주문을 마지막으로 쓴 뒤 자동 사격이 나갈 때까지 경보가 기다립니다. 근접 위브: 쏘고, 다가가고, 치고, 물러나면 다음 사격과 함께 경보가 돌아옵니다."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "내장 규칙: \"%s\"의 주문을 배웠고 그 경보가 켜져 있는 동안 이 경보는 조용합니다."
+L["Only a \"spell ready\" alert has a range."] = "\"주문 준비\" 경보에만 사거리가 있습니다."

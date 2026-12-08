@@ -1504,6 +1504,8 @@ local CUSTOM_DEFAULTS = {
 	needAggro = false,
 	needTarget = true, -- nur bei "Zauber bereit": angreifbares Ziel nötig
 	needRange = false, -- nur bei "Zauber bereit": Ziel muss in Reichweite sein
+	outOfRange = false, -- nur bei "Zauber bereit": Ziel muss außer Reichweite des Zaubers sein (Zeit zum Reinlaufen)
+	afterShot = false, -- nur bei "Zauber bereit", Jäger: erst wieder, wenn seit dem letzten Wirken ein Automatischer Schuss fiel
 	reachDim = false, -- je weiter das Ziel weg ist, desto blasser zeigen (siehe ns.reachBand)
 	needReach = false, -- nur mit einem angreifbaren Ziel in Reichweite des weitesten Schadenszaubers (meist Blitzschlag)
 	totemHint = false, -- nur bei "Zauber bereit": ohne Feuertotem das Bild eines Feuertotems zeigen
@@ -2389,8 +2391,10 @@ local function noteCast(spellID)
 			end
 			if used then ns.noteSoulstone() end
 		end
-		if alert.def.weave and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
-			state.lastWeaveSwing = GetTime and GetTime() or 0
+		-- "Erst nach einem Automatischen Schuss": merken, wann der Zauber des Alarms zuletzt gewirkt wurde
+		-- (bei jedem "Zauber bereit"-Alarm, damit die Bedingung gleich stimmt, wenn man sie einschaltet)
+		if alert.def.kind == "ready" and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
+			alert.usedAt = GetTime and GetTime() or 0
 		end
 		if alert.def.kind == "missing" and (alert.s.spellIDs[spellID] or (name and auraNames(alert)[name])) then
 			alert.castAt = GetTime and GetTime() or 0
@@ -3084,6 +3088,11 @@ local function spellKnown(alert)
 	return alert.known
 end
 ns.spellKnown = spellKnown
+-- Titel eines Alarms nach seinem Schlüssel (für Hinweise im Optionsfenster), nil, wenn es ihn hier nicht gibt
+function ns.alertTitle(key)
+	local alert = alerts[key]
+	return alert and alert.def.title or nil
+end
 
 -- Ist der Zauber des Alarms gerade wirkbar? false heißt: bekannt, aber das Mana
 -- reicht nicht. nil heißt: unbekannt oder vom Spiel nicht verraten. Das Spiel
@@ -4588,12 +4597,12 @@ function conditionMet(alert)
 	-- Nicht gegen Spieler: für Zauber, die sich im PvP nicht lohnen (Flammenschock)
 	if alert.s.noPlayer and targetIsPlayer(false) then return false end
 	if ready and alert.s.needRange and spellInRange(alert) == false then return false end
-	-- Reinlaufen beim Nahkampf-Weave des Jägers: nur solange das Ziel außer Nahkampfreichweite ist, und erst
-	-- wieder, wenn seit dem letzten Raptorstoß ein Automatischer Schuss fiel (so läuft die Liste der Sim).
-	if ready and alert.def.weave then
-		if spellInRange(alert) ~= false then return false end
-		if state.lastAutoShot and state.lastWeaveSwing and state.lastAutoShot < state.lastWeaveSwing then return false end
-	end
+	-- Nur außer Reichweite des Zaubers: die Zeit zum Reinlaufen, etwa beim Nahkampf-Weave des Jägers.
+	-- Verrät das Spiel die Reichweite nicht, bleibt der Alarm still.
+	if ready and alert.s.outOfRange and spellInRange(alert) ~= false then return false end
+	-- Erst nach einem Automatischen Schuss: Seit der Zauber zuletzt gewirkt wurde, muss ein Schuss gefallen
+	-- sein (so läuft der Weave in der Liste der Sim: schießen, rein, zuschlagen, raus).
+	if ready and alert.s.afterShot and state.lastAutoShot and alert.usedAt and state.lastAutoShot < alert.usedAt then return false end
 	-- Angriffsreichweite: ohne Ziel oder außer Reichweite des weitesten Schadenszaubers unsichtbar
 	if alert.s.needReach and ns.inReach() == false then return false end
 	if ready and alert.s.needEnemies then
@@ -5751,7 +5760,18 @@ local FIELDS = {
 		return true
 	end,
 	needtarget = booleanField("needTarget"),
-	needrange = booleanField("needRange"),
+	needrange = function(alert, text)
+		alert.s.needRange = toBoolean(text, alert.s.needRange)
+		if alert.s.needRange then alert.s.outOfRange = false end -- beides zugleich ginge nie auf
+		return true
+	end,
+	outofrange = function(alert, text)
+		if alert.def.kind ~= "ready" then return false, L["Only a \"spell ready\" alert has a range."] end
+		alert.s.outOfRange = toBoolean(text, alert.s.outOfRange)
+		if alert.s.outOfRange then alert.s.needRange = false end
+		return true
+	end,
+	aftershot = booleanField("afterShot"),
 	reachdim = booleanField("reachDim"),
 	needreach = booleanField("needReach"),
 	totemhint = function(alert, text)

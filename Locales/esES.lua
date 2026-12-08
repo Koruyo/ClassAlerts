@@ -1400,3 +1400,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "Opacidad mientras se retira"
 L["(invisible)"] = "(invisible)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "Mientras una alerta situada más arriba en el orden muestre algo, esta no se oculta, sino que se muestra así de tenue: ya ves qué hechizo viene después. 0 la oculta por completo. El valor se aplica a todas las alertas."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "Solo fuera de alcance"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "La alerta solo aparece mientras el objetivo está demasiado lejos para este hechizo: el momento de acercarse. La alternancia cuerpo a cuerpo del cazador lo usa: Golpe de raptor está listo, pero el objetivo aún no está a distancia de cuerpo a cuerpo."
+L["Only after an Auto Shot"] = "Solo tras un Disparo automático"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "La alerta espera hasta que haya salido un Disparo automático desde la última vez que usaste este hechizo. Para la alternancia cuerpo a cuerpo: disparar, acercarse, golpear, alejarse, y la alerta vuelve con el siguiente disparo."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Integrado: esta alerta calla mientras hayas aprendido el hechizo de «%s» y esa alerta esté activada."
+L["Only a \"spell ready\" alert has a range."] = "Solo una alerta de «hechizo listo» tiene alcance."

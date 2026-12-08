@@ -107,7 +107,7 @@ local function baseDefaults(o, slotKey)
 		spellIDs = idSet(o.ids),
 	}
 	-- Bedingungen, die nur einzelne Alarme mitbringen: Wut, eigenes Leben, Combopunkte, Gestalt
-	for _, field in ipairs({ "minRage", "maxOwnHealth", "minCombo", "form" }) do
+	for _, field in ipairs({ "minRage", "maxOwnHealth", "minCombo", "form", "outOfRange", "afterShot" }) do
 		if o[field] ~= nil then d[field] = o[field] end
 	end
 	return d
@@ -359,9 +359,9 @@ ready("HUNTER", "hun_intimidation", { ids = { 19577 }, names = { "Intimidation",
 ready("HUNTER", "hun_scattershot", { ids = { 19503 }, names = { "Scatter Shot", "Streuschuss" }, cd = true, range = true, off = true, slot = "lowRight", sound = "arrow_shot.ogg" })
 ready("HUNTER", "hun_raptorstrike", { ids = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, names = { "Raptor Strike", "Raptorstoß" }, range = true, slot = "left", sound = "beast_growl.ogg" })
 -- Nahkampf-Weave: Im Nahkampf kann der Jäger nicht schießen. Der Alarm sagt, wann es sich lohnt reinzulaufen:
--- Raptorstoß ist (gleich) bereit, das Ziel steht außer Nahkampfreichweite, und seit dem letzten Raptorstoß fiel ein Schuss.
-local weave = ready("HUNTER", "hun_weave", { ids = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, names = { "Raptor Strike", "Raptorstoß" }, title = L["Melee weave: walk in"], off = true, combat = true, slot = "above", sound = "boot_kick.ogg" })
-weave.weave = true
+-- Raptorstoß ist (gleich) bereit, das Ziel steht außer Nahkampfreichweite ("outOfRange"), und seit dem letzten
+-- Raptorstoß fiel ein Schuss ("afterShot"). Beides sind gewöhnliche Bedingungen und stehen im Bedingungen-Reiter.
+local weave = ready("HUNTER", "hun_weave", { ids = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, names = { "Raptor Strike", "Raptorstoß" }, title = L["Melee weave: walk in"], off = true, combat = true, outOfRange = true, afterShot = true, slot = "above", sound = "boot_kick.ogg" })
 weave.defaults.lead = 2 -- der Weg zum Ziel braucht Zeit
 ready("HUNTER", "hun_arcaneshot", { ids = { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287 }, names = { "Arcane Shot", "Arkaner Schuss" }, range = true, off = true, slot = "below", sound = "arrow_shot.ogg" })
 

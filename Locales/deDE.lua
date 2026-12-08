@@ -1397,3 +1397,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "Deckkraft, solange er zurücktritt"
 L["(invisible)"] = "(unsichtbar)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "Solange ein Alarm weiter vorn in der Rangfolge etwas zeigt, wird dieser nicht ausgeblendet, sondern so blass gezeigt. So siehst du schon, welcher Zauber als Nächstes kommt. 0 blendet ihn ganz aus. Der Wert gilt für alle Alarme."
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "Nur außer Reichweite"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "Der Alarm erscheint nur, solange das Ziel für diesen Zauber zu weit weg ist: der Moment zum Reinlaufen. Der Nahkampf-Weave des Jägers nutzt das: Raptorstoß ist bereit, aber das Ziel steht noch nicht in Nahkampfreichweite."
+L["Only after an Auto Shot"] = "Erst nach einem Automatischen Schuss"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "Der Alarm wartet, bis seit dem letzten Wirken dieses Zaubers ein Automatischer Schuss gefallen ist. Für den Nahkampf-Weave: schießen, reinlaufen, zuschlagen, rauslaufen, und mit dem nächsten Schuss ist der Alarm wieder da."
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "Fest eingebaut: Dieser Alarm schweigt, solange du den Zauber von „%s“ gelernt hast und jener Alarm eingeschaltet ist."
+L["Only a \"spell ready\" alert has a range."] = "Nur ein „Zauber bereit“-Alarm hat eine Reichweite."

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.4
+- The rules of the hunter's "Melee weave: walk in" are ordinary conditions now and show on the
+  Conditions tab: "Only out of range" (the target is too far away for the spell, the moment to
+  walk in) and "Only after an Auto Shot" (an Auto Shot went off since you last used the spell).
+  Both can be switched off or used on other "spell ready" alerts; "Only out of range" exists for
+  every class
+- The Conditions tab tells a rule that is built into an alert: the Lightning Shield alert stays
+  silent while you have learned Water Shield
+
 ## 0.8.3
 - Order: an alert already fades while the alert in front of it is in its lead time, the second
   before its spell is ready and its graphic already shows. Until now it only faded once that

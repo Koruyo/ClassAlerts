@@ -1411,3 +1411,11 @@ L["Order: while one of these alerts shows something, this one steps back: "] = "
 L["Opacity while it steps back"] = "退後時的不透明度"
 L["(invisible)"] = "(不可見)"
 L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."] = "只要順序中更靠前的提醒在顯示，這個提醒不會隱藏，而是以這樣的淡度顯示：你已經能看到下一個法術是什麼。0 表示完全隱藏。該數值對所有提醒生效。"
+
+-- 0.8.4: conditions of the melee weave
+L["Only out of range"] = "僅在距離之外"
+L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."] = "只有目標離得太遠、無法施放該法術時才顯示提醒：這是靠近的時機。獵人的近戰穿插用到它：猛禽一擊已就緒，但目標還不在近戰範圍內。"
+L["Only after an Auto Shot"] = "僅在自動射擊之後"
+L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."] = "提醒會等到你上次使用該法術之後出現一次自動射擊。近戰穿插：射擊、靠近、攻擊、退開，下一次射擊時提醒再次出現。"
+L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."] = "內建規則：只要你學會了「%s」的法術且那個提醒已開啟，這個提醒就保持沉默。"
+L["Only a \"spell ready\" alert has a range."] = "只有「法術就緒」提醒才有距離。"
