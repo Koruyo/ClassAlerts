@@ -1415,3 +1415,23 @@ L["Also while the spell is on cooldown"] = "Anche mentre l'incantesimo è in rec
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "L'avviso non aspetta il proprio incantesimo. Dipende allora solo dalle altre condizioni; l'incantesimo fornisce comunque portata e immagine. L'alternanza in mischia lo usa: ti avvicini per l'incantesimo di mischia che è pronto."
 L["Only while none of these spells is ready: "] = "Solo finché nessuno di questi incantesimi è pronto: "
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Non c'è alcun avviso «incantesimo pronto» «%s». Inserisci chiavi come hun_aimedshot,hun_arcaneshot, oppure none."
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "Il bersaglio ha al massimo"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "Sopra questa soglia di salute del bersaglio l'avviso resta invisibile: per incantesimi da fine combattimento. Insieme ad «almeno» forma un intervallo. In combattimento il gioco applica una sola soglia di questo tipo per avviso: rabbia, energia, punti combo o mana hanno la precedenza."
+L["Enemies at most"] = "Nemici al massimo"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "L'avviso si mostra solo finché ci sono al massimo così tanti nemici nel raggio impostato nella scheda Condizioni: 1 significa un bersaglio singolo. Per incantesimi che valgono solo contro un nemico. Le barre dei nomi nemiche devono essere attive."
+L["In combat for at least"] = "In combattimento da almeno"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "L'avviso si mostra solo quando il combattimento dura da così tanti secondi: per i tempi di recupero che non si lanciano al primo colpo."
+L["Steps back behind"] = "Si fa da parte dietro"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "Finché uno degli avvisi scelti mostra qualcosa, questo si fa da parte: sbiadisce o scompare, vedi il cursore sotto. Così nasce una priorità, ad esempio Assalto della Tempesta prima di Folgore della Terra. Si possono scegliere solo gli avvisi gestiti dall'addon stesso."
+L["Only while not ready"] = "Solo finché non è pronto"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "L'avviso si mostra solo finché nessuno degli incantesimi scelti è pronto e utilizzabile: prima quelli, poi questo. L'alternanza in mischia del cacciatore lo usa: avvicinarsi solo quando Tiro Mirato e Tiro Arcano sono in recupero."
+L["Only while ready"] = "Solo finché è pronto"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "L'avviso si mostra solo finché tutti gli incantesimi scelti sono pronti: per un incantesimo che si usa solo insieme a un altro, come Favore Divino subito prima di Folgore Sacra."
+L["%d alerts"] = "%d avvisi"
+L["(nothing chosen)"] = "(niente scelto)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "Rotazione"
+L["Other spells and the fight"] = "Altri incantesimi e il combattimento"

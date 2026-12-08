@@ -814,7 +814,8 @@ local ALERT_DEFS = {
 			needAggro = false,
 			needTarget = true, -- nur mit einem angreifbaren Ziel
 			needRange = true,
-			needEnemies = true, minEnemies = 4, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
+			simRevision = 1, -- seit 0.8.6 wie in der Sim: auch auf ein einzelnes Ziel (dort als letzter Zauber der Liste)
+			needEnemies = false, minEnemies = 4, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
 			needFireTotem = true, -- nur solange ein Feuertotem steht
 			totemHint = true, -- ohne Feuertotem statt der Grafik das Bild eines Feuertotems zeigen: erst stellen, dann Feuernova
 			needCasting = false, -- nur solange das Ziel etwas Unterbrechbares zaubert
@@ -1111,7 +1112,8 @@ local ALERT_DEFS = {
 		defaultIcon = "Interface\\Icons\\Spell_Frost_SummonWaterElemental",
 		defaults = {
 			enabled = true,
-			specs = "restoration",
+			specs = "elemental,restoration", -- seit 0.8.6 auch als Elementar, wie in der Sim
+			simRevision = 1,
 			threshold = 1,
 			-- Lange Abklingzeit, lohnt sich erst bei wenig Mana: deshalb die Mana-Schwelle.
 			size = 140, x = 0, y = 0, alpha = 1,
@@ -1135,7 +1137,7 @@ local ALERT_DEFS = {
 			needCasting = false, -- nur solange das Ziel etwas Unterbrechbares zaubert
 			yieldTo = "",
 			lead = 1, leadRevision = 1, -- so viele Sekunden vor "bereit" schon anzeigen
-			maxMana = 40, -- nur zeigen, solange das eigene Mana höchstens so viel Prozent hat (0 = immer)
+			maxMana = 50, -- nur zeigen, solange das eigene Mana höchstens so viel Prozent hat (0 = immer)
 			minHealth = 0,
 			auraName = L["Mana Tide Totem"],
 			spellIDs = { [16190] = true, [17354] = true, [17359] = true, [1325256] = true },
@@ -1513,6 +1515,10 @@ local CUSTOM_DEFAULTS = {
 	needReach = false, -- nur mit einem angreifbaren Ziel in Reichweite des weitesten Schadenszaubers (meist Blitzschlag)
 	totemHint = false, -- nur bei "Zauber bereit": ohne Feuertotem das Bild eines Feuertotems zeigen
 	needEnemies = false, minEnemies = 3, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
+	maxEnemies = 0, -- nur bei "Zauber bereit": nur bei höchstens so vielen Gegnern im Umkreis (0 = egal; 1 = nur ein Ziel)
+	whileReady = "", -- nur bei "Zauber bereit": nur solange die Zauber dieser Alarme bereit sind (Schlüssel durch Komma getrennt)
+	maxHealth = 0, -- nur zeigen, solange das Ziel höchstens so viel Prozent Leben hat (0 = immer)
+	combatDelay = 0, -- erst so viele Sekunden nach Kampfbeginn zeigen (0 = sofort)
 	needFireTotem = false, -- nur solange ein Feuertotem steht
 	needCasting = false, -- nur solange das Ziel etwas Unterbrechbares zaubert
 	castFirst = false, -- nur bei "Zauber bereit": Vorrang an seiner Stelle, solange das Ziel etwas Unterbrechbares zaubert
@@ -3097,6 +3103,9 @@ function ns.alertTitle(key)
 	return alert and alert.def.title or nil
 end
 -- Name des Zaubers eines Alarms nach seinem Schlüssel, sonst sein Titel
+function ns.canLead(alert)
+	return alert.def.kind == "missing" or PLAIN_KINDS[alert.def.kind] == true
+end
 function ns.alertSpellName(key)
 	local alert = alerts[key]
 	return alert and (alert.def.noteName or alert.def.title) or nil
@@ -3468,20 +3477,32 @@ end
 -- Leben des Ziels: Die Prozentzahl ist im Kampf geheim. Erlaubt ist aber, sie
 -- vom Spiel über eine Stufenkurve in eine Deckkraft umrechnen zu lassen (0
 -- unter der Schwelle, 1 darüber) und diese direkt an den Rahmen zu geben.
+-- Die Lebens-Schwellen des Ziels ("mindestens" und "höchstens") gelten für Alarme auf das Ziel und für
+-- "Zauber bereit"-Alarme, die ein Ziel brauchen (etwa: nicht mehr in der Hinrichten-Phase).
+function ns.targetHealthBounds(alert)
+	local onTarget = alert.def.unit == "target" or (alert.def.kind == "ready" and alert.s.needTarget ~= false)
+	if not onTarget then return 0, 0 end
+	local low, high = alert.s.minHealth or 0, alert.s.maxHealth or 0
+	if high >= 100 then high = 0 end
+	return low, high
+end
 local function healthCurve(alert)
-	local threshold = alert.s.minHealth
-	if alert.def.unit ~= "target" or threshold <= 0 then return nil end
+	local low, high = ns.targetHealthBounds(alert)
+	if low <= 0 and high <= 0 then return nil end
 	if not (UnitHealthPercent and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType) then return nil end
-	if alert.healthCurve == nil or alert.healthCurveAt ~= threshold then
+	local key = low .. ":" .. high
+	if alert.healthCurve == nil or alert.healthCurveAt ~= key then
 		local ok, curve = pcall(function()
 			local created = C_CurveUtil.CreateCurve()
 			created:SetType(Enum.LuaCurveType.Step)
-			created:AddPoint(0, 0)
-			created:AddPoint(threshold / 100, 1)
+			created:AddPoint(0, low > 0 and 0 or 1)
+			if low > 0 then created:AddPoint(low / 100, 1) end
+			-- "höchstens 20 %": von knapp über 20 % an unsichtbar
+			if high > 0 then created:AddPoint((math.max(high, low) + 1) / 100, 0) end
 			return created
 		end)
 		alert.healthCurve = ok and curve or false
-		alert.healthCurveAt = threshold
+		alert.healthCurveAt = key
 	end
 	return alert.healthCurve or nil
 end
@@ -4584,6 +4605,29 @@ function ns.othersAvailable(alert)
 	return false
 end
 
+-- "Nur solange diese Zauber bereit sind": Klingt einer der Zauber der genannten Alarme gerade ab?
+-- Ein unbekannter Zauber zählt nicht.
+function ns.othersCooling(alert)
+	local list = alert.s.whileReady
+	if type(list) ~= "string" or list == "" then return false end
+	for key in list:gmatch("[^,%s]+") do
+		local other = alerts[key]
+		if other and other ~= alert and spellReady(other) == false then return true, other end
+	end
+	return false
+end
+
+-- Seit wann läuft der Kampf? Für "erst nach so vielen Sekunden im Kampf".
+do
+	local watcher = CreateFrame("Frame")
+	watcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+	watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+	function ns.noteCombat(started)
+		state.combatSince = started and (GetTime and GetTime() or 0) or nil
+	end
+	watcher:SetScript("OnEvent", function(_, event) ns.noteCombat(event == "PLAYER_REGEN_DISABLED") end)
+end
+
 function conditionMet(alert)
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
@@ -4630,6 +4674,19 @@ function conditionMet(alert)
 	end
 	-- Nur solange die Zauber anderer Alarme abklingen (beim Weave: erst die Schüsse, dann reinlaufen)
 	if ready and (alert.s.whileCooling or "") ~= "" and ns.othersAvailable(alert) then return false end
+	-- Nur solange die Zauber anderer Alarme bereit sind (Göttliche Gunst erst, wenn der Heilige Schock bereit ist)
+	if ready and (alert.s.whileReady or "") ~= "" and ns.othersCooling(alert) then return false end
+	-- Höchstens so viele Gegner im Umkreis: für Zauber, die sich nur auf ein einzelnes Ziel lohnen.
+	-- Verrät das Spiel die Zahl nicht, gilt die Bedingung nicht.
+	if ready and (alert.s.maxEnemies or 0) > 0 then
+		local enemies = nearbyEnemies(alert.s.enemyRange)
+		if enemies ~= nil and enemies > alert.s.maxEnemies then return false end
+	end
+	-- Erst einige Sekunden nach Kampfbeginn (Abklingzeiten nicht in den ersten Sekunden zünden)
+	if (alert.s.combatDelay or 0) > 0 and combat and state.combatSince
+		and (GetTime and GetTime() or 0) - state.combatSince < alert.s.combatDelay then
+		return false
+	end
 	-- Angriffsreichweite: ohne Ziel oder außer Reichweite des weitesten Schadenszaubers unsichtbar
 	if alert.s.needReach and ns.inReach() == false then return false end
 	if ready and alert.s.needEnemies then
@@ -5359,6 +5416,17 @@ local function upgradeSettings(def, stored)
 		for _, id in ipairs({ 980, 1014, 6217, 11711, 11712, 11713, 603 }) do stored.spellIDs[id] = nil end
 		stored.baneRevision = 1
 	end
+	-- 0.8.6 trug Bedingungen aus den Listen der Sim nach (ns.TUNED_086 nennt die Werte davor).
+	local tuned = ns.TUNED_086 and ns.TUNED_086[def.key]
+	if tuned and stored.tuneRevision == nil then
+		for field, old in pairs(tuned) do
+			if stored[field] == nil or stored[field] == old then
+				stored[field] = def.defaults[field]
+				if field == "needEnemies" then stored.minEnemies = def.defaults.minEnemies end
+			end
+		end
+		stored.tuneRevision = 1
+	end
 	-- Bis 0.8.4 hing der Weave-Alarm am Raptorstoß und am Schuss seit dem letzten Raptorstoß. Seit 0.8.5 folgt
 	-- er dem "Normal Weave" der Sim; die neuen Bedingungen bringt initSettings mit, die alte fällt hier weg.
 	if def.key == "hun_weave" and stored.weaveRevision == nil then
@@ -5381,6 +5449,16 @@ local function upgradeSettings(def, stored)
 		local was = def.behindHistory and def.behindHistory[tonumber(stored.orderRevision) or 0] or ""
 		if (stored.behind or "") == was then stored.behind = def.defaults.behind end
 		stored.orderRevision = def.defaults.orderRevision
+	end
+	-- Seit 0.8.6 wie in der Sim: Feuernova auch auf ein Ziel, Manaflut auch als Elementar und ab 50 % Mana.
+	if def.key == "firenova" and stored.simRevision == nil then
+		if stored.needEnemies == true then stored.needEnemies = false end
+		stored.simRevision = 1
+	end
+	if def.key == "manatide" and stored.simRevision == nil then
+		if stored.specs == "restoration" then stored.specs = def.defaults.specs end
+		if stored.maxMana == 40 then stored.maxMana = def.defaults.maxMana end
+		stored.simRevision = 1
 	end
 	-- Seit 0.8 gilt der Wasserschild-Alarm in jeder Spezialisierung (vorher nur für Heiler).
 	if def.key == "watershield" and stored.shieldSpecRevision == nil then
@@ -5639,7 +5717,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 	elseif event == "UNIT_HEALTH" then
 		-- häufiges Ereignis: nur die Lebens-Schwelle nachführen
 		for _, alert in ipairs(alerts) do
-			if alert.def.unit == "target" and alert.s.minHealth > 0 then applyHealthGate(alert) end
+			if (alert.s.minHealth or 0) > 0 or (alert.s.maxHealth or 0) > 0 then applyHealthGate(alert) end
 			applyLowGate(alert)
 			if (alert.s.maxOwnHealth or 0) > 0 or (alert.s.minOwnHealth or 0) > 0 then updateAlert(alert) end
 		end
@@ -5810,6 +5888,39 @@ local FIELDS = {
 	end,
 	aftershot = booleanField("afterShot"),
 	ignorecooldown = booleanField("ignoreCooldown"),
+	maxenemies = function(alert, text)
+		local value = toNumber(text)
+		if not value or value < 0 or value > 10 then return false, (L["Please enter a number from %s to %s."]):format(0, 10) end
+		alert.s.maxEnemies = math.floor(value + 0.5)
+		return true
+	end,
+	maxhealth = function(alert, text)
+		local value = toNumber(text)
+		if not value or value < 0 or value > 95 then return false, (L["Please enter a number from %s to %s."]):format(0, 95) end
+		alert.s.maxHealth = math.floor(value + 0.5)
+		return true
+	end,
+	combatdelay = function(alert, text)
+		local value = toNumber(text)
+		if not value or value < 0 or value > 30 then return false, (L["Please enter a number from %s to %s."]):format(0, 30) end
+		alert.s.combatDelay = math.floor(value + 0.5)
+		return true
+	end,
+	whileready = function(alert, text)
+		local wanted = text:lower():gsub("%s+", "")
+		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
+			alert.s.whileReady = ""
+			return true
+		end
+		local keys = {}
+		for key in wanted:gmatch("[^,]+") do
+			local other = alerts[key]
+			if not other or other.def.kind ~= "ready" then return false, (L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."]):format(key) end
+			keys[#keys + 1] = key
+		end
+		alert.s.whileReady = table.concat(keys, ",")
+		return true
+	end,
 	shotwindow = function(alert, text)
 		local value = toNumber(text)
 		if not value or value < 0 or value > 5 then return false, (L["Please enter a number from %s to %s."]):format(0, 5) end

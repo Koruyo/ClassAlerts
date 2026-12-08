@@ -1429,3 +1429,23 @@ L["Also while the spell is on cooldown"] = "法術冷卻期間也顯示"
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "提醒不等待自己的法術。它只取決於其他條件；該法術仍提供距離和圖片。近戰穿插用到它：為任何已就緒的近戰法術靠近。"
 L["Only while none of these spells is ready: "] = "僅當這些法術都未就緒時："
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "沒有「法術就緒」提醒「%s」。請輸入類似 hun_aimedshot,hun_arcaneshot 的鍵，或 none。"
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "目標至多"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "目標生命高於該閾值時提醒不可見：用於戰鬥末段的法術。與「至少」一起構成一個範圍。戰鬥中每個提醒只套用一個此類閾值：怒氣、能量、連擊點或法力優先。"
+L["Enemies at most"] = "敵人至多"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "只有「條件」頁設定範圍內的敵人不超過該數量時才顯示提醒：1 表示單一目標。用於只值得對單一敵人使用的法術。需要開啟敵方名條。"
+L["In combat for at least"] = "進入戰鬥至少"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "戰鬥持續這麼多秒後才顯示提醒：用於不在第一下就開的冷卻技能。"
+L["Steps back behind"] = "在這些提醒之後退後"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "只要所選提醒之一在顯示，這個提醒就退後：變淡或消失，見下面的滑桿。這樣就形成優先順序，例如風暴打擊先於大地震擊。只能選擇由插件自己開關的提醒。"
+L["Only while not ready"] = "僅當這些未就緒"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "只有所選法術都未就緒或不可用時才顯示提醒：先用那些，再用這個。獵人的近戰穿插用到它：瞄準射擊和奧術射擊都在冷卻時才靠近。"
+L["Only while ready"] = "僅當這些已就緒"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "只有所選法術全部就緒時才顯示提醒：用於只和另一個法術一起使用的法術，例如神聖震擊之前的神恩術。"
+L["%d alerts"] = "%d 個提醒"
+L["(nothing chosen)"] = "(未選擇)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "循環"
+L["Other spells and the fight"] = "其他法術與戰鬥"

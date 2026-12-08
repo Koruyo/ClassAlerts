@@ -1396,6 +1396,7 @@ local TABS = {
 	{ key = "look", name = L["Graphics"] },
 	{ key = "layout", name = L["Layout"] },
 	{ key = "rules", name = L["Conditions"] },
+	{ key = "order", name = L["Rotation"] }, -- Rangfolge und Bedingungen an andere Zauber (seit 0.8.6)
 	{ key = "sound", name = L["Sound"] },
 	{ key = "aura", name = L["Spell & aura"] },
 }
@@ -2433,7 +2434,13 @@ local function createFrame()
 	local rules = tabFrames.rules
 	local left = newFlow(rules, 0, 356)
 	local right = newFlow(rules, 390, 356)
-	view.flows = { left, right }
+	-- Reiter "Rotation": was einen Alarm an andere Zauber bindet. Im Bedingungen-Reiter wäre dafür kein Platz mehr.
+	local rota = { tab = tabFrames.order }
+	rota.left = newFlow(rota.tab, 0, 356)
+	rota.right = newFlow(rota.tab, 390, 356)
+	rota.left:section(L["Priority"])
+	rota.right:section(L["Other spells and the fight"])
+	view.flows = { left, right, rota.left, rota.right }
 	local CHECK, SLIDER, RISE = 24, 46, 20 -- Zeilenhöhen; Regler tragen ihre Beschriftung darüber
 
 	-- Links oben: wann der Alarm überhaupt erscheint -----------------------------
@@ -2688,14 +2695,14 @@ local function createFrame()
 			changed()
 		end, "ready"), L["The alert only appears while the target is too far away for this spell: the moment to walk in. The hunter's melee weave uses it: Raptor Strike is ready, but the target is not in melee range yet."]), CHECK)
 	-- Jäger: der Weave. Die Bedingung gibt es nur dort, wo es einen Automatischen Schuss gibt.
-	local shotCheck = tip(addCheck(rules, L["Only after an Auto Shot"], 0, 0,
+	local shotCheck = tip(addCheck(rota.tab, L["Only after an Auto Shot"], 0, 0,
 		function() return cur().afterShot == true end,
 		function(value)
 			cur().afterShot = value
 			changed()
 		end), L["The alert waits until an Auto Shot went off since you last used this spell. For the melee weave: shoot, walk in, strike, walk out, and the alert returns with the next shot."])
 	shotCheck.visibleIf = function() return selected.def.kind == "ready" and viewClass() == "HUNTER" end
-	local windowSlider = tip(addSlider(rules, "ShotWindow", L["Only this long after an Auto Shot"], 0, 0, 0, 3, 0.5,
+	local windowSlider = tip(addSlider(rota.tab, "ShotWindow", L["Only this long after an Auto Shot"], 0, 0, 0, 3, 0.5,
 		function(value) return value == 0 and L["(off)"] or (("%.1f s"):format(value):gsub("%.", L["."])) end,
 		function() return cur().shotWindow or 0 end,
 		function(value)
@@ -2704,7 +2711,7 @@ local function createFrame()
 		end),
 		L["The alert only shows for this long after an Auto Shot went off. For the melee weave: right after a shot the walk into melee costs no shot. If the game does not report your Auto Shots, the condition does not apply."])
 	windowSlider.visibleIf = shotCheck.visibleIf
-	local anytimeCheck = tip(addCheck(rules, L["Also while the spell is on cooldown"], 0, 0,
+	local anytimeCheck = tip(addCheck(rota.tab, L["Also while the spell is on cooldown"], 0, 0,
 		function() return cur().ignoreCooldown == true end,
 		function(value)
 			cur().ignoreCooldown = value
@@ -2789,13 +2796,23 @@ local function createFrame()
 			return ns.SHOW_FOR_KINDS[selected.def.kind] == true
 	end
 	right:row({ paired.Lead, paired.ShowFor }, SLIDER, { 4, 190 }, RISE)
-	right:add(tip(addSlider(rules, "MinHealth", L["Target has at least"], 0, 0, 0, 90, 5,
+	local function targetHealthShown()
+		local def = selected.def
+		return def.kind ~= "stacks" and (def.unit == "target" or (def.kind == "ready" and cur().needTarget ~= false))
+	end
+	paired.MinTargetHealth = tip(addSlider(rules, "MinHealth", L["Target has at least"], 0, 0, 0, 90, 5,
 		function(value) return value == 0 and L["(off)"] or (L["%d %% health"]):format(value) end,
-		function() return cur().minHealth end,
+		function() return cur().minHealth or 0 end,
 		function(value) cur().minHealth = value end),
-		L["Below this health threshold of the target the alert stays invisible, because the spell is no longer worth it then."]), SLIDER, 4, RISE).visibleIf = function()
-			return selected.def.unit == "target" and selected.def.kind ~= "stacks"
-		end
+		L["Below this health threshold of the target the alert stays invisible, because the spell is no longer worth it then."])
+	paired.MinTargetHealth.visibleIf = targetHealthShown
+	paired.MaxTargetHealth = tip(addSlider(rules, "MaxTargetHealth", L["Target has at most"], 0, 0, 0, 95, 5,
+		function(value) return value == 0 and L["(off)"] or (L["%d %% health"]):format(value) end,
+		function() return cur().maxHealth or 0 end,
+		function(value) cur().maxHealth = value end),
+		L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."])
+	paired.MaxTargetHealth.visibleIf = targetHealthShown
+	right:row({ paired.MinTargetHealth, paired.MaxTargetHealth }, SLIDER, { 4, 190 }, RISE)
 	paired.MinMana = tip(addSlider(rules, "MinMana", L["Own mana at least"], 0, 0, 0, 95, 5,
 		function(value) return value == 0 and L["(off)"] or ("%d %%"):format(value) end,
 		function() return cur().minMana or 0 end,
@@ -2969,57 +2986,104 @@ local function createFrame()
 			cur().castFirst = value
 			changed()
 		end, "ready"), L["While your target casts something that can be interrupted and this spell is ready, this alert is shown, and the alerts it otherwise stands behind stay hidden."]), CHECK)
-	-- Rangfolge: nur zum Nachlesen, geändert wird sie mit /cla set <alarm> behind ...
-	local function behindNames()
-		local names = {}
-		for key in tostring(cur().behind or ""):gmatch("[^,%s]+") do
-			local other = ns.alerts[key]
-			if other then names[#names + 1] = other.def.title end
+	-- Andere Alarme für eine Bedingung wählen: Der Knopf öffnet eine Liste zum An- und Abwählen.
+	local function keyList(field)
+		local keys = {}
+		for key in tostring(cur()[field] or ""):gmatch("[^,%s]+") do keys[#keys + 1] = key end
+		return keys
+	end
+	local function addAlertPicker(field, label, body, allowed)
+		local function toggle(wanted)
+			local keys, found = {}, false
+			for _, key in ipairs(keyList(field)) do
+				if key == wanted then found = true else keys[#keys + 1] = key end
+			end
+			if not found then keys[#keys + 1] = wanted end
+			cur()[field] = table.concat(keys, ",")
+			ns.RefreshOptions()
+			changed()
 		end
-		return names
+		local button = tip(addButton(rota.tab, "", 350, 0, 0, function(self)
+			pcall(skin.contextMenu, self, function(_, root)
+				for _, alert in ipairs(ns.sortedAlerts()) do
+					if alert ~= selected and allowed(alert) then
+						root:CreateRadio(alert.def.title, function()
+							for _, key in ipairs(keyList(field)) do
+								if key == alert.key then return true end
+							end
+							return false
+						end, function() toggle(alert.key) end)
+					end
+				end
+			end)
+		end), body, label)
+		button.Refresh = function(self)
+			local names = {}
+			for _, key in ipairs(keyList(field)) do names[#names + 1] = ns.alertSpellName(key) or key end
+			local text = #names == 0 and L["(nothing chosen)"] or table.concat(names, ", ")
+			if #text > 30 then text = (L["%d alerts"]):format(#names) end
+			self:SetText(label .. ": " .. text)
+		end
+		button.alertPicker = field
+		button.Toggle = function(_, key) toggle(key) end
+		widgets[#widgets + 1] = button
+		return button
 	end
-	local behindText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
-	behindText.visibleIf = function() return selected.def.kind ~= "stacks" and #behindNames() > 0 end
-	behindText.Refresh = function(self)
-		self:SetText(L["Order: while one of these alerts shows something, this one steps back: "] .. table.concat(behindNames(), ", ") .. ".")
-	end
-	widgets[#widgets + 1] = behindText
-	right:add(behindText, 44, 0, 6)
+	local function ordered() return ns.canLead(selected) end
+	local function readyOnly() return selected.def.kind == "ready" end
+	-- Rangfolge: hinter diesen Alarmen tritt der Alarm zurück
+	local behindPicker = addAlertPicker("behind", L["Steps back behind"],
+		L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."], ns.canLead)
+	behindPicker.visibleIf = ordered
+	rota.left:add(behindPicker, 28, 0, 4)
 	-- wie deutlich ein zurückstehender Alarm noch zu sehen ist: ein Wert für alle Alarme
-	local behindSlider = tip(addSlider(rules, "BehindAlpha", L["Opacity while it steps back"], 0, 0, 0, 80, 5,
+	local behindSlider = tip(addSlider(rota.tab, "BehindAlpha", L["Opacity while it steps back"], 0, 0, 0, 80, 5,
 		function(value) return value == 0 and L["(invisible)"] or ("%d %%"):format(value) end,
 		function() return math.floor((ns.db.behindAlpha or 0) * 100 + 0.5) end,
 		function(value) ns.setBehindAlpha(value / 100) end),
 		L["While an alert further up in the order shows something, this one is not hidden but shown this faintly, so you already see which spell comes next. 0 hides it completely. The value applies to all alerts."])
-	behindSlider.visibleIf = behindText.visibleIf
-	right:add(behindSlider, SLIDER, 4, RISE)
-	-- "Nur solange diese Zauber abklingen": zum Nachlesen, geändert wird mit /cla set <alarm> whilecooling ...
-	local function coolingNames()
-		local names = {}
-		for key in tostring(cur().whileCooling or ""):gmatch("[^,%s]+") do
-			names[#names + 1] = ns.alertSpellName(key) or key
-		end
-		return names
-	end
-	local coolingText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
-	coolingText.visibleIf = function() return selected.def.kind == "ready" and #coolingNames() > 0 end
-	coolingText.Refresh = function(self)
-		self:SetText(L["Only while none of these spells is ready: "] .. table.concat(coolingNames(), ", ") .. ".")
-	end
-	widgets[#widgets + 1] = coolingText
-	right:add(coolingText, 44, 0, 6)
-	-- Jäger: die Schalter des Weave stehen rechts, links wäre die Spalte zu lang
-	right:add(anytimeCheck, CHECK)
-	right:add(shotCheck, CHECK)
-	right:add(windowSlider, SLIDER, 4, RISE)
+	behindSlider.visibleIf = function() return ordered() and #keyList("behind") > 0 end
+	rota.left:add(behindSlider, SLIDER, 4, RISE)
+	-- Bedingungen an die Zauber anderer Alarme
+	local coolingPicker = addAlertPicker("whileCooling", L["Only while not ready"],
+		L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."], function(alert) return alert.def.kind == "ready" end)
+	coolingPicker.visibleIf = readyOnly
+	rota.right:add(coolingPicker, 28, 0, 4)
+	local readyPicker = addAlertPicker("whileReady", L["Only while ready"],
+		L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."], function(alert) return alert.def.kind == "ready" end)
+	readyPicker.visibleIf = readyOnly
+	rota.right:add(readyPicker, 28, 0, 4)
+	-- Jäger: die Schalter des Weave
+	rota.right:add(anytimeCheck, CHECK)
+	rota.right:add(shotCheck, CHECK)
+	rota.right:add(windowSlider, SLIDER, 4, RISE)
+	paired.MaxEnemies = tip(addSlider(rota.tab, "MaxEnemies", L["Enemies at most"], 0, 0, 0, 10, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d"):format(value) end,
+		function() return cur().maxEnemies or 0 end,
+		function(value)
+			cur().maxEnemies = value
+			changed()
+		end),
+		L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."])
+	paired.MaxEnemies.visibleIf = readyOnly
+	paired.CombatDelay = tip(addSlider(rota.tab, "CombatDelay", L["In combat for at least"], 0, 0, 0, 15, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d s"):format(value) end,
+		function() return cur().combatDelay or 0 end,
+		function(value)
+			cur().combatDelay = value
+			changed()
+		end),
+		L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."])
+	paired.CombatDelay.visibleIf = function() return selected.def.kind ~= "stacks" and selected.def.kind ~= "active" end
+	rota.right:row({ paired.MaxEnemies, paired.CombatDelay }, SLIDER, { 4, 190 }, RISE)
 	-- Regeln, die fest zum Alarm gehören und sich sonst nirgends zeigen
-	local fixedText = addText(rules, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
+	local fixedText = addText(rota.tab, "", skin.font("GameFontHighlightSmall"), 0, 0, 350)
 	fixedText.visibleIf = function() return selected.def.unlessKnown ~= nil and ns.alertTitle and ns.alertTitle(selected.def.unlessKnown) ~= nil end
 	fixedText.Refresh = function(self)
 		self:SetText((L["Built in: this alert stays silent as long as you have learned the spell of \"%s\" and that alert is switched on."]):format(ns.alertTitle(selected.def.unlessKnown) or "?"))
 	end
 	widgets[#widgets + 1] = fixedText
-	right:add(fixedText, 44, 0, 6)
+	rota.left:add(fixedText, 44, 0, 6)
 
 	-- Rechts unten: ein eigener Alarm gilt für die Klasse, für die er angelegt wurde
 	right:section(L["Class and specialization"])

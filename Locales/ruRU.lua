@@ -1424,3 +1424,23 @@ L["Also while the spell is on cooldown"] = "Также пока заклинан
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "Оповещение не ждёт собственного заклинания. Тогда оно зависит только от остальных условий; заклинание по-прежнему даёт дальность и картинку. Так работает вплетение ближнего боя: вы подходите ради того заклинания ближнего боя, которое готово."
 L["Only while none of these spells is ready: "] = "Только пока ни одно из этих заклинаний не готово: "
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Нет оповещения «заклинание готово» «%s». Введите ключи вроде hun_aimedshot,hun_arcaneshot или none."
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "У цели не более"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "Выше этого порога здоровья цели оповещение остаётся невидимым: для заклинаний конца боя. Вместе с «не менее» получается диапазон. В бою игра применяет к оповещению только один такой порог: ярость, энергия, очки серии или мана идут первыми."
+L["Enemies at most"] = "Врагов не более"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "Оповещение показывается, только пока в радиусе, заданном на вкладке «Условия», не больше стольких врагов: 1 означает одну цель. Для заклинаний, которые выгодны только против одного врага. Индикаторы здоровья врагов должны быть включены."
+L["In combat for at least"] = "В бою не менее"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "Оповещение показывается, только когда бой длится столько секунд: для способностей, которые не используют с первым ударом."
+L["Steps back behind"] = "Отступает за"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "Пока одно из выбранных оповещений что-то показывает, это отступает: бледнеет или исчезает, см. ползунок ниже. Так получается приоритет, например «Удар бури» перед «Земным шоком». Выбрать можно только оповещения, которыми аддон управляет сам."
+L["Only while not ready"] = "Только пока не готово"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "Оповещение показывается, только пока ни одно из выбранных заклинаний не готово и не применимо: сначала они, потом это. Так работает вплетение ближнего боя у охотника: подходить, только когда «Прицельный выстрел» и «Чародейский выстрел» восстанавливаются."
+L["Only while ready"] = "Только пока готово"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "Оповещение показывается, только пока все выбранные заклинания готовы: для заклинания, которое используют только вместе с другим, например «Божественное одобрение» прямо перед «Шоком небес»."
+L["%d alerts"] = "оповещений: %d"
+L["(nothing chosen)"] = "(ничего не выбрано)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "Ротация"
+L["Other spells and the fight"] = "Другие заклинания и бой"

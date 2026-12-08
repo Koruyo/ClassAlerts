@@ -1415,3 +1415,23 @@ L["Also while the spell is on cooldown"] = "Auch während der Zauber abklingt"
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "Der Alarm wartet nicht auf seinen eigenen Zauber. Er hängt dann nur an seinen übrigen Bedingungen; der Zauber liefert weiter Reichweite und Bild. Der Nahkampf-Weave nutzt das: Man läuft für den Nahkampfzauber rein, der gerade bereit ist."
 L["Only while none of these spells is ready: "] = "Nur solange keiner dieser Zauber bereit ist: "
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Es gibt keinen „Zauber bereit“-Alarm „%s“. Bitte Schlüssel wie hun_aimedshot,hun_arcaneshot eingeben, oder none."
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "Ziel hat höchstens"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "Über dieser Lebens-Schwelle des Ziels bleibt der Alarm unsichtbar: für Zauber, die ans Ende eines Kampfes gehören. Zusammen mit „mindestens“ ergibt es einen Bereich. Im Kampf wendet das Spiel je Alarm nur eine solche Schwelle an: Wut, Energie, Combopunkte oder Mana gehen vor."
+L["Enemies at most"] = "Gegner höchstens"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "Der Alarm zeigt sich nur, solange höchstens so viele Gegner im Umkreis, der im Bedingungen-Reiter eingestellt ist, stehen: 1 heißt ein einzelnes Ziel. Für Zauber, die sich nur gegen einen Gegner lohnen. Gegnerische Namensplaketten müssen dafür eingeschaltet sein."
+L["In combat for at least"] = "Im Kampf seit mindestens"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "Der Alarm zeigt sich erst, wenn der Kampf so viele Sekunden dauert: für Abklingzeiten, die man nicht mit dem ersten Schlag zündet."
+L["Steps back behind"] = "Tritt zurück hinter"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "Solange einer der gewählten Alarme etwas zeigt, tritt dieser zurück: Er verblasst oder verschwindet, siehe den Regler darunter. So entsteht eine Rangfolge, etwa Sturmschlag vor Erdschock. Wählbar sind nur Alarme, die das Addon selbst schaltet."
+L["Only while not ready"] = "Nur solange nicht bereit"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "Der Alarm zeigt sich nur, solange keiner der gewählten Zauber bereit und wirkbar ist: erst die, dann dieser. Der Nahkampf-Weave des Jägers nutzt das: reinlaufen erst, wenn Gezielter Schuss und Arkaner Schuss abklingen."
+L["Only while ready"] = "Nur solange bereit"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "Der Alarm zeigt sich nur, solange alle gewählten Zauber bereit sind: für einen Zauber, den man nur zusammen mit einem anderen nutzt, etwa Göttliche Gunst direkt vor dem Heiligen Schock."
+L["%d alerts"] = "%d Alarme"
+L["(nothing chosen)"] = "(nichts gewählt)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "Rotation"
+L["Other spells and the fight"] = "Andere Zauber und der Kampf"

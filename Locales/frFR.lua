@@ -1412,3 +1412,23 @@ L["Also while the spell is on cooldown"] = "Aussi pendant le temps de recharge d
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "L'alerte n'attend pas son propre sort. Elle ne dépend alors que de ses autres conditions ; le sort donne toujours la portée et l'image. La mêlée alternée s'en sert : on avance pour le sort de mêlée qui est prêt."
 L["Only while none of these spells is ready: "] = "Seulement tant qu'aucun de ces sorts n'est prêt : "
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "Il n'y a pas d'alerte « sort prêt » « %s ». Saisissez des clés comme hun_aimedshot,hun_arcaneshot, ou none."
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "La cible a au plus"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "Au-dessus de ce seuil de vie de la cible, l'alerte reste invisible : pour les sorts de fin de combat. Avec « au moins », cela donne une plage. En combat, le jeu n'applique qu'un seul seuil de ce type par alerte : la rage, l'énergie, les points de combo ou le mana passent d'abord."
+L["Enemies at most"] = "Ennemis au plus"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "L'alerte ne s'affiche que tant qu'il y a au plus ce nombre d'ennemis dans le rayon réglé dans l'onglet Conditions : 1 signifie une cible unique. Pour les sorts qui ne valent que contre un seul ennemi. Les barres de nom ennemies doivent être activées."
+L["In combat for at least"] = "En combat depuis au moins"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "L'alerte ne s'affiche qu'une fois que le combat dure depuis ce nombre de secondes : pour les temps de recharge qu'on ne lance pas au premier coup."
+L["Steps back behind"] = "S'efface derrière"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "Tant qu'une des alertes choisies affiche quelque chose, celle-ci s'efface : elle pâlit ou disparaît, voir le curseur ci-dessous. Cela donne une priorité, par exemple Frappe-tempête avant Horion de terre. Seules les alertes que l'addon gère lui-même peuvent être choisies."
+L["Only while not ready"] = "Seulement tant que pas prêt"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "L'alerte ne s'affiche que tant qu'aucun des sorts choisis n'est prêt et utilisable : d'abord ceux-là, puis celui-ci. La mêlée alternée du chasseur s'en sert : n'avancer qu'une fois Visée et Tir des arcanes en recharge."
+L["Only while ready"] = "Seulement tant que prêt"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "L'alerte ne s'affiche que tant que tous les sorts choisis sont prêts : pour un sort qu'on n'utilise qu'avec un autre, comme Faveur divine juste avant Horion sacré."
+L["%d alerts"] = "%d alertes"
+L["(nothing chosen)"] = "(rien de choisi)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "Rotation"
+L["Other spells and the fight"] = "Autres sorts et combat"

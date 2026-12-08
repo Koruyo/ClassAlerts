@@ -1425,3 +1425,23 @@ L["Also while the spell is on cooldown"] = "주문이 재사용 대기 중일 �
 L["The alert does not wait for its own spell. It then depends on its other conditions only; the spell still gives the range and the picture. The melee weave uses it: you walk in for whatever melee spell is ready."] = "경보가 자신의 주문을 기다리지 않습니다. 나머지 조건에만 달려 있으며, 주문은 여전히 사거리와 그림을 제공합니다. 근접 위브가 이를 씁니다: 준비된 근접 주문을 위해 다가갑니다."
 L["Only while none of these spells is ready: "] = "다음 주문이 하나도 준비되지 않은 동안에만: "
 L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."] = "\"주문 준비\" 경보 \"%s\"이(가) 없습니다. hun_aimedshot,hun_arcaneshot 같은 키나 none을 입력하세요."
+
+-- 0.8.6: more conditions
+L["Target has at most"] = "대상 생명력 최대"
+L["Above this health threshold of the target the alert stays invisible: for spells that belong to the end of a fight. Together with \"at least\" it gives a range. In combat the game applies only one such threshold per alert: rage, energy, combo points or mana go first."] = "대상의 생명력이 이 값보다 높으면 경보가 보이지 않습니다: 전투 막바지에 쓰는 주문용입니다. \"최소\"와 함께 쓰면 범위가 됩니다. 전투 중에는 경보마다 이런 기준이 하나만 적용됩니다: 분노, 기력, 연계 점수, 마나가 우선합니다."
+L["Enemies at most"] = "적 최대"
+L["The alert only shows while at most this many enemies stand in the range set on the Conditions tab: 1 means a single target. For spells that are only worth it against one enemy. Enemy nameplates must be switched on for this."] = "조건 탭에서 정한 반경 안에 적이 이 수 이하일 때만 경보가 표시됩니다: 1은 단일 대상입니다. 적 하나에게만 쓸 만한 주문용입니다. 적 이름표가 켜져 있어야 합니다."
+L["In combat for at least"] = "전투 시작 후 최소"
+L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."] = "전투가 이만큼 지난 뒤에야 경보가 표시됩니다: 첫 타격과 함께 쓰지 않는 재사용 대기 기술용입니다."
+L["Steps back behind"] = "다음 경보 뒤로 물러남"
+L["While one of the chosen alerts shows something, this one steps back: it fades or disappears, see the slider below. That gives a priority, for example Stormstrike before Earth Shock. Only alerts the addon switches itself can be chosen."] = "선택한 경보 중 하나가 표시되는 동안 이 경보는 물러납니다: 흐려지거나 사라지며, 아래 슬라이더를 보세요. 이렇게 우선순위가 생깁니다. 예: 폭풍의 일격이 대지 충격보다 먼저. 애드온이 직접 켜고 끄는 경보만 고를 수 있습니다."
+L["Only while not ready"] = "다음이 준비되지 않은 동안만"
+L["The alert only shows while none of the chosen spells is ready and usable: first those, then this one. The hunter's melee weave uses it: walk in only once Aimed Shot and Arcane Shot are on cooldown."] = "선택한 주문 중 준비되어 쓸 수 있는 것이 하나도 없을 때만 경보가 표시됩니다: 먼저 그것들, 그다음 이것. 사냥꾼의 근접 위브가 이를 씁니다: 조준 사격과 신비한 사격이 재사용 대기 중일 때만 다가갑니다."
+L["Only while ready"] = "다음이 준비된 동안만"
+L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."] = "선택한 주문이 모두 준비된 동안에만 경보가 표시됩니다: 다른 주문과 함께만 쓰는 주문용입니다. 예: 신성 충격 직전의 신의 은총."
+L["%d alerts"] = "경보 %d개"
+L["(nothing chosen)"] = "(선택 없음)"
+
+-- 0.8.6: Rotation tab
+L["Rotation"] = "순환"
+L["Other spells and the fight"] = "다른 주문과 전투"

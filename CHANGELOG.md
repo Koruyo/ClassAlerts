@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.8.6
+All priority lists of the sim were checked line by line against the alerts. Where a list states a
+condition the addon can check, the alert now has it as a default; settings you never changed
+get the new value once.
+- Warrior: Spearing Strike only in Battle Stance, Bloodrage only below 90 rage, Last Stand at
+  40 % health, Rend not in the execute phase (below 20 %, bosses included). New, off by default:
+  Cleave (two targets, 40 rage), Berserker Rage, Thunder Clap missing, Demoralizing Shout missing
+- Paladin: Consecration and Exorcism from 10 % mana, Swift Judgement while Judgement is on
+  cooldown
+- Hunter: new, off by default: Explosive Trap (two targets), Volley (five targets), Immolation
+  Trap, Wing Clip while no other melee spell is ready. "Melee weave: walk out" also waits for
+  the Immolation Trap, as the sim does
+- Rogue: Shank up to 80 energy, Adrenaline Rush up to 50 energy, Premeditation up to 3 combo
+  points, Death Mark and Rupture from 4, Slice and Dice from 1, Cold Blood at 5, Ghostly Strike
+  below 5, Preparation while Ghostly Strike, Premeditation and Cold Blood are on cooldown
+- Priest: Inner Focus while Mind Blast is on cooldown; new, off by default: Dark Sacrifice at
+  low mana
+- Mage: new, off by default: Cone of Cold (Frost); Cold Snap while Cone of Cold is on cooldown
+- Warlock: Bane of Havoc from two targets; new, off by default: Hellfire from three targets
+- Druid: Barkskin at 60 % health, Shifting Power up to 53 energy; new, off by default: Hurricane
+  from five targets (Balance), Demoralizing Roar missing in Bear Form
+- The thirteen new alerts come with graphics in all three styles and a second picture in WoW
+  style
+- New tab "Rotation" next to "Conditions": everything that ties an alert to other spells. The
+  order ("Steps back behind"), "Only while not ready" and "Only while ready" are chosen from a
+  list of the class's alerts instead of typed as a command
+- New conditions, so that every kind of condition the sim lists use can be set by hand:
+  "Target has at most" (and both health thresholds of the target for "spell ready" alerts too),
+  "Enemies at most" (1 = a single target), "In combat for at least", "Only while ready".
+  Used by default: Divine Favor only while Holy Shock is ready, Presence of Mind only while
+  Arcane Wrath is ready, Rapid Fire five seconds into the fight
+- Shaman, as in the sim: Fire Nova also on a single target (it is the last spell of the list
+  there; the enemy count is switched off once, also where you had set one), Mana Tide Totem for
+  Elemental too and from 50 % mana
+
 ## 0.8.5
 - Hunter: the melee weave follows the sim's "Melee Weave (Normal)" list now, and every rule of
   it is a condition you can see and change on the Conditions tab.
