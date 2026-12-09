@@ -1466,7 +1466,10 @@ local function describe(alert)
 			or L["%s: builds up with every stack and is complete at the set number."]
 	elseif kind == "totem" then
 		text = L["%s: warns in combat while none of your totems of this element is standing."]
-		return (text:gsub("%%s", ((def.elementName or def.noteName):gsub("%%", "%%%%"))))
+		text = (text:gsub("%%s", ((def.elementName or def.noteName):gsub("%%", "%%%%"))))
+		-- das Feuertotem: nur für Schamanen, die Feuertotems stellen; mit "nur bei genug Mana" fragt es nach dem Mana für das Totem
+		if def.element == 1 then text = text .. " " .. L["It only shows for a character who has placed a fire totem before. With \"Show only with enough mana\" it also waits until your mana is enough for the totem."] end
+		return text
 	elseif kind == "combo" then
 		return L["Shows the combo points on your target. A picture in parts builds up point by point and is complete at the set number."]
 	elseif kind == "count" then

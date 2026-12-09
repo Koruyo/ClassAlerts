@@ -579,13 +579,24 @@ do
 		{ "sha_totemair", L["Air totem"], "art_totem_air", 30 },
 	}
 	for element, entry in ipairs(ELEMENTS) do
-		local o = { known = false, off = true, combat = true, minLevel = entry[4], slot = "low", size = 64 }
+		-- Seit 0.8.11 ist "Feuertotem fehlt" ab Werk an und ersetzt den Feuertotem-Hinweis der Feuernova: Das
+		-- Magmatotem lohnt fast immer (Sim), die Feuernova nur bei genug Mana. Der Alarm steht an der Stelle
+		-- der Feuernova ("placeLike"), fragt nach dem Mana für das Totem ("needUsable", ns.fireTotemAffordable)
+		-- und zeigt sich nur einem Charakter, der schon einmal ein Feuertotem gestellt hat (db.fireTotemUsed).
+		local fire = element == 1
+		local o = { known = false, off = not fire, combat = true, usable = fire, pulse = fire, minLevel = entry[4], slot = "low", size = 64 }
+		if fire then o.artName = L["Magma Totem"] end
 		local d = baseDefaults(o, "low")
 		d.x = (element - 2.5) * 72
 		d.distance = 300
+		if fire then
+			d.placeLike = "firenova"
+			d.splitRevision = 1 -- gespeicherte Einstellungen von vorher behalten ihren eigenen Platz (upgradeSettings)
+		end
 		local def = add("SHAMAN", entry[1], "totem", o, d, fixedTitle(L["%s missing"]:format(entry[2])), "buffs")
 		def.element = element -- 1 Feuer, 2 Erde, 3 Wasser, 4 Luft: die Plätze der Totem-Leiste
 		def.picture = entry[3]
+		def.pictureFallback = fire or nil -- das Feuertotem hat eigene Bilder (Magmatotem); das alte nur, falls sie fehlen
 		def.elementName = entry[2]
 	end
 end
