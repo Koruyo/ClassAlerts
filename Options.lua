@@ -3852,8 +3852,8 @@ local function createFrame()
 		hearth = L["Warns while your hearthstone is not in your bags."],
 		repair = L["Warns when an equipped item has at most this much durability left."],
 		bags = L["Warns when your bags have at most this many free slots left."],
-		wellfed = L["Warns in dungeons, raids and battlegrounds while no buff from food is on you. Every buff food counts. In combat the game hides your buffs, so the warning waits until the fight is over."],
-		stones = L["Warns in dungeons, raids and battlegrounds while a weapon carries no weapon buff. Every sharpening stone, weightstone and oil counts, your shaman enchant does not."],
+		wellfed = L["Warns in raids while no buff from food is on you. Every buff food counts. In combat the game hides your buffs, so the warning waits until the fight is over."],
+		stones = L["Warns in raids while a weapon carries no weapon buff. Every sharpening stone, weightstone and oil counts, your shaman enchant does not."],
 		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
 		shards = L["Warns when you carry at most this many Soul Shards."],
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
@@ -3863,7 +3863,7 @@ local function createFrame()
 	}
 	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
 	local OIL_TIPS = {
-		stones = L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."],
+		stones = L["Warns in raids while your weapon carries no oil: wizard oil for damage, mana oil for healing."],
 		weaponstock = L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
 	}
 	function SUPPLY_TIPS.of(key)

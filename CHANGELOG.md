@@ -1,8 +1,8 @@
 # Changelog
 
 ## 0.9.0
-- New supply warning "Food buff": in dungeons, raids and battlegrounds it reminds you to eat
-  while no buff from food is on you. Every buff food counts, nothing to choose: the shared
+- New supply warning "Food buff": in raids it reminds you to eat while no buff from food is on
+  you. Every buff food counts, nothing to choose: the shared
   "Well Fed" buffs of WoW Forever, the older ones and the holiday foods. Rum and Dragonbreath
   Chili do not count, they work beside food. In combat the game hides your buffs, so the
   warning waits until the fight is over. Off from the start
@@ -16,8 +16,9 @@
   kinds ticked it counts those whatever weapon you carry and warns about the scarcest; without
   a choice it keeps counting what suits your weapon, class and specialization. Shadow oil has
   no picture of its own yet and shows the icon of the item
-- The supply warning "Weapon stones" is now called "Weapon buff": it warns while a weapon
-  carries no stone or oil at all; which one does not matter. A shaman's weapon enchant still
+- The supply warning "Weapon stones" is now called "Weapon buff" and warns only in raids, no
+  longer in dungeons and battlegrounds: while a weapon carries no stone or oil at all; which one
+  does not matter. A shaman's weapon enchant still
   does not count. With kinds chosen for the weapon stone supply, the text names the first
 
 ## 0.8.11
