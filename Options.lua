@@ -3858,7 +3858,7 @@ local function createFrame()
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
 		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
 		healthstone = L["Warns in dungeons, raids and battlegrounds while you carry no Healthstone."],
-		raid = L["Lists what the WoW Forever sim takes for your class and specialization and is not in your bags: flask, food, elixirs, juju and the like, potions, runes, explosives. It warns only in a raid group. The button below chooses which items count."],
+		raid = L["Lists what the WoW Forever sim takes for your class and specialization and is not in your bags: flask, food, elixirs, juju and the like, potions, runes, explosives. It warns only in a raid group. The button below chooses which items count."] .. " " .. L["Many more consumables, for example Elixir of the Grizzly, can be ticked there."],
 	}
 	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
 	local OIL_TIPS = {
@@ -4088,19 +4088,21 @@ local function createFrame()
 	local raidButton = tip(addButton(supply, "", 330, RX, -184, function(self)
 		pcall(skin.contextMenu, self, function(_, root)
 			for _, id in ipairs(raidItems()) do
-				root:CreateRadio(S.RaidName(id), function() return S.RaidWanted(id) end, function()
-					S.SetRaidWanted(id, not S.RaidWanted(id))
+				local name = S.RaidName(id)
+				if S.RaidIsPreset(id, viewClass()) then name = name .. " " .. L["(Sim)"] end
+				root:CreateRadio(name, function() return S.RaidWanted(id, viewClass()) end, function()
+					S.SetRaidWanted(id, not S.RaidWanted(id, viewClass()), viewClass())
 					S.Update()
 					ns.RefreshOptions()
 				end)
 			end
 		end)
-	end), L["Opens the list of the sim's consumables for your class and specialization. A click on an item decides whether it counts."], L["Raid consumables"])
+	end), L["Opens the list of consumables for your class and specialization. What the sim takes is marked (Sim) and counts from the start; everything else counts once you tick it, for example Elixir of the Grizzly. A click on an item switches it."], L["Raid consumables"])
 	raidButton.Refresh = function(self)
 		local wanted, total = 0, 0
 		for _, id in ipairs(raidItems()) do
 			total = total + 1
-			if S.RaidWanted(id) then wanted = wanted + 1 end
+			if S.RaidWanted(id, viewClass()) then wanted = wanted + 1 end
 		end
 		self:SetText((L["Items: %d of %d count"]):format(wanted, total))
 	end
