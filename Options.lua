@@ -3852,8 +3852,8 @@ local function createFrame()
 		hearth = L["Warns while your hearthstone is not in your bags."],
 		repair = L["Warns when an equipped item has at most this much durability left."],
 		bags = L["Warns when your bags have at most this many free slots left."],
-		stones = L["Warns in dungeons, raids and battlegrounds while a weapon carries no sharpening stone, weightstone or oil. Your shaman enchant does not count."],
-		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."],
+		stones = L["Warns in dungeons, raids and battlegrounds while a weapon carries no weapon buff. Every sharpening stone, weightstone and oil counts, your shaman enchant does not."],
+		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
 		shards = L["Warns when you carry at most this many Soul Shards."],
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
 		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
@@ -3863,7 +3863,7 @@ local function createFrame()
 	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
 	local OIL_TIPS = {
 		stones = L["Warns in dungeons, raids and battlegrounds while your weapon carries no oil: wizard oil for damage, mana oil for healing."],
-		weaponstock = L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."],
+		weaponstock = L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
 	}
 	function SUPPLY_TIPS.of(key)
 		if OIL_TIPS[key] and S and S.OIL_CLASSES and S.OIL_CLASSES[viewClass()] then return OIL_TIPS[key] end
@@ -4107,6 +4107,35 @@ local function createFrame()
 	raidButton.visibleIf = function() return chosenKind.key == "raid" end
 	raidButton.raidChoice = true
 	widgets[#widgets + 1] = raidButton
+
+	-- Waffenvorrat: welche Sorten er zählt (ohne Wahl die zur angelegten Waffe passende)
+	local stockButton = tip(addButton(supply, "", 220, RX + 200, -184, function(self)
+		pcall(skin.contextMenu, self, function(_, root)
+			root:CreateRadio(L["Suits the equipped weapon"], function() return S.StockChosen() == nil end, function()
+				S.SetStockWanted(nil)
+				S.Update()
+				ns.RefreshOptions()
+			end)
+			for _, key in ipairs(S.WEAPON_ORDER) do
+				root:CreateRadio(S.WEAPON_SUPPLIES[key].label, function() return S.StockWanted(key) end, function()
+					S.SetStockWanted(key, not S.StockWanted(key))
+					S.Update()
+					ns.RefreshOptions()
+				end)
+			end
+		end)
+	end), L["Chooses what this supply counts. Without a choice it counts what suits your equipped weapon and specialization. With one or more kinds ticked it counts those, whatever weapon you carry, and warns about the scarcest."], L["Counts"])
+	stockButton.Refresh = function(self)
+		local names = {}
+		for _, key in ipairs(S.WEAPON_ORDER) do
+			if S.StockWanted(key) then names[#names + 1] = S.WEAPON_SUPPLIES[key].label end
+		end
+		local shown = #names == 0 and L["suits the weapon"] or #names == 1 and names[1] or (L["%d kinds"]):format(#names)
+		self:SetText((L["Counts: %s"]):format(shown))
+	end
+	stockButton.visibleIf = function() return chosenKind.key == "weaponstock" end
+	stockButton.stockChoice = true
+	widgets[#widgets + 1] = stockButton
 
 	local soundButton = tip(addButton(supply, "", 250, RX, -220, function(self)
 		local list = S.SoundChoices()
