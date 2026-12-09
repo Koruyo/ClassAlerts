@@ -1453,3 +1453,6 @@ L["Only if none of these is learned"] = "Только если ничего из
 L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "Заклинания или таланты, по названию или ID заклинания, через запятую, затем Enter. Оповещение молчит, как только вы изучили одно из них. Для заклинания, которое заменяет талант."
 L["Only against these kinds of enemy"] = "Только против этих типов врагов"
 L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "Типы врагов так, как их называет игра на вашем языке, например Нежить, Демон, через запятую, затем Enter. Против любого другого типа оповещение молчит."
+
+-- fire totem hint: mana and use
+L["It only shows if your mana is enough for the totem, and only for a character who has placed a fire totem before."] = "Она появляется, только если маны хватает на тотем, и только у персонажа, который уже ставил тотем огня."

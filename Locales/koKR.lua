@@ -1454,3 +1454,6 @@ L["Only if none of these is learned"] = "다음 중 아무것도 배우지 않�
 L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "주문이나 특성을 이름 또는 주문 ID로, 쉼표로 구분해 입력하고 Enter. 그중 하나를 배우면 경보가 조용해집니다. 특성이 대체하는 주문용입니다."
 L["Only against these kinds of enemy"] = "다음 종류의 적에게만"
 L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "게임이 사용 언어로 부르는 적의 종류를, 예: 언데드, 악마, 쉼표로 구분해 입력하고 Enter. 다른 종류의 적에게는 경보가 조용합니다."
+
+-- fire totem hint: mana and use
+L["It only shows if your mana is enough for the totem, and only for a character who has placed a fire totem before."] = "마나가 토템에 충분할 때만, 그리고 불 토템을 한 번이라도 세운 캐릭터에게만 표시됩니다."

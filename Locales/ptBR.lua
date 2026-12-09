@@ -1446,3 +1446,6 @@ L["Only if none of these is learned"] = "Só se nenhum destes estiver aprendido"
 L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "Feitiços ou talentos, por nome ou ID de feitiço, separados por vírgulas, depois Enter. O alerta fica em silêncio assim que você aprender um deles. Para um feitiço que um talento substitui."
 L["Only against these kinds of enemy"] = "Só contra estes tipos de inimigo"
 L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "Tipos de inimigo como o jogo os chama no seu idioma, por exemplo Morto-vivo, Demônio, separados por vírgulas, depois Enter. Contra qualquer outro tipo o alerta fica em silêncio."
+
+-- fire totem hint: mana and use
+L["It only shows if your mana is enough for the totem, and only for a character who has placed a fire totem before."] = "Só aparece se sua mana for suficiente para o totem, e só para um personagem que já tenha colocado um totem de fogo."

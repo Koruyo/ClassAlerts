@@ -1458,3 +1458,6 @@ L["Only if none of these is learned"] = "僅當其中一個都沒學"
 L["Spells or talents, by name or spell ID, separated by commas, then Enter. The alert stays silent as soon as you have learned one of them. For a spell a talent replaces."] = "法術或天賦，用名稱或法術 ID，以逗號分隔，然後按 Enter。只要學會其中一個，提醒就保持沉默。用於被天賦取代的法術。"
 L["Only against these kinds of enemy"] = "僅針對這些類型的敵人"
 L["Kinds of enemy as the game names them in your language, for example Undead, Demon, separated by commas, then Enter. Against any other kind the alert stays silent."] = "按遊戲在你語言中的叫法填寫敵人類型，例如 不死族、惡魔，以逗號分隔，然後按 Enter。面對其他類型時提醒保持沉默。"
+
+-- fire totem hint: mana and use
+L["It only shows if your mana is enough for the totem, and only for a character who has placed a fire totem before."] = "只有法力足夠放置圖騰、並且該角色曾經放過火焰圖騰時才顯示。"
