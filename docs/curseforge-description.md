@@ -50,7 +50,7 @@ fits your character.
 
 - **Supplies**: a big warning with its own picture and sound when something runs low that you should buy:
   water, food, healing and mana potions, bandages, ammunition, soul shards, healthstone,
-  reagents, ankh, totems, weapon stones, hearthstone, repair and bag space, plus up to six
+  reagents, ankh, totems, weapon buffs (stones and oils), hearthstone, repair and bag space, plus up to six
   supplies of your own. Drinks, potions and food count what suits your level. Per supply:
   threshold, how often the sound comes, in or out of combat, in or out of instances,
   specialization. The

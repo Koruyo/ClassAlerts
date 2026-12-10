@@ -40,7 +40,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   The bar starts empty: pick what it shows, or let the Preset button fill in the suggestion
   of your class.
 - **Supply warnings** with their own sounds: water, food, potions, bandages, ammunition, soul
-  shards, healthstone, reagents, ankh, totems, weapon stones, hearthstone, repair, bag space,
+  shards, healthstone, reagents, ankh, totems, weapon buffs (stones and oils), hearthstone, repair, bag space,
   and up to six supplies of your own. The
   built-in warnings start switched off: you switch on the ones you want.
 - **Options window** in a flat, modern look that matches the EllesmereUI settings (accent

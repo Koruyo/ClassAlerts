@@ -3854,7 +3854,7 @@ local function createFrame()
 		bags = L["Warns when your bags have at most this many free slots left."],
 		wellfed = L["Warns in raids while no buff from food is on you. Every buff food counts. In combat the game hides your buffs, so the warning waits until the fight is over."],
 		stones = L["Warns in raids while a weapon carries no weapon buff. Every sharpening stone, weightstone and oil counts, your shaman enchant does not."],
-		weaponstock = L["Counts what suits your equipped weapon and specialization: sharpening stones for axes, swords and daggers, weightstones for maces, staves and fist weapons, wizard oil as Elemental and mana oil as Restoration."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
+		weaponstock = L["Counts the weapon buffs in your bags that go on your weapon: sharpening stones, weightstones, wizard oil or mana oil, whichever suits weapon and specialization. Shadow oil goes on every weapon and counts as well."] .. " " .. L["With kinds picked by the button on the right, only those count and the scarcest one warns."],
 		shards = L["Warns when you carry at most this many Soul Shards."],
 		ammo = L["Warns when the ammunition you have equipped runs low. Without ammunition equipped it counts as empty."],
 		reagents = L["Counts the reagents your class needs at your level and warns when the scarcest of them runs low: runes and Arcane Powder for mages, candles for priests, Symbols of Kings for paladins, seeds and Wild Thornroot for druids, Flash Powder and Blinding Powder for rogues."],
@@ -3864,7 +3864,6 @@ local function createFrame()
 	-- Zauberklassen tragen Öl statt Steinen: dort erklärt der Hinweis das Öl
 	local OIL_TIPS = {
 		stones = L["Warns in raids while your weapon carries no oil: wizard oil for damage, mana oil for healing."],
-		weaponstock = L["Counts the oil that suits your specialization: wizard oil for damage, mana oil for healing."] .. " " .. L["The button on the right picks the kinds yourself, shadow oil included."],
 	}
 	function SUPPLY_TIPS.of(key)
 		if OIL_TIPS[key] and S and S.OIL_CLASSES and S.OIL_CLASSES[viewClass()] then return OIL_TIPS[key] end
@@ -4203,7 +4202,7 @@ local function createFrame()
 	chosenFlag(L["Only out of combat"], "combatHide", -348, L["In combat the warning waits until the fight is over."])
 	chosenFlag(L["Not in instances"], "instanceHide", -372, L["There you can no longer buy anything anyway. Outside, in the open world and in cities, it warns."],
 		L["Not in dungeons, raids, battlegrounds and arenas"], "instanceOnly")
-	chosenFlag(L["Only in instances"], "instanceOnly", -396, L["Warns only in dungeons, raids, battlegrounds and arenas, for example about a missing weapon stone."],
+	chosenFlag(L["Only in instances"], "instanceOnly", -396, L["Warns only in dungeons, raids, battlegrounds and arenas, for example about a missing weapon buff."],
 		L["Only in dungeons, raids, battlegrounds and arenas"], "instanceHide")
 	chosenFlag(L["Hide the text after the last sound"], "hideAfter", -420, L["When the set number of sounds is over, the text disappears too, once the interval has passed. It comes back as soon as the supply runs low again."])
 	-- Nur als: wie bei den Alarmen, mindestens eine Spezialisierung bleibt angehakt
