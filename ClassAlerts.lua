@@ -826,6 +826,9 @@ local ALERT_DEFS = {
 			-- Schwelle verliert sie nirgends mehr als 2 %. Gilt nur für neue Einstellungen, gespeicherte bleiben.
 			-- Der Feuertotem-Hinweis hängt nicht an der Schwelle: Das Magmatotem lohnt auch bei wenig Mana.
 			minMana = 50,
+			-- Seit 0.9.3: Ab zwei Gegnern gilt die Schwelle nicht, dort trifft die Feuernova mehrfach und lohnt ihr
+			-- Mana eher. Auf ein einzelnes Ziel bleibt es bei der Schwelle.
+			manaEnemies = 2,
 			needFireTotem = true, -- nur solange ein Feuertotem steht
 			-- Seit 0.8.11 ab Werk aus: An das Feuertotem erinnert der eigene Alarm "Feuertotem fehlt" (sha_totemfire), der
 			-- an derselben Stelle steht und nicht an den Bedingungen der Feuernova hängt. Gespeicherte Einstellungen bleiben.
@@ -1564,6 +1567,7 @@ local CUSTOM_DEFAULTS = {
 	castFirst = false, -- nur bei "Zauber bereit": Vorrang an seiner Stelle, solange das Ziel etwas Unterbrechbares zaubert
 	maxMana = 0, -- nur zeigen, solange das eigene Mana höchstens so viel Prozent hat (0 = immer)
 	minMana = 0, -- nur zeigen, solange das eigene Mana mindestens so viel Prozent hat (0 = immer)
+	manaEnemies = 0, -- ab so vielen Gegnern im Umkreis gilt "minMana" nicht (0 = gilt immer)
 	showFor = 0, -- die Grafik steht höchstens so viele Sekunden (0 = solange die Bedingung gilt)
 	minCombo = 0, -- erst ab so vielen Combopunkten auf dem Ziel zeigen (0 = immer)
 	maxCombo = 0, -- nur bis zu so vielen Combopunkten zeigen (0 = immer)
@@ -4017,6 +4021,11 @@ function ns.manaCurve(alert)
 	local high = alert.s.maxMana or 0
 	if high >= 100 then high = 0 end
 	if low >= 100 then low = 0 end
+	-- Gegen eine Gruppe gilt "mindestens" auf Wunsch nicht. Verrät das Spiel die Zahl nicht, bleibt die Schwelle.
+	if low > 0 and (alert.s.manaEnemies or 0) > 0 then
+		local enemies = nearbyEnemies(alert.s.enemyRange)
+		if enemies ~= nil and enemies >= alert.s.manaEnemies then low = 0 end
+	end
 	if low <= 0 and high <= 0 then return nil end
 	if not (UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType) then return nil end
 	local key = low .. ":" .. high
@@ -5593,6 +5602,11 @@ local function upgradeSettings(def, stored)
 	-- Die Mana-Schwelle der Feuernova (ab Werk 50 %) gilt nur für neue Einstellungen: Wer den Alarm schon
 	-- gespeichert hat, behält ihn ohne Schwelle. Ohne diese Zeile füllte initSettings den fehlenden Wert auf.
 	if def.key == "firenova" and stored.minMana == nil then stored.minMana = 0 end
+	-- 0.9.3: Die Ausnahme "ab zwei Gegnern" gilt nur, wo die Schwelle noch ab Werk steht (50) oder aus ist (0).
+	-- Wer sich eine eigene Schwelle gesetzt hat, behält sie gegen jede Gegnerzahl.
+	if def.key == "firenova" and stored.manaEnemies == nil then
+		stored.manaEnemies = (stored.minMana == 50 or stored.minMana == 0) and 2 or 0
+	end
 	if def.key == "manatide" and stored.simRevision == nil then
 		if stored.specs == "restoration" then stored.specs = def.defaults.specs end
 		if stored.maxMana == 40 then stored.maxMana = def.defaults.maxMana end
@@ -6228,6 +6242,7 @@ local FIELDS = {
 		alert.s.minMana = math.floor(value + 0.5)
 		return true
 	end,
+	manaenemies = numberField("manaEnemies", 0, 10, true),
 	specs = function(alert, text)
 		if alert.def.kind == "stacks" then return false, L["Stack alerts cannot be limited to a specialization."] end
 		local lowered = text:lower()
@@ -6562,7 +6577,11 @@ local function printStatus(rest)
 				msg(L["  Only while the target casts: %s (right now: %s)."], yesNo(settings.needCasting), casting == nil and L["the game does not tell"] or (casting and L["casting"] or L["not casting"]))
 				if settings.castFirst then msg(L["  Priority while the target casts: %s (right now: %s)."], yesNo(true), yesNo(ns.castPriority(alert))) end
 				if (settings.maxMana or 0) > 0 then msg(L["  Only with at most %d %% mana: %s."], settings.maxMana, ns.manaCurve(alert) and L["supported by the game"] or L["not possible in this client"]) end
-				if (settings.minMana or 0) > 0 then msg(L["  Only with at least %d %% mana: %s."], settings.minMana, ns.manaCurve(alert) and L["supported by the game"] or L["not possible in this client"]) end
+				if (settings.minMana or 0) > 0 then
+					local lifted = (settings.manaEnemies or 0) > 0 and (nearbyEnemies(settings.enemyRange) or 0) >= settings.manaEnemies
+					msg(L["  Only with at least %d %% mana: %s."], settings.minMana, (lifted or ns.manaCurve(alert)) and L["supported by the game"] or L["not possible in this client"])
+					if (settings.manaEnemies or 0) > 0 then msg(L["  From %d enemies the mana minimum does not apply (right now: %s)."], settings.manaEnemies, yesNo(lifted)) end
+				end
 			end
 			if alert.def.kind == "missing" then
 				local ready = spellReady(alert)
