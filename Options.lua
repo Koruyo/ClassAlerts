@@ -1448,6 +1448,12 @@ local KIND_DESCRIPTIONS = {
 -- ihn aus ihrer Art und dem Namen ihres Zaubers.
 local function describe(alert)
 	local def = alert.def
+	-- Umgekehrte Anzeige: ein Satz je Art, für eingebaute und eigene Alarme gleich
+	if ns.inverted(alert) then
+		return def.kind == "ready" and L["Reversed display: shows while the spell is cooling down, with the time it has left."]
+			or def.kind == "missing" and L["Reversed display: shows while the aura is there, with the time it has left."]
+			or L["Reversed display: shows while the aura is missing."]
+	end
 	if DESCRIPTIONS[alert.key] then return DESCRIPTIONS[alert.key] end
 	if def.custom or not def.noteName then return KIND_DESCRIPTIONS[def.kind] or "" end
 	local kind, text = def.kind, nil
@@ -2115,12 +2121,18 @@ local function createFrame()
 			cur().icon = value
 			changed()
 		end, "stacks"), L["Also shows the icon of the buff with the number of stacks."])
+	-- Restzeit: bei "ist aktiv", umgekehrt auch bei "fehlt" (Aura) und "Zauber bereit" (Abklingzeit)
 	tip(addCheck(look, L["Time left below the graphic"], 0, -136,
 		function() return cur().timer end,
 		function(value)
 			cur().timer = value
 			changed()
-		end, "active"), L["Shows below the graphic how long the aura still lasts."])
+		end), L["Shows below the graphic how long the aura still lasts. With the reversed display of a \"spell ready\" alert it is the time left of the cooldown."]).visibleIf = function()
+			-- "ist aktiv" zeigt sie von sich aus, "fehlt" und "Zauber bereit" nur umgekehrt
+			local kind = selected.def.kind
+			if kind == "active" then return cur().invert ~= true end
+			return (kind == "missing" or kind == "ready") and cur().invert == true
+		end
 
 	local displayButton = tip(addButton(look, "", 292, 0, -172, function()
 		cur().display = cur().display == "icon" and "texture" or "icon"
@@ -2477,6 +2489,16 @@ local function createFrame()
 			cur().remind = value
 			changed()
 		end), L["Shows the graphic without a number while you are in a group and no soulstone of yours is running."]), CHECK).visibleIf = soulstone
+	left:add(tip(addCheck(rules, L["Reversed display"], 0, 0,
+		function() return cur().invert == true end,
+		function(value)
+			cur().invert = value
+			selected.shownAt = nil
+			ns.RefreshOptions() -- die Restzeit auf der Seite "Aussehen" gibt es nur passend dazu
+			changed()
+		end), L["Turns the alert around. A \"missing\" alert shows while the aura is there, with the time it has left. An \"is active\" alert shows while the aura is missing. A \"spell ready\" alert shows while the spell is cooling down, with the time left of the cooldown. What only tells whether the spell is worth casting right now does not apply then: enough mana, energy or rage, combo points, the health of the target, the number of enemies, the lead time, the early refresh and the priority among the alerts."]), CHECK).visibleIf = function()
+			return ns.INVERTIBLE[selected.def.kind] == true
+		end
 	left:add(tip(addCheck(rules, L["Show in combat only"], 0, 0,
 		function() return cur().combatOnly end,
 		function(value)
