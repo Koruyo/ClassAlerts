@@ -830,6 +830,9 @@ local ALERT_DEFS = {
 			-- Erdschock und Sturmschlag (Sim, 09.12.2026: 1,5 Schaden je Mana und Ziel gegen 4,4 und 4,6); bei zwei
 			-- Gegnern noch nicht, in langen Kämpfen mit knappem Mana kostete sie dort Schaden.
 			manaEnemies = 3,
+			-- Seit 0.9.4: Auf einen Boss erst ab drei Gegnern (der Boss zählt mit). Allein auf den Boss kostete die
+			-- Feuernova in langen Kämpfen ohne Weisheits-Buffs auch mit der Mana-Schwelle etwa 2 % Schaden.
+			bossEnemies = 3,
 			needFireTotem = true, -- nur solange ein Feuertotem steht
 			-- Seit 0.8.11 ab Werk aus: An das Feuertotem erinnert der eigene Alarm "Feuertotem fehlt" (sha_totemfire), der
 			-- an derselben Stelle steht und nicht an den Bedingungen der Feuernova hängt. Gespeicherte Einstellungen bleiben.
@@ -1580,6 +1583,7 @@ local CUSTOM_DEFAULTS = {
 	form = "", -- nur in dieser Haltung oder Gestalt ("" = in jeder, "none" = in keiner; sonst ein Schlüssel aus ns.FORMS)
 	where = "", -- nur hier: "group" (Gruppe oder Schlachtzug), "raid", "instance", "solo" ("" = überall)
 	needBoss = false, -- nur solange das Ziel ein Boss ist
+	bossEnemies = 0, -- nur bei "Zauber bereit": ist das Ziel ein Boss, erst ab so vielen Gegnern im Umkreis (0 = egal)
 	specs = "", -- nur in diesen Spezialisierungen zeigen (Schlüssel durch Komma getrennt, "" = in jeder)
 	needPlayer = false, -- nur solange das Ziel ein Spieler ist (PvP)
 	noPlayer = false, -- nicht, solange das Ziel ein Spieler ist
@@ -4821,6 +4825,11 @@ function conditionMet(alert)
 		local enemies = nearbyEnemies(alert.s.enemyRange)
 		if enemies ~= nil and enemies < (alert.s.minEnemies or 3) then return false end
 	end
+	-- Ist das Ziel ein Boss: erst ab so vielen Gegnern im Umkreis. Verrät das Spiel die Zahl nicht, gilt das nicht.
+	if ready and (alert.s.bossEnemies or 0) > 0 and targetIsBoss() then
+		local enemies = nearbyEnemies(alert.s.enemyRange)
+		if enemies ~= nil and enemies < alert.s.bossEnemies then return false end
+	end
 	-- Mit dem Feuertotem-Hinweis verschwindet der Alarm ohne Totem nicht, er zeigt das Totem-Bild.
 	if ready and alert.s.needFireTotem and not (alert.current and alert.current.hints) and ns.Totems and ns.Totems.IsActive(1) == false then return false end
 	-- Außer Totem-Reichweite: nur solange ein eigenes Totem steht, das einen Buff gibt
@@ -5608,6 +5617,9 @@ local function upgradeSettings(def, stored)
 	if def.key == "firenova" and stored.manaEnemies == nil then
 		stored.manaEnemies = (stored.minMana == 50 or stored.minMana == 0) and 3 or 0
 	end
+	-- 0.9.4: "Auf einen Boss erst ab drei Gegnern" bekommt nur, wer die Mana-Schwelle ab Werk hat (50). Wer die
+	-- Feuernova anders eingestellt hat, behält sie auf Bossen wie bisher.
+	if def.key == "firenova" and stored.bossEnemies == nil then stored.bossEnemies = stored.minMana == 50 and 3 or 0 end
 	if def.key == "manatide" and stored.simRevision == nil then
 		if stored.specs == "restoration" then stored.specs = def.defaults.specs end
 		if stored.maxMana == 40 then stored.maxMana = def.defaults.maxMana end
@@ -6200,6 +6212,7 @@ local FIELDS = {
 	minrage = ns.resourceField("minRage", 100), maxrage = ns.resourceField("maxRage", 100),
 	maxownhealth = ns.resourceField("maxOwnHealth", 95), minownhealth = ns.resourceField("minOwnHealth", 95),
 	minshards = numberField("minShards", 0, 32, true), maxshards = numberField("maxShards", 0, 32, true),
+	bossenemies = numberField("bossEnemies", 0, 10, true),
 	needboss = function(alert, text)
 		alert.s.needBoss = toBoolean(text, alert.s.needBoss)
 		return true
@@ -6609,6 +6622,10 @@ local function printStatus(rest)
 			if settings.bossAlways and alert.def.unit == "target" then
 				local boss = targetIsBoss()
 				msg(L["  Always against bosses: %s (target is a boss right now: %s)."], yesNo(true), boss == nil and L["unknown"] or yesNo(boss))
+			end
+			if (settings.bossEnemies or 0) > 0 then
+				local boss = targetIsBoss()
+				msg(L["  Against a boss only from %d enemies (target is a boss right now: %s)."], settings.bossEnemies, boss == nil and L["unknown"] or yesNo(boss))
 			end
 		end
 	end

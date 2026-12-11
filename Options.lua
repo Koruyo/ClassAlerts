@@ -3092,6 +3092,16 @@ local function createFrame()
 		L["The alert only shows once the fight has lasted this many seconds: for cooldowns you do not fire with the first hit."])
 	paired.CombatDelay.visibleIf = function() return selected.def.kind ~= "stacks" and selected.def.kind ~= "active" end
 	rota.right:row({ paired.MaxEnemies, paired.CombatDelay }, SLIDER, { 4, 190 }, RISE)
+	paired.BossEnemies = tip(addSlider(rota.tab, "BossEnemies", L["Against a boss only from"], 0, 0, 0, 10, 1,
+		function(value) return value == 0 and L["(off)"] or (L["%d enemies"]):format(value) end,
+		function() return cur().bossEnemies or 0 end,
+		function(value)
+			cur().bossEnemies = value
+			changed()
+		end),
+		L["While your target is a boss, the alert only shows with at least this many enemies in range, the boss included: for a spell that is not worth its mana on a boss alone. 0 switches the condition off. The range is the one set for the enemy count. Enemy nameplates must be switched on for this."])
+	paired.BossEnemies.visibleIf = function() return selected.def.kind == "ready" end
+	rota.right:add(paired.BossEnemies, SLIDER, 4, RISE)
 	-- Talente und Art des Gegners: drei Eingabefelder, Enter übernimmt
 	rota.left:section(L["Talents and kind of enemy"])
 	local function addListBox(field, label, body)
