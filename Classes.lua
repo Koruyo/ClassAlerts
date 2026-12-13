@@ -555,8 +555,18 @@ ready("DRUID", "dru_maul", { ids = { 6807, 6808, 6809, 8972, 9745, 9880, 9881 },
 -- ShamanAlerts in ClassAlerts.lua. Alle hier starten ausgeschaltet.
 -------------------------------------------------------------------------------
 
-ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "power_surge.ogg" })
-ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, off = true, slot = "below", sound = "thunder.ogg" })
+-- 0.9.6: als Elementar ab Werk an, wie in der Liste der Sim (vorher aus, in jeder Spezialisierung)
+ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, specs = "elemental", slot = "lowLeft", sound = "power_surge.ogg" }).defaults.eleRevision = 1
+ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, specs = "elemental", slot = "below", sound = "thunder.ogg" }).defaults.eleRevision = 1
+-- 0.9.6: Flammenschock auf möglichst viele Ziele. Trägt das eigene Ziel ihn schon und ein anderer Gegner im
+-- Umkreis nicht, fordert dieser Alarm zum Zielwechsel auf (ns.spreadWanted). Er steht an der Stelle der Schocks.
+do
+	local def = ready("SHAMAN", "sha_flamespread", { ids = { 8050, 8052, 8053, 10447, 10448, 29228 }, names = { "Flame Shock", "Flammenschock" }, title = L["Flame Shock: switch target"],
+		artName = L["Flame Shock: switch target"], group = "shocks", combat = true, specs = "elemental,enhancement", slot = "sides", size = 120, pulse = true, sound = "fire_whoosh.ogg" })
+	def.spreadOf = "flameshock" -- die Uhr dieses Fehlt-Alarms sagt, welche Ziele den Debuff tragen
+	def.defaults.enemyRange = 20
+	def.defaults.placeLike = "earthshock" -- Lage und Größe teilt er mit den Schocks
+end
 -- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
 ready("SHAMAN", "sha_lightningbolt", { ids = { 403, 529, 548, 915, 943, 6041, 10391, 10392, 15207, 15208 }, names = { "Lightning Bolt", "Blitzschlag" }, range = true, combat = true, off = true, specs = "elemental", slot = "below", sound = "thunder.ogg" })
 -- Totem der Erdung, sobald das Ziel einen Zauber wirkt: Das Totem fängt ihn ab.
@@ -593,6 +603,9 @@ do
 			d.placeLike = "firenova"
 			d.splitRevision = 1 -- gespeicherte Einstellungen von vorher behalten ihren eigenen Platz (upgradeSettings)
 		end
+		-- 0.9.6: "Feuertotem fehlt" nur mit einem Gegner im Umkreis der Feuernova. Wer auf Abstand kämpft, braucht es nicht.
+		d.needEnemies = fire
+		d.enemyRange = 10
 		local def = add("SHAMAN", entry[1], "totem", o, d, fixedTitle(L["%s missing"]:format(entry[2])), "buffs")
 		def.element = element -- 1 Feuer, 2 Erde, 3 Wasser, 4 Luft: die Plätze der Totem-Leiste
 		def.picture = entry[3]
