@@ -3102,6 +3102,13 @@ local function createFrame()
 		L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."], function(alert) return alert.def.kind == "ready" end)
 	readyPicker.visibleIf = readyOnly
 	rota.right:add(readyPicker, 28, 0, 4)
+	-- Pause nach einem anderen Zauber (Kettenblitz während der Blitzbeherrschung)
+	do
+		local pausePicker = addAlertPicker("pauseAfter", L["Pause after"],
+			L["After you used one of the chosen spells the alert stays silent for the time set below: for a spell you do not cast while the effect of another one runs, like Chain Lightning during Lightning Mastery. The addon goes by its own clock of your casts."], function(alert) return alert.def.kind == "ready" end)
+		pausePicker.visibleIf = readyOnly
+		rota.right:add(pausePicker, 28, 0, 4)
+	end
 	-- Jäger: der Max-Weave zählt, was zuletzt geschah, ein Automatischer Schuss oder einer der gewählten Zauber
 	do
 		local function hunterReady() return selected.def.kind == "ready" and viewClass() == "HUNTER" end
@@ -3176,6 +3183,26 @@ local function createFrame()
 		L["Your debuff is kept on at most this many enemies at a time: while that many other enemies carry it, the alert stays silent, and so does the hint to switch the target. The addon goes by its own clock of your casts and by the enemy nameplates. 0 means no limit."])
 	paired.MaxTargets.visibleIf = function() return selected.def.kind == "missing" and selected.def.unit == "target" end
 	rota.right:row({ paired.EleEnemies, paired.MaxTargets }, SLIDER, { 4, 190 }, RISE)
+	-- Pause nach einem anderen Zauber: wie lange, und ab wie vielen Gegnern sie nicht gilt
+	paired.PauseSeconds = tip(addSlider(rota.tab, "PauseSeconds", L["Pause for"], 0, 0, 0, 30, 1,
+		function(value) return value == 0 and L["(off)"] or ("%d s"):format(value) end,
+		function() return cur().pauseSeconds or 0 end,
+		function(value)
+			cur().pauseSeconds = value
+			changed()
+		end),
+		L["So many seconds after one of the spells chosen under \"Pause after\" the alert stays silent. Set it to the duration of the effect, 15 seconds for Lightning Mastery. 0 switches the pause off."])
+	paired.PauseEnemies = tip(addSlider(rota.tab, "PauseEnemies", L["No pause from"], 0, 0, 0, 10, 1,
+		function(value) return value == 0 and L["(always pause)"] or (L["%d enemies"]):format(value) end,
+		function() return cur().pauseEnemies or 0 end,
+		function(value)
+			cur().pauseEnemies = value
+			changed()
+		end),
+		L["From this many enemies in range the pause does not apply: in the list of the sim the Elemental shaman casts Chain Lightning against several enemies even during Lightning Mastery. 0 means the pause always applies. The range is the one set for the enemy count. Enemy nameplates must be switched on for this."])
+	paired.PauseSeconds.visibleIf = function() return selected.def.kind == "ready" and (cur().pauseAfter or "") ~= "" end
+	paired.PauseEnemies.visibleIf = paired.PauseSeconds.visibleIf
+	rota.right:row({ paired.PauseSeconds, paired.PauseEnemies }, SLIDER, { 4, 190 }, RISE)
 	-- Talente und Art des Gegners: drei Eingabefelder, Enter übernimmt
 	rota.left:section(L["Talents and kind of enemy"])
 	local function addListBox(field, label, body)
@@ -4182,7 +4209,7 @@ local function createFrame()
 	atSlider.visibleIf = function() return not chosenKind.missing end
 	-- Raid-Verbrauchsgüter: welche Gegenstände der Sim-Liste zählen. Ein Klick auf einen Eintrag schaltet ihn um.
 	local function raidItems() return S.RaidItems(viewClass()) end
-	local raidButton = tip(addButton(supply, "", 330, RX, -184, function(self)
+	local raidButton = tip(addButton(supply, "", 206, RX, -184, function(self)
 		pcall(skin.contextMenu, self, function(_, root)
 			for _, id in ipairs(raidItems()) do
 				local name = S.RaidName(id)
@@ -4206,6 +4233,13 @@ local function createFrame()
 	raidButton.visibleIf = function() return chosenKind.key == "raid" end
 	raidButton.raidChoice = true
 	widgets[#widgets + 1] = raidButton
+	-- 0.9.8: die Einkaufsliste für Auctionator, daneben
+	local shoppingButton = tip(addButton(supply, L["Auctionator shopping list"], 206, RX + 214, -184, function()
+		S.CreateShoppingList(viewClass())
+	end), L["Creates the shopping list \"ClassAlerts Raid\" in Auctionator with every consumable that counts here. Of equal ones, like two meals with the same buff, it takes the cheapest by Auctionator's last scan. The chat shows the prices, and where to get what the auction house does not sell, like Juju or R.O.I.D.S. Also: /cla shopping"], L["Auctionator shopping list"])
+	shoppingButton.visibleIf = function() return chosenKind.key == "raid" end
+	shoppingButton.raidShopping = true
+	widgets[#widgets + 1] = shoppingButton
 
 	-- Waffenvorrat: welche Sorten er zählt (ohne Wahl die zur angelegten Waffe passende)
 	local stockButton = tip(addButton(supply, "", 220, RX + 200, -184, function(self)

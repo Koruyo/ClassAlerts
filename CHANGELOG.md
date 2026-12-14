@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.9.8
+Shaman, after the priority list of the sim for Elemental:
+- "Chain Lightning ready" stays silent for 15 seconds after you used Lightning Mastery while you
+  fight a single enemy: the sim does not cast Chain Lightning then, and since Lightning Mastery
+  takes its cooldown away, the alert used to stand there the whole time. From two enemies within
+  20 yards it shows as before. The addon goes by its own clock of your casts; with enemy
+  nameplates switched off it assumes a single enemy
+- The condition behind it is new on the Rotation tab of every "spell ready" alert: "Pause after"
+  (a list of spells), "Pause for" (seconds) and "No pause from" (enemies)
+
+Supplies, raid consumables:
+- New: a shopping list for Auctionator. The button "Auctionator shopping list" next to the item
+  list, or `/cla shopping`, creates the list "ClassAlerts Raid" in Auctionator with every consumable that
+  counts for your character. Of equal ones (two meals with the same buff, two elixirs with the
+  same effect) it takes the cheapest by Auctionator's last scan. The chat shows each price, what
+  you already carry and the sum for one of each
+- What the auction house does not sell stays off the list and gets a hint where to get it
+  instead: Juju Power and Juju Might (E'ko in Winterspring), R.O.I.D.S. and the other four from
+  the Blasted Lands with the parts each one takes, Demonic Rune, Rumsey Rum, Gordok Green Grog.
+  Bogling Root, Winterfall Firewater and Dark Rune get their hint when no price is known
+
 ## 0.9.7
 Hunter:
 - Two new alerts for the max melee weave, as in the Wowhead rotation and the "clean weave" of the

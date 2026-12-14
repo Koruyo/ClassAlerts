@@ -587,7 +587,15 @@ ready("DRUID", "dru_swipe", { ids = { 779, 780, 769, 9754, 9908 }, names = { "Sw
 
 -- 0.9.6: als Elementar ab Werk an, wie in der Liste der Sim (vorher aus, in jeder Spezialisierung)
 ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, specs = "elemental", slot = "lowLeft", sound = "power_surge.ogg" }).defaults.eleRevision = 1
-ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, specs = "elemental", slot = "below", sound = "thunder.ogg" }).defaults.eleRevision = 1
+-- 0.9.8: wie in der Liste der Sim (chain_lightning if multi_target or not aura(elemental_mastery).is_active): gegen
+-- ein Ziel schweigt der Alarm, solange die Blitzbeherrschung läuft. Sie hält 15 Sekunden und nimmt dem Kettenblitz
+-- die Abklingzeit, ohne die Pause stünde der Alarm die ganze Zeit. Ab zwei Gegnern im Umkreis von 20 Metern gilt sie nicht.
+do
+	local def = ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, specs = "elemental", slot = "below", sound = "thunder.ogg" })
+	local d = def.defaults
+	d.eleRevision = 1
+	d.pauseAfter, d.pauseSeconds, d.pauseEnemies, d.enemyRange, d.pauseRevision = "sha_mastery", 15, 2, 20, 1
+end
 -- 0.9.6: Flammenschock auf möglichst viele Ziele. Trägt das eigene Ziel ihn schon und ein anderer Gegner im
 -- Umkreis nicht, fordert dieser Alarm zum Zielwechsel auf (ns.spreadWanted). Er steht an der Stelle der Schocks.
 do

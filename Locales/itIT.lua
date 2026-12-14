@@ -1554,3 +1554,38 @@ L["Max melee weave: as soon as you used a melee spell since your last Auto Shot 
 
 -- 0.9.7: judgement on the target
 L["Judgement on the target"] = "Giudizio sul bersaglio"
+
+-- 0.9.8: pause after another spell
+L["Pause after"] = "Pausa dopo"
+L["After you used one of the chosen spells the alert stays silent for the time set below: for a spell you do not cast while the effect of another one runs, like Chain Lightning during Lightning Mastery. The addon goes by its own clock of your casts."] = "Dopo aver usato uno degli incantesimi scelti, l'avviso resta in silenzio per il tempo impostato sotto: per un incantesimo che non lanci mentre è attivo l'effetto di un altro, come Catena di Fulmini durante la Maestria del Fulmine. L'addon si basa sul proprio orologio dei tuoi incantesimi."
+L["Pause for"] = "Pausa per"
+L["So many seconds after one of the spells chosen under \"Pause after\" the alert stays silent. Set it to the duration of the effect, 15 seconds for Lightning Mastery. 0 switches the pause off."] = "L'avviso resta in silenzio per questi secondi dopo uno degli incantesimi scelti in «Pausa dopo». Imposta la durata dell'effetto, 15 secondi per la Maestria del Fulmine. 0 disattiva la pausa."
+L["No pause from"] = "Nessuna pausa da"
+L["(always pause)"] = "(pausa sempre)"
+L["From this many enemies in range the pause does not apply: in the list of the sim the Elemental shaman casts Chain Lightning against several enemies even during Lightning Mastery. 0 means the pause always applies. The range is the one set for the enemy count. Enemy nameplates must be switched on for this."] = "Da questo numero di nemici nel raggio la pausa non vale: nella lista del simulatore lo sciamano Elementale lancia Catena di Fulmini contro più nemici anche durante la Maestria del Fulmine. 0 significa che la pausa vale sempre. Il raggio è quello impostato per il numero di nemici. Le barre del nome dei nemici devono essere attive."
+L["  Pause for %d s after %s, not from %d enemies (paused right now: %s)."] = "  Pausa di %d s dopo %s, non da %d nemici (in pausa ora: %s)."
+
+-- 0.9.8: Auctionator shopping list
+L["Blasted Lands: hand in %s to Bloodmage Drazial or Bloodmage Lynnore. The parts drop from the hyenas, boars, scorpoks, basilisks and vultures there."] = "Terre Devastate: consegna %s al Mago del Sangue Drazial o alla Maga del Sangue Lynnore. I pezzi cadono da iene, cinghiali, scorpidi, basilischi e avvoltoi della zona."
+L["E'ko only drops while you carry the Cache of Mau'ari from his quest."] = "L'E'ko cade solo finché porti con te lo Scrigno di Mau'ari (Cache of Mau'ari) della sua missione."
+L["Winterfall E'ko from the Winterfall furbolgs in Winterspring, east of Everlook. Hand them in to Witch Doctor Mau'ari in Everlook: 3 E'ko give 3 Juju."] = "E'ko dei Cadinverno dai furbolg Cadinverno a Fontefredda, a est di Lungavista. Consegnali allo Stregone Mau'ari a Lungavista: 3 E'ko danno 3 Juju."
+L["Frostmaul E'ko from the Frostmaul giants in the south of Winterspring. Hand them in to Witch Doctor Mau'ari in Everlook: 3 E'ko give 3 Juju."] = "E'ko dei giganti Frostmaul nel sud di Fontefredda. Consegnali allo Stregone Mau'ari a Lungavista: 3 E'ko danno 3 Juju."
+L["Drops from demons and satyrs: fastest from the Legashi satyrs in the north of Azshara, also in Felwood and in Dire Maul East."] = "Cade da demoni e satiri: più in fretta dai satiri Legashi nel nord di Azshara, anche a Vilbosco e a Maglio Infausto Est."
+L["Reward of the repeatable quest \"Whiskey Slim's Lost Grog\" in Stranglethorn."] = "Ricompensa della missione ripetibile «Whiskey Slim's Lost Grog» a Rovotorto."
+L["Sold by Stomper Kreeg in Dire Maul North once you are king of the Gordok (tribute run)."] = "Venduto da Kreeg il Pestatore a Maglio Infausto Nord quando sei re dei Gordok (run del tributo)."
+L["Drops from Boglings, Nightsabers and Webwood Lurkers in Teldrassil."] = "Cade da Bogling, pantere notturne e ragni di Tessibosco a Teldrassil."
+L["Drops from the Winterfall furbolgs in Winterspring, the same ones that carry the E'ko for Juju Power."] = "Cade dai furbolg Cadinverno a Fontefredda, gli stessi che portano l'E'ko per il Juju del potere."
+L["Drops in Scholomance."] = "Cade a Scholomance."
+L["The shopping list needs the addon Auctionator: it is not installed or too old."] = "La lista della spesa richiede l'addon Auctionator: non è installato o è troppo vecchio."
+L["No raid consumables count for this character: tick some under Supplies, Raid consumables."] = "Nessun consumabile da incursione conta per questo personaggio: spuntane alcuni in Scorte, Consumabili da incursione."
+L["no price known"] = "prezzo sconosciuto"
+L["(cheaper than %s)"] = "(più economico di %s)"
+L["(in your bags: %d)"] = "(nelle borse: %d)"
+L["Shopping list \"%s\" created in Auctionator: %d items, of equal ones the cheapest."] = "Lista della spesa «%s» creata in Auctionator: %d oggetti, il più economico tra gli equivalenti."
+L["  One of each costs %s."] = "  Uno di ciascuno costa %s."
+L["%d without a known price: scan the auction house with Auctionator."] = "%d senza prezzo noto: scansiona la casa d'aste con Auctionator."
+L["  Not in the auction house, where to get it:"] = "  Non alla casa d'aste, dove ottenerlo:"
+L["bound to you, no source on record."] = "vincolato a te, nessuna fonte registrata."
+L["  /cla shopping - an Auctionator shopping list of your raid consumables, of equal ones the cheapest; with hints where to get what is not sold"] = "  /cla shopping - una lista della spesa di Auctionator con i tuoi consumabili da incursione, il più economico tra gli equivalenti; con indicazioni su dove trovare ciò che non si vende"
+L["Auctionator shopping list"] = "Lista della spesa di Auctionator"
+L["Creates the shopping list \"ClassAlerts Raid\" in Auctionator with every consumable that counts here. Of equal ones, like two meals with the same buff, it takes the cheapest by Auctionator's last scan. The chat shows the prices, and where to get what the auction house does not sell, like Juju or R.O.I.D.S. Also: /cla shopping"] = "Crea in Auctionator la lista della spesa «ClassAlerts Raid» con ogni consumabile che conta qui. Tra gli equivalenti, come due cibi con lo stesso beneficio, prende il più economico secondo l'ultima scansione di Auctionator. La chat mostra i prezzi e dove trovare ciò che la casa d'aste non vende, come Juju o R.O.I.D.S. Anche: /cla shopping"

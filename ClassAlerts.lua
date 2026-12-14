@@ -1598,6 +1598,9 @@ local CUSTOM_DEFAULTS = {
 	bossEnemies = 0, -- nur bei "Zauber bereit": ist das Ziel ein Boss, erst ab so vielen Gegnern im Umkreis (0 = egal)
 	frontEnemies = 0, -- nur bei "Zauber bereit": ab so vielen Gegnern im Umkreis hinter keinem Alarm zurückstehen (0 = aus)
 	eleEnemies = 0, -- nur bei "Zauber bereit": als Elementar-Schamane erst ab so vielen Gegnern im Umkreis (0 = aus)
+	-- nur bei "Zauber bereit": nach dem Wirken der Zauber dieser Alarme so viele Sekunden schweigen (0.9.8, Kettenblitz
+	-- während der Blitzbeherrschung); ab "pauseEnemies" Gegnern im Umkreis gilt die Pause nicht (0 = sie gilt immer)
+	pauseAfter = "", pauseSeconds = 0, pauseEnemies = 0,
 	maxTargets = 0, -- nur bei "fehlt" auf dem Ziel: den Debuff auf höchstens so vielen Gegnern zugleich halten (0 = ohne Grenze)
 	specs = "", -- nur in diesen Spezialisierungen zeigen (Schlüssel durch Komma getrennt, "" = in jeder)
 	needPlayer = false, -- nur solange das Ziel ein Spieler ist (PvP)
@@ -4919,6 +4922,27 @@ function ns.lastOfWeave(list)
 	return nil
 end
 
+-- "Pause nach" (0.9.8): Wurde einer der Zauber der genannten Alarme vor weniger als "pauseSeconds" Sekunden gewirkt,
+-- schweigt der Alarm. So folgt Kettenblitz der Liste der Sim für den Elementar: gegen ein Ziel nicht, solange die
+-- Blitzbeherrschung läuft (15 Sekunden nach ihrem Wirken, die eigene Uhr des Addons). Ab "pauseEnemies" Gegnern im
+-- Umkreis gilt die Pause nicht; ist die Zahl unbekannt, gilt sie.
+function ns.pausedNow(alert)
+	local seconds, list = alert.s.pauseSeconds or 0, alert.s.pauseAfter
+	if seconds <= 0 or type(list) ~= "string" or list == "" then return false end
+	local now, by = GetTime and GetTime() or 0, nil
+	for key in list:gmatch("[^,%s]+") do
+		local other = alerts[key]
+		if other and other ~= alert and other.usedAt and now - other.usedAt < seconds then by = other end
+	end
+	if not by then return false end
+	local most = alert.s.pauseEnemies or 0
+	if most > 0 then
+		local enemies = nearbyEnemies(alert.s.enemyRange)
+		if enemies ~= nil and enemies >= most then return false end
+	end
+	return true, by
+end
+
 -- "Nur solange diese Zauber bereit sind": Klingt einer der Zauber der genannten Alarme gerade ab?
 -- Ein unbekannter Zauber zählt nicht.
 function ns.othersCooling(alert)
@@ -5112,6 +5136,8 @@ function conditionMet(alert)
 		local enemies = nearbyEnemies(alert.s.enemyRange)
 		if enemies ~= nil and enemies < alert.s.eleEnemies then return false end
 	end
+	-- Pause nach einem anderen Zauber (Kettenblitz während der Blitzbeherrschung)
+	if ready and not inverted and ns.pausedNow(alert) then return false end
 	-- "Ziel wechseln": nur solange ein anderer Gegner im Umkreis den Debuff nicht trägt
 	if ready and alert.def.spreadOf and not ns.spreadWanted(alert) then return false end
 	-- Ist das Ziel ein Boss: erst ab so vielen Gegnern im Umkreis. Verrät das Spiel die Zahl nicht, gilt das nicht.
@@ -5873,6 +5899,12 @@ local function upgradeSettings(def, stored)
 		if stored.specs == "" then stored.specs = def.defaults.specs end
 		stored.weaveRevision = 1
 	end
+	-- 0.9.8: Kettenblitz pausiert als Elementar während der Blitzbeherrschung, außer gegen mehrere Gegner. Die zählt
+	-- er im Umkreis von 20 Metern; wer den alten Umkreis nie für eine Gegnerzahl benutzt hat, bekommt den neuen.
+	if def.defaults.pauseRevision and stored.pauseRevision == nil then
+		if stored.enemyRange == 10 and not stored.needEnemies then stored.enemyRange = def.defaults.enemyRange end
+		stored.pauseRevision = 1
+	end
 	-- Bis 0.9.6 zeigten Erd-, Wasser- und Lufttotem das gemalte Bild, weil es kein anderes gab. Seit 0.9.7 haben
 	-- sie eigene Bilder je Stil; wer das alte nie geändert hat, bekommt einmalig das neue.
 	if def.defaults.totemArtRevision and stored.totemArtRevision == nil then
@@ -6431,6 +6463,21 @@ local FIELDS = {
 		alert.s.whileCooling = table.concat(keys, ",")
 		return true
 	end,
+	pauseafter = function(alert, text)
+		local wanted = text:lower():gsub("%s+", "")
+		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
+			alert.s.pauseAfter = ""
+			return true
+		end
+		local keys = {}
+		for key in wanted:gmatch("[^,]+") do
+			local other = alerts[key]
+			if not other or other.def.kind ~= "ready" then return false, (L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."]):format(key) end
+			keys[#keys + 1] = key
+		end
+		alert.s.pauseAfter = table.concat(keys, ",")
+		return true
+	end,
 	shotsince = function(alert, text)
 		local wanted = text:lower():gsub("%s+", "")
 		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
@@ -6566,6 +6613,7 @@ local FIELDS = {
 	bossenemies = numberField("bossEnemies", 0, 10, true),
 	frontenemies = numberField("frontEnemies", 0, 10, true),
 	eleenemies = numberField("eleEnemies", 0, 10, true),
+	pauseseconds = numberField("pauseSeconds", 0, 60, true), pauseenemies = numberField("pauseEnemies", 0, 10, true),
 	maxtargets = numberField("maxTargets", 0, 10, true),
 	needboss = function(alert, text)
 		alert.s.needBoss = toBoolean(text, alert.s.needBoss)
@@ -6992,6 +7040,9 @@ local function printStatus(rest)
 				local boss = targetIsBoss()
 				msg(L["  Against a boss only from %d enemies (target is a boss right now: %s)."], settings.bossEnemies, boss == nil and L["unknown"] or yesNo(boss))
 			end
+			if (settings.pauseSeconds or 0) > 0 and (settings.pauseAfter or "") ~= "" then
+				msg(L["  Pause for %d s after %s, not from %d enemies (paused right now: %s)."], settings.pauseSeconds, settings.pauseAfter, settings.pauseEnemies or 0, yesNo(ns.pausedNow(alert)))
+			end
 			if (settings.eleEnemies or 0) > 0 then msg(L["  As Elemental only from %d enemies (your specialization right now: %s)."], settings.eleEnemies, tostring(ns.currentSpec() or L["unknown"])) end
 			if (settings.frontEnemies or 0) > 0 then msg(L["  From %d enemies it does not stand back behind other alerts (right now: %s)."], settings.frontEnemies, yesNo(ns.frontNow(alert))) end
 		end
@@ -7021,6 +7072,7 @@ local function printHelp()
 	print(L["  /cla supplies <supply> combat|instances|inside|hide on|off, repeat <0-20>, interval <5-120> - per supply: in combat, in instances, only in instances, hide the text after the last sound, how often and how far apart the sound comes"])
 	print(L["  /cla supplies <supply> spec ele,enh,resto|all - per supply: only in these specializations"])
 	print(L["  /cla supplies new [text], <supply> items <names, IDs or links>, <supply> text <text>, delete <supply> - your own supplies"])
+	print(L["  /cla shopping - an Auctionator shopping list of your raid consumables, of equal ones the cheapest; with hints where to get what is not sold"])
 	print(L["  /cla spec [auto|elemental|enhancement|restoration] - show your specialization or set it by hand"])
 	print(L["  /cla profile - page for profiles and sharing; /cla profile save|load|delete <name>, /cla profile list"])
 	print(L["  /cla export - the settings as text to pass on"])
@@ -7205,6 +7257,11 @@ commands.font = function(rest)
 	msg(L["Font changed."])
 end
 
+-- 0.9.8: Einkaufsliste der Raid-Verbrauchsgüter für Auctionator
+commands.shopping = function()
+	if ns.Supplies and ns.Supplies.CreateShoppingList then ns.Supplies.CreateShoppingList() end
+end
+commands.einkauf = commands.shopping
 commands.help = printHelp
 commands.hilfe = printHelp
 
