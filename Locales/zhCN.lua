@@ -1550,3 +1550,16 @@ L["As Elemental an enemy within 20 yards is enough: against a single enemy the s
 
 -- 0.9.6: switch target, with the limit of targets
 L["Shows while your target already carries your Flame Shock and another enemy in range does not: switch to that enemy and put Flame Shock there too. It stops at the number of targets set for \"Flame Shock missing\", three from the factory. The addon goes by its own clock of your casts, and enemy nameplates must be switched on."] = "当你的目标已有你的烈焰震击，而范围内另一个敌人没有时显示：切换到那个敌人并对其施放烈焰震击。达到“缺少烈焰震击”所设的目标数量（默认三个）后停止。插件依据自己记录的施法时间判断，且必须开启敌方姓名板。"
+
+-- 0.9.7: max melee weave
+L["Max melee weave: walk in"] = "极限近战穿插：靠近"
+L["Max melee weave: walk out"] = "极限近战穿插：退开"
+L["Only with a shot since"] = "仅在这些之后射击过"
+L["The alert only shows once an Auto Shot went off since you last used one of the chosen spells. For the hunter's max melee weave: after every shot walk in. What happened before the fight does not count."] = "只有在你上次使用所选法术之一后又进行过一次自动射击时，提醒才会显示。用于猎人的极限近战穿插：每次射击后靠近。战斗开始前发生的不计入。"
+L["Only used since the shot"] = "仅在射击后使用过"
+L["The alert only shows once you used one of the chosen spells since your last Auto Shot. For the hunter's max melee weave: after the strike walk out again. The game does not tell the addon about the weapon swing itself, so the melee spells count instead."] = "只有在你上次自动射击之后使用过所选法术之一时，提醒才会显示。用于猎人的极限近战穿插：打完再退开。游戏不会把武器挥击本身告诉插件，所以改为统计近战法术。"
+L["Max melee weave, as in the Wowhead rotation: after every Auto Shot it asks you to walk into melee, until you stand there. Switch it on together with \"walk out\" and switch the two plain weave alerts off. It goes well with the alerts for Arcane Shot, Multi-Shot, Immolation Trap and Wing Clip."] = "极限近战穿插，与 Wowhead 的循环一致：每次自动射击后提醒你走进近战，直到你站到近战距离。请与“退开”一起开启，并关闭两个普通的穿插提醒。可搭配奥术射击、多重射击、献祭陷阱和摔绊的提醒。"
+L["Max melee weave: as soon as you used a melee spell since your last Auto Shot (Raptor Strike, Mongoose Bite, Immolation Trap, Wing Clip or Strider Kick), it asks you to walk out again and shoot. The game does not tell the addon about the weapon swing itself: wait for the swing before you leave."] = "极限近战穿插：只要你在上次自动射击之后使用过近战法术（猛禽一击、猫鼬撕咬、献祭陷阱、摔绊或 Strider Kick），它就提醒你再次退开并射击。游戏不会把武器挥击本身告诉插件：离开前请等挥击落下。"
+
+-- 0.9.7: judgement on the target
+L["Judgement on the target"] = "目标身上的审判"

@@ -1473,6 +1473,9 @@ ns.ROTATION_ORDER = {
 	{ "flameshock", "sha_lightningbolt" }, { "sha_chainlightning", "sha_lightningbolt" },
 	{ "mag_arcanewrath", "mag_arcaneblastfill" }, { "mag_fireblast", "mag_scorchfill" }, { "mag_fireblast", "mag_frostfirebolt" }, { "mag_coneofcold", "mag_frostbolt" },
 	{ "dru_primalbite", "dru_maul" },
+	-- 0.9.7: die neuen Alarme hängen hinten an; eigene Listen lassen die Voreinstellungen der anderen unverändert
+	{ "war_overpower", "war_mortalstrike", "war_slam" }, { "pal_judgement", "pal_hammerofwrath", "pal_holystrike", "pal_consecration", "pal_holyshock", "pal_holyshield", "pal_exorcism", "pal_holywrath" },
+	{ "rog_shank", "rog_ghostlystrike", "rog_backstab" }, { "mag_fireblast", "mag_fireball" }, { "dru_primalbite", "dru_swipe" },
 }
 -- Die Listen der ersten Fassung: Wer deren Rangfolge nie geändert hat, zieht auf die heutige um.
 local ROTATION_ORDER_1 = {
@@ -1561,6 +1564,8 @@ local CUSTOM_DEFAULTS = {
 	afterShot = false, -- nur bei "Zauber bereit", Jäger: erst wieder, wenn seit dem letzten Wirken ein Automatischer Schuss fiel
 	shotWindow = 0, -- nur bei "Zauber bereit", Jäger: nur so viele Sekunden nach einem Automatischen Schuss (0 = immer)
 	whileCooling = "", -- nur bei "Zauber bereit": nur solange die Zauber dieser Alarme nicht bereit sind (Schlüssel durch Komma getrennt)
+	shotSince = "", -- nur bei "Zauber bereit", Jäger: erst wenn seit dem letzten Wirken der Zauber dieser Alarme ein Automatischer Schuss fiel
+	useSince = "", -- nur bei "Zauber bereit", Jäger: erst wenn seit dem letzten Automatischen Schuss einer der Zauber dieser Alarme gewirkt wurde
 	ignoreCooldown = false, -- nur bei "Zauber bereit": auch zeigen, während der eigene Zauber abklingt (er liefert dann nur Reichweite und Bild)
 	reachDim = false, -- je weiter das Ziel weg ist, desto blasser zeigen (siehe ns.reachBand)
 	needReach = false, -- nur mit einem angreifbaren Ziel in Reichweite des weitesten Schadenszaubers (meist Blitzschlag)
@@ -2504,6 +2509,9 @@ local function noteCast(spellID)
 					alert.dots = alert.dots or {}
 					alert.dots[alert.castTarget] = alert.castAt
 				end
+				-- 0.9.7: Verrät das Spiel nicht, wer das Ziel ist, zählt stattdessen der Zielwechsel (ns.dotVisits)
+				alert.visits = alert.visits or {}
+				alert.visits[state.targetEpoch or 0] = alert.castAt
 			end
 		end
 	end
@@ -3507,7 +3515,10 @@ function ns.undottedEnemies(alert, yards)
 	end
 	local dots, now, combat = alert.dots or {}, GetTime and GetTime() or 0, inCombat()
 	-- zweite Antwort: wie viele lebende Gegner ihn gerade tragen, in jeder Entfernung (für "höchstens auf N Zielen")
+	-- das Spiel verrät nicht, wer das Ziel ist oder wer hinter einer Plakette steckt: dann zählen die Zielwechsel
+	local hidden = plain(UnitExists("target"), false) and targetGUID() == nil
 	local ok, count, carrying = pcall(function()
+		if hidden then return nil end
 		local total, carriers = 0, 0
 		for index = 1, MAX_NAMEPLATES do
 			local unit = "nameplate" .. index
@@ -3517,7 +3528,7 @@ function ns.undottedEnemies(alert, yards)
 			if not near and plain(UnitExists(unit), false) and plain(UnitCanAttack("player", unit), false) and not plain(UnitIsDeadOrGhost(unit), false) then alive = true end
 			if alive then
 				local guid = UnitGUID(unit)
-				if guid == nil or isSecret(guid) then return nil end
+				if guid == nil or isSecret(guid) then hidden = true; return nil end
 				local castAt = dots[guid]
 				if castAt and castAt + duration > now then
 					carriers = carriers + 1
@@ -3528,8 +3539,37 @@ function ns.undottedEnemies(alert, yards)
 		end
 		return total, carriers
 	end)
+	if ok and count == nil and hidden then
+		-- 0.9.7: ohne Namen der Gegner zählen: so viele Gegner stehen im Umkreis, auf so viele Ziele ging der Zauber
+		-- zuletzt. Ein gestorbener Träger zählt bis zum Ablauf mit, der Hinweis kommt dann eher zu selten als zu oft.
+		local near = nearbyEnemies(yards)
+		if near == nil then return nil end
+		local carriers = ns.dotVisits(alert)
+		return math.max(0, near - carriers), carriers, true
+	end
 	if not ok or count == nil then return nil end
 	return count, carrying
+end
+
+-- 0.9.7: Verrät das Spiel dem Addon nicht, wer ein Gegner ist (kein Name hinter Ziel und Plakette), zählt es
+-- die Zielwechsel: Jeder Wechsel eröffnet einen neuen Besuch, und der Zauber gilt dem Besuch, in dem er gewirkt
+-- wurde. Liefert, auf wie vielen Besuchen der Debuff nach der Uhr noch läuft, und wann er auf das jetzige Ziel
+-- ging (nil: seit dem letzten Zielwechsel nicht). Wer zu einem Ziel zurückkehrt, gilt als neues Ziel.
+function ns.dotVisits(alert)
+	local visits, now, duration = alert.visits, GetTime and GetTime() or 0, alert.s.auraDuration or 0
+	if not visits then return 0, nil end
+	local running = 0
+	for epoch, castAt in pairs(visits) do
+		if castAt + duration > now then running = running + 1 else visits[epoch] = nil end
+	end
+	return running, visits[state.targetEpoch or 0]
+end
+
+-- Wann ging der Debuff eines Fehlt-Alarms auf das jetzige Ziel? Nach dem Namen des Ziels, sonst nach dem Besuch.
+function ns.dotOnTarget(alert)
+	local guid = targetGUID()
+	if guid then return alert.dots and alert.dots[guid] end
+	return select(2, ns.dotVisits(alert))
 end
 
 -- "Höchstens auf N Zielen" (0.9.6, wie multidot max_dots=3 in der Sim): Tragen schon so viele lebende Gegner den
@@ -3541,8 +3581,7 @@ function ns.targetsFull(alert, others)
 	local _, carrying = ns.undottedEnemies(alert, 20)
 	if carrying == nil then return false end
 	if others then
-		local guid = targetGUID()
-		local castAt = guid and alert.dots and alert.dots[guid]
+		local castAt = ns.dotOnTarget(alert)
 		if castAt and castAt + (alert.s.auraDuration or 0) > (GetTime and GetTime() or 0) then carrying = math.max(0, carrying - 1) end
 	end
 	return carrying >= most, carrying
@@ -3554,8 +3593,7 @@ end
 function ns.spreadWanted(alert)
 	local source = alerts[alert.def.spreadOf or ""]
 	if not source then return false end
-	local guid = targetGUID()
-	local castAt = guid and source.dots and source.dots[guid]
+	local castAt = ns.dotOnTarget(source)
 	if not castAt then return false end
 	local remaining = castAt + (source.s.auraDuration or 0) - (GetTime and GetTime() or 0)
 	if remaining <= math.max(source.s.refresh or 0, 0) then return false end
@@ -4863,6 +4901,24 @@ function ns.othersAvailable(alert)
 	return false
 end
 
+-- Jäger, Max-Weave: Was geschah zuletzt, ein Automatischer Schuss oder einer der Zauber der genannten Alarme?
+-- Liefert "shot", "use" oder nil (in diesem Kampf noch keins von beiden). Was vor dem Kampf lag, zählt nicht;
+-- der Schuss, der den Kampf eröffnet, fällt kurz davor und zählt deshalb mit.
+function ns.lastOfWeave(list)
+	local since = (state.combatSince or 0) - 3
+	local shot = state.lastAutoShot
+	if shot and shot < since then shot = nil end
+	local used
+	for key in tostring(list or ""):gmatch("[^,%s]+") do
+		local other = alerts[key]
+		local at = other and other.usedAt
+		if at and at >= since and (not used or at > used) then used = at end
+	end
+	if shot and (not used or shot >= used) then return "shot" end
+	if used then return "use" end
+	return nil
+end
+
 -- "Nur solange diese Zauber bereit sind": Klingt einer der Zauber der genannten Alarme gerade ab?
 -- Ein unbekannter Zauber zählt nicht.
 function ns.othersCooling(alert)
@@ -5002,6 +5058,10 @@ function conditionMet(alert)
 	if ready and (alert.s.shotWindow or 0) > 0 and state.lastAutoShot then
 		if (GetTime and GetTime() or 0) - state.lastAutoShot > alert.s.shotWindow then return false end
 	end
+	-- Max-Weave: rein, sobald seit dem letzten Nahkampfzauber ein Schuss fiel; raus, sobald seit dem letzten
+	-- Schuss ein Nahkampfzauber gewirkt wurde. Den Schlag der Waffe selbst verrät das Spiel dem Addon nicht.
+	if ready and (alert.s.shotSince or "") ~= "" and ns.lastOfWeave(alert.s.shotSince) ~= "shot" then return false end
+	if ready and (alert.s.useSince or "") ~= "" and ns.lastOfWeave(alert.s.useSince) ~= "use" then return false end
 	-- Nur solange die Zauber anderer Alarme abklingen (beim Weave: erst die Schüsse, dann reinlaufen)
 	if ready and (alert.s.whileCooling or "") ~= "" and ns.othersAvailable(alert) then return false end
 	-- Nur solange die Zauber anderer Alarme bereit sind (Göttliche Gunst erst, wenn der Heilige Schock bereit ist)
@@ -5813,6 +5873,12 @@ local function upgradeSettings(def, stored)
 		if stored.specs == "" then stored.specs = def.defaults.specs end
 		stored.weaveRevision = 1
 	end
+	-- Bis 0.9.6 zeigten Erd-, Wasser- und Lufttotem das gemalte Bild, weil es kein anderes gab. Seit 0.9.7 haben
+	-- sie eigene Bilder je Stil; wer das alte nie geändert hat, bekommt einmalig das neue.
+	if def.defaults.totemArtRevision and stored.totemArtRevision == nil then
+		if stored.texture == def.totemArt then stored.texture = def.defaults.texture end
+		stored.totemArtRevision = 1
+	end
 	-- 0.8.0 zeigte bei seinen neuen Alarmen das Zaubersymbol, weil es noch keine Grafik gab.
 	if def.artRevision and (tonumber(stored.artRevision) or 0) < def.artRevision then
 		if stored.display == "icon" and stored.texture == "art_spark" then
@@ -6126,6 +6192,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 			updateConditions()
 		end
 	elseif event == "PLAYER_TARGET_CHANGED" then
+		state.targetEpoch = (state.targetEpoch or 0) + 1 -- ein neuer Besuch (ns.dotVisits)
 		onTargetChanged()
 	elseif event == "UNIT_HEALTH" then
 		-- häufiges Ereignis: nur die Lebens-Schwelle nachführen
@@ -6362,6 +6429,36 @@ local FIELDS = {
 			keys[#keys + 1] = key
 		end
 		alert.s.whileCooling = table.concat(keys, ",")
+		return true
+	end,
+	shotsince = function(alert, text)
+		local wanted = text:lower():gsub("%s+", "")
+		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
+			alert.s.shotSince = ""
+			return true
+		end
+		local keys = {}
+		for key in wanted:gmatch("[^,]+") do
+			local other = alerts[key]
+			if not other or other.def.kind ~= "ready" then return false, (L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."]):format(key) end
+			keys[#keys + 1] = key
+		end
+		alert.s.shotSince = table.concat(keys, ",")
+		return true
+	end,
+	usesince = function(alert, text)
+		local wanted = text:lower():gsub("%s+", "")
+		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
+			alert.s.useSince = ""
+			return true
+		end
+		local keys = {}
+		for key in wanted:gmatch("[^,]+") do
+			local other = alerts[key]
+			if not other or other.def.kind ~= "ready" then return false, (L["There is no \"spell ready\" alert \"%s\". Please enter keys like hun_aimedshot,hun_arcaneshot, or none."]):format(key) end
+			keys[#keys + 1] = key
+		end
+		alert.s.useSince = table.concat(keys, ",")
 		return true
 	end,
 	reachdim = booleanField("reachDim"),
@@ -7536,7 +7633,7 @@ function ns.sortedAlerts()
 	return list
 end
 ns.internals = {
-	conditionMet = conditionMet, spellKnown = spellKnown, spellUsable = spellUsable, hasAggro = hasAggro,
+	upgradeSettings = upgradeSettings, conditionMet = conditionMet, spellKnown = spellKnown, spellUsable = spellUsable, hasAggro = hasAggro,
 	readySpell = readySpell, spellReady = spellReady, spellInRange = spellInRange, nearbyEnemies = nearbyEnemies, enemyReport = enemyReport, targetCasting = targetCasting, castReport = castReport,
 	partnerOf = partnerOf, partnerWants = partnerWants, standsBehind = standsBehind, targetIsPlayer = targetIsPlayer, targetIsBoss = targetIsBoss, placeLeader = placeLeader, placeMates = placeMates, joinPlacement = joinPlacement, refreshRemaining = refreshRemaining, refreshDue = refreshDue, noteCast = noteCast,
 }

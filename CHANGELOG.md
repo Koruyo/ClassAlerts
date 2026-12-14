@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.9.7
+Hunter:
+- Two new alerts for the max melee weave, as in the Wowhead rotation and the "clean weave" of the
+  sim: "Max melee weave: walk in" shows after every Auto Shot until you stand in melee range,
+  "Max melee weave: walk out" as soon as you used a melee spell since that shot (Raptor Strike,
+  Mongoose Bite, Immolation Trap, Wing Clip or Strider Kick). The game does not tell the addon
+  about the weapon swing itself, so the melee spells count instead. Both are off from the factory,
+  for Survival; switch them on in place of the two plain weave alerts, which stay the steadier
+  "chill" weave
+- Two new conditions behind them, on the Rotation tab of every "spell ready" alert of the hunter:
+  "Only with a shot since" and "Only used since the shot", each with a list of spells. What
+  happened before the fight does not count
+
+All classes, after comparing every rotation at Wowhead with the alerts (where the two differ, the
+conditions follow the priority lists of the sim):
+- Nine new alerts, all off from the factory, each with pictures in the three styles and a second
+  one in the WoW style: "Slam ready" (Arms) and "Retaliation ready" (from two enemies) for the
+  warrior, "Holy Wrath ready" (only against undead and demons) and "Judgement on the target
+  missing" for the paladin, "Backstab ready" for the rogue, "Fireball ready" (Fire), "Arcane
+  Explosion ready" and "Blizzard ready" (both from three enemies) for the mage, "Swipe ready" (bear
+  form, from two enemies) for the druid
+
+Shaman:
+- "Flame Shock: switch target" and the limit of three targets now also work when the game does not
+  tell the addon who an enemy is (no name behind target and nameplates, as in combat): the addon
+  then counts your target changes instead. Each change counts as a new target, so after switching
+  back to an enemy the hint waits for your next Flame Shock there. Enemy nameplates are still needed
+- "Earth totem missing", "Water totem missing" and "Air totem missing" have pictures of their own
+  in the WoW style (two each) and in the simple style; until now there was only the painted one.
+  Stored settings that still show the old painted picture get the new one once
+
 ## 0.9.6
 Shaman, after the priority lists of the sim:
 - New alert "Flame Shock: switch target": while your target already carries your Flame Shock and

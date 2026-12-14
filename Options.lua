@@ -1428,6 +1428,8 @@ local DESCRIPTIONS = {
 	riptide = L["Appears as soon as Riptide is ready. Switched off by default."],
 	flametongue = L["Warns while your main hand does not carry Flametongue Weapon. By default only for Restoration."],
 	sha_flamespread = L["Shows while your target already carries your Flame Shock and another enemy in range does not: switch to that enemy and put Flame Shock there too. It stops at the number of targets set for \"Flame Shock missing\", three from the factory. The addon goes by its own clock of your casts, and enemy nameplates must be switched on."],
+	hun_weavemax = L["Max melee weave, as in the Wowhead rotation: after every Auto Shot it asks you to walk into melee, until you stand there. Switch it on together with \"walk out\" and switch the two plain weave alerts off. It goes well with the alerts for Arcane Shot, Multi-Shot, Immolation Trap and Wing Clip."],
+	hun_weavemaxout = L["Max melee weave: as soon as you used a melee spell since your last Auto Shot (Raptor Strike, Mongoose Bite, Immolation Trap, Wing Clip or Strider Kick), it asks you to walk out again and shoot. The game does not tell the addon about the weapon swing itself: wait for the swing before you leave."],
 	sha_cleanse = L["Shows while you carry a poison or a disease that you can cure yourself. The game decides which ones count, in combat too."],
 	purge = L["Shows while your target carries a buff that you can remove with Purge, for example a magic shield or a heal over time. The game decides which buffs count, in combat too."],
 	totemrange = L["Shows in combat when you have walked out of range of your own totems: a totem that gives a buff is standing, but its buff is gone. Totems without a buff (Searing, Tremor, Windfury ...) do not count."],
@@ -3100,6 +3102,18 @@ local function createFrame()
 		L["The alert only shows while all chosen spells are ready: for a spell you only use together with another, like Divine Favor right before Holy Shock."], function(alert) return alert.def.kind == "ready" end)
 	readyPicker.visibleIf = readyOnly
 	rota.right:add(readyPicker, 28, 0, 4)
+	-- Jäger: der Max-Weave zählt, was zuletzt geschah, ein Automatischer Schuss oder einer der gewählten Zauber
+	do
+		local function hunterReady() return selected.def.kind == "ready" and viewClass() == "HUNTER" end
+		local shotSincePicker = addAlertPicker("shotSince", L["Only with a shot since"],
+			L["The alert only shows once an Auto Shot went off since you last used one of the chosen spells. For the hunter's max melee weave: after every shot walk in. What happened before the fight does not count."], function(alert) return alert.def.kind == "ready" end)
+		shotSincePicker.visibleIf = hunterReady
+		rota.right:add(shotSincePicker, 28, 0, 4)
+		local useSincePicker = addAlertPicker("useSince", L["Only used since the shot"],
+			L["The alert only shows once you used one of the chosen spells since your last Auto Shot. For the hunter's max melee weave: after the strike walk out again. The game does not tell the addon about the weapon swing itself, so the melee spells count instead."], function(alert) return alert.def.kind == "ready" end)
+		useSincePicker.visibleIf = hunterReady
+		rota.right:add(useSincePicker, 28, 0, 4)
+	end
 	-- Jäger: die Schalter des Weave
 	rota.right:add(anytimeCheck, CHECK)
 	rota.right:add(shotCheck, CHECK)

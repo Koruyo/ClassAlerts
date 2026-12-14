@@ -107,7 +107,7 @@ local function baseDefaults(o, slotKey)
 		spellIDs = idSet(o.ids),
 	}
 	-- Bedingungen, die nur einzelne Alarme mitbringen: Wut, eigenes Leben, Combopunkte, Gestalt
-	for _, field in ipairs({ "minRage", "maxRage", "maxEnergy", "minCombo", "maxCombo", "minMana", "maxOwnHealth", "form", "outOfRange", "afterShot", "shotWindow", "whileCooling", "whileReady", "ignoreCooldown", "maxEnemies", "maxHealth", "combatDelay", "knownSpells", "unknownSpells", "creatureTypes" }) do
+	for _, field in ipairs({ "minRage", "maxRage", "maxEnergy", "minCombo", "maxCombo", "minMana", "maxOwnHealth", "form", "outOfRange", "afterShot", "shotWindow", "shotSince", "useSince", "whileCooling", "whileReady", "ignoreCooldown", "maxEnemies", "maxHealth", "combatDelay", "knownSpells", "unknownSpells", "creatureTypes" }) do
 		if o[field] ~= nil then d[field] = o[field] end
 	end
 	return d
@@ -307,6 +307,9 @@ ready("WARRIOR", "war_cleave", { ids = { 845, 7369, 11608, 11609, 20569 }, names
 ready("WARRIOR", "war_berserkerrage", { ids = { 18499 }, names = { "Berserker Rage", "Berserkerwut" }, knownSpells = "20500", cd = true, usable = false, needTarget = false, off = true, slot = "lowRight", sound = "beast_growl.ogg" })
 missing("WARRIOR", "war_thunderclap", { ids = { 6343, 8198, 8204, 8205, 11580, 11581 }, names = { "Thunder Clap", "Donnerknall" }, target = true, off = true, slot = "left", duration = 30, sound = "thunder.ogg" })
 missing("WARRIOR", "war_demoshout", { ids = { 1160, 6190, 11554, 11555, 11556 }, names = { "Demoralizing Shout", "Demoralisierender Ruf" }, target = true, off = true, slot = "right", duration = 30, sound = "war_horn.ogg" })
+-- 0.9.7: aus dem Abgleich mit den Rotationen bei Wowhead; Bedingungen nach den Listen der Sim, wo sie den Zauber führt
+ready("WARRIOR", "war_slam", { ids = { 1464, 8820, 11604, 11605 }, names = { "Slam", "Zerschmettern" }, range = true, off = true, specs = "arms", slot = "right", sound = "blade_slash.ogg" })
+ready("WARRIOR", "war_retaliation", { ids = { 20230 }, names = { "Retaliation", "Gegenschlag" }, enemies = 2, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "blade_whirl.ogg" })
 
 -------------------------------------------------------------------------------
 -- Paladin
@@ -339,6 +342,14 @@ ready("PALADIN", "pal_lightsvigil", { ids = { 1310911 }, names = { "Light's Vigi
 ready("PALADIN", "pal_templarsbulwark", { ids = { 1311015 }, names = { "Templar's Bulwark" }, cd = true, usable = false, needTarget = false, off = true, slot = "higher", sound = "shield_block.ogg" })
 ready("PALADIN", "pal_swiftjudgement", { ids = { 1310994 }, names = { "Swift Judgement" }, whileCooling = "pal_judgement", cd = true, range = true, off = true, slot = "low", sound = "hammer_strike.ogg" })
 ready("PALADIN", "pal_holystrike", { ids = { 679, 678, 1866, 680, 2495, 5569, 10332, 10333 }, names = { "Holy Strike", "Heiliger Stoß" }, range = true, slot = "right", sound = "hammer_strike.ogg" })
+-- 0.9.7: aus dem Abgleich mit den Rotationen bei Wowhead
+-- Heiliger Zorn trifft nur Untote und Dämonen; die Art des Ziels nennt das Spiel in der Sprache des Clients.
+ready("PALADIN", "pal_holywrath", { ids = { 2812, 10318 }, names = { "Holy Wrath", "Heiliger Zorn" }, combat = true, off = true, slot = "low", sound = "holy_choir.ogg",
+	creatureTypes = "Undead,Demon,Untoter,Dämon,Mort-vivant,Démon,No-muerto,Demonio,Non Morto,Demone,Morto-vivo,Demônio,Нежить,Демон,언데드,악마,亡灵,恶魔,不死族,惡魔" })
+-- Das eigene Richturteil auf dem Ziel ist ausgelaufen (Kreuzfahrer, Weisheit, Licht oder Gerechtigkeit).
+missing("PALADIN", "pal_judged", { word = L["Judgement on the target"], target = true, mine = true, combat = true, off = true, slot = "left", minHealth = 30, sound = "hammer_strike.ogg",
+	ids = { 21183, 20188, 20300, 20301, 20302, 20303, 20186, 20354, 20355, 20185, 20267, 20341, 20344, 20342, 20345, 20343, 20346, 20184 },
+	names = { "Judgement of the Crusader", "Richturteil des Kreuzfahrers", "Judgement of Wisdom", "Richturteil der Weisheit", "Judgement of Light", "Richturteil des Lichts", "Judgement of Justice", "Richturteil der Gerechtigkeit" } })
 
 -------------------------------------------------------------------------------
 -- Jäger
@@ -370,11 +381,22 @@ ready("HUNTER", "hun_raptorstrike", { ids = { 2973, 14260, 14261, 14262, 14263, 
 --         ("shotWindow", eine Sekunde), und das Ziel steht außer Nahkampfreichweite ("outOfRange")
 --   raus: im Nahkampf ("range") und keiner der Nahkampfzauber ist bereit (Raptorstoß, Strider Kick, Mungobiss)
 -- Ob Raptorstoß selbst bereit ist, spielt dabei keine Rolle ("ignoreCooldown"); er liefert nur die Reichweite.
--- Der "Max Weave" der Sim läuft nach jedem Schuss rein: dafür "whileCooling" leeren und "afterShot" einschalten.
--- Alles sind gewöhnliche Bedingungen und stehen im Bedingungen-Reiter. Nur Überleben hat in der Sim einen Weave-Build.
+-- Alles sind gewöhnliche Bedingungen und stehen im Rotation-Reiter. Nur Überleben hat in der Sim einen Weave-Build.
 local weave = ready("HUNTER", "hun_weave", { ids = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, names = { "Raptor Strike", "Raptorstoß" }, title = L["Melee weave: walk in"], off = true, combat = true, outOfRange = true, shotWindow = 1, whileCooling = "hun_aimedshot,hun_arcaneshot", ignoreCooldown = true, specs = "survival", slot = "above", sound = "boot_kick.ogg" })
 weave.defaults.weaveRevision = 1 -- 0.8.4 hing noch am Raptorstoß und am Schuss seit dem letzten Raptorstoß
 ready("HUNTER", "hun_weaveout", { ids = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }, names = { "Raptor Strike", "Raptorstoß" }, title = L["Melee weave: walk out"], art = "hun_weave", artName = L["Melee weave"], off = true, combat = true, range = true, whileCooling = "hun_raptorstrike,hun_striderkick,hun_mongoosebite,hun_immolationtrap", ignoreCooldown = true, specs = "survival", slot = "above", sound = "boot_kick.ogg" })
+-- 0.9.7: der Max-Weave (Wowhead "MAX Weaving", in der Sim clean_weave.apl.siml mit der Gruppe "Weave"): nach jedem
+-- Automatischen Schuss rein, nach jedem Schlag wieder raus. Den Schlag der Waffe verrät das Spiel dem Addon
+-- nicht; es zählt stattdessen die Nahkampfzauber, von denen im Nahkampf immer einer geht (Zurechtstutzen).
+--   rein: außer Nahkampfreichweite, und seit dem letzten Nahkampfzauber fiel ein Automatischer Schuss ("shotSince")
+--   raus: im Nahkampf, und seit dem letzten Automatischen Schuss ging ein Nahkampfzauber raus ("useSince")
+-- Wer so spielt, schaltet diese beiden ein und die beiden darüber aus.
+do
+	local MELEE = "hun_raptorstrike,hun_striderkick,hun_mongoosebite,hun_immolationtrap,hun_wingclip"
+	local RAPTOR = { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 }
+	ready("HUNTER", "hun_weavemax", { ids = RAPTOR, names = { "Raptor Strike", "Raptorstoß" }, title = L["Max melee weave: walk in"], art = "hun_weave", artName = L["Melee weave"], off = true, combat = true, outOfRange = true, shotSince = MELEE, ignoreCooldown = true, specs = "survival", slot = "above", sound = "boot_kick.ogg" })
+	ready("HUNTER", "hun_weavemaxout", { ids = RAPTOR, names = { "Raptor Strike", "Raptorstoß" }, title = L["Max melee weave: walk out"], art = "hun_weave", artName = L["Melee weave"], off = true, combat = true, range = true, useSince = MELEE, ignoreCooldown = true, specs = "survival", slot = "above", sound = "boot_kick.ogg" })
+end
 ready("HUNTER", "hun_arcaneshot", { ids = { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287 }, names = { "Arcane Shot", "Arkaner Schuss" }, range = true, off = true, slot = "below", sound = "arrow_shot.ogg" })
 ready("HUNTER", "hun_explosivetrap", { ids = { 13813, 14316, 14317, 14315 }, names = { "Explosive Trap", "Sprengfalle" }, enemies = 2, combat = true, off = true, slot = "lowLeft", sound = "fire_whoosh.ogg" })
 ready("HUNTER", "hun_volley", { ids = { 1510, 14294, 14295, 1279715 }, names = { "Volley", "Salve" }, enemies = 5, combat = true, off = true, slot = "lowRight", sound = "arrow_shot.ogg" })
@@ -407,6 +429,8 @@ missing("ROGUE", "rog_hemorrhage", { ids = { 16511, 17347, 17348 }, names = { "H
 -- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
 ready("ROGUE", "rog_mutilate", { ids = { 399956, 1241584 }, names = { "Mutilate", "Verstümmeln" }, maxCombo = 4, range = true, combat = true, off = true, slot = "below", sound = "dagger_stab.ogg" })
 ready("ROGUE", "rog_sinisterstrike", { ids = { 1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294 }, names = { "Sinister Strike", "Finsterer Stoß" }, maxCombo = 4, unknownSpells = "399956,16511", range = true, combat = true, off = true, slot = "below", sound = "dagger_stab.ogg" })
+-- 0.9.7: der Füller des Kampf-Schurken mit Dolchen (Wowhead; auch in der Liste der Sim)
+ready("ROGUE", "rog_backstab", { ids = { 53, 2589, 2590, 2591, 8721, 11279, 11280, 11281, 25300 }, names = { "Backstab", "Meucheln" }, maxCombo = 4, strict = true, range = true, combat = true, off = true, slot = "below", sound = "dagger_stab.ogg" })
 
 -------------------------------------------------------------------------------
 -- Priester
@@ -469,6 +493,10 @@ ready("MAGE", "mag_arcaneblastfill", { ids = { 400574, 1239696, 1239697, 1239699
 ready("MAGE", "mag_scorchfill", { ids = { 2948, 8444, 8445, 8446, 10205, 10206, 10207 }, names = { "Scorch", "Versengen" }, range = true, combat = true, off = true, specs = "fire", slot = "below", sound = "fire_whoosh.ogg" })
 ready("MAGE", "mag_frostbolt", { ids = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304 }, names = { "Frostbolt", "Frostblitz" }, range = true, combat = true, off = true, specs = "frost", slot = "below", sound = "frost_crack.ogg" })
 ready("MAGE", "mag_frostfirebolt", { ids = { 401502, 1237312, 1237313 }, names = { "Frostfire Bolt" }, range = true, combat = true, off = true, slot = "below", sound = "fire_whoosh.ogg" })
+-- 0.9.7: aus dem Abgleich mit den Rotationen bei Wowhead: der Füller des Feuer-Magiers und die Flächenzauber
+ready("MAGE", "mag_fireball", { ids = { 133, 143, 145, 3140, 8400, 8401, 8402, 10148, 10149, 10150, 10151, 25306 }, names = { "Fireball", "Feuerball" }, range = true, combat = true, off = true, specs = "fire", slot = "below", sound = "fire_whoosh.ogg" })
+ready("MAGE", "mag_arcaneexplosion", { ids = { 1449, 8437, 8438, 8439, 10201, 10202 }, names = { "Arcane Explosion", "Arkane Explosion" }, enemies = 3, combat = true, needTarget = false, off = true, slot = "low", sound = "arcane_chime.ogg" })
+ready("MAGE", "mag_blizzard", { ids = { 10, 6141, 8427, 10185, 10186, 10187, 1279976, 1279977, 1279978, 1279979, 1279980, 1279949 }, names = { "Blizzard", "Blizzard" }, enemies = 3, combat = true, needTarget = false, off = true, specs = "frost", slot = "low", sound = "frost_crack.ogg" }).defaults.enemyRange = 20
 
 -------------------------------------------------------------------------------
 -- Hexenmeister
@@ -549,6 +577,8 @@ ready("DRUID", "dru_wrath", { ids = { 5176, 5177, 5178, 5179, 5180, 6780, 8905, 
 ready("DRUID", "dru_shred", { ids = { 5221, 6800, 8992, 9829, 9830 }, names = { "Shred", "Schreddern" }, form = "cat", knownSpells = "16966", strict = true, range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
 ready("DRUID", "dru_claw", { ids = { 1082, 3029, 5201, 9849, 9850 }, names = { "Claw", "Klaue" }, form = "cat", unknownSpells = "16966", range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
 ready("DRUID", "dru_maul", { ids = { 6807, 6808, 6809, 8972, 9745, 9880, 9881 }, names = { "Maul", "Zermalmen" }, form = "bear", range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
+-- 0.9.7: der Flächenschlag des Bären (Wowhead: gegen mehrere Gegner)
+ready("DRUID", "dru_swipe", { ids = { 779, 780, 769, 9754, 9908 }, names = { "Swipe", "Prankenhieb" }, form = "bear", enemies = 2, range = true, combat = true, off = true, slot = "below", sound = "beast_growl.ogg" })
 
 -------------------------------------------------------------------------------
 -- Schamane: Ergänzungen. Seine übrigen Alarme stehen aus der Zeit von
@@ -609,7 +639,12 @@ do
 		local def = add("SHAMAN", entry[1], "totem", o, d, fixedTitle(L["%s missing"]:format(entry[2])), "buffs")
 		def.element = element -- 1 Feuer, 2 Erde, 3 Wasser, 4 Luft: die Plätze der Totem-Leiste
 		def.picture = entry[3]
-		def.pictureFallback = fire or nil -- das Feuertotem hat eigene Bilder (Magmatotem); das alte nur, falls sie fehlen
+		-- Eigene Bilder je Stil (Feuer seit 0.8.11 das Magmatotem, die anderen seit 0.9.7); das gemalte alte nur, wo sie fehlen
+		def.pictureFallback = true
+		if not fire then
+			def.totemArt = entry[3] -- bis 0.9.6 voreingestellt: Wer es nie geändert hat, bekommt einmalig das neue (upgradeSettings)
+			d.totemArtRevision = 1
+		end
 		def.elementName = entry[2]
 	end
 end

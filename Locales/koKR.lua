@@ -1551,3 +1551,16 @@ L["As Elemental an enemy within 20 yards is enough: against a single enemy the s
 
 -- 0.9.6: switch target, with the limit of targets
 L["Shows while your target already carries your Flame Shock and another enemy in range does not: switch to that enemy and put Flame Shock there too. It stops at the number of targets set for \"Flame Shock missing\", three from the factory. The addon goes by its own clock of your casts, and enemy nameplates must be switched on."] = "대상에게 이미 내 화염 충격이 있고 범위 안의 다른 적에게는 없는 동안 표시됩니다: 그 적으로 대상을 바꾸어 화염 충격을 거세요. \"화염 충격 없음\"에 설정된 대상 수(기본 3)에서 멈춥니다. 애드온은 내 주문 시전을 잰 자체 시계를 따르며, 적 이름표가 켜져 있어야 합니다."
+
+-- 0.9.7: max melee weave
+L["Max melee weave: walk in"] = "최대 근접 위브: 접근"
+L["Max melee weave: walk out"] = "최대 근접 위브: 물러나기"
+L["Only with a shot since"] = "다음 이후 사격이 있어야"
+L["The alert only shows once an Auto Shot went off since you last used one of the chosen spells. For the hunter's max melee weave: after every shot walk in. What happened before the fight does not count."] = "선택한 주문 중 하나를 마지막으로 사용한 뒤 자동 사격이 나갔을 때만 경보가 표시됩니다. 사냥꾼의 최대 근접 위브용: 사격할 때마다 접근합니다. 전투 전에 있었던 일은 세지 않습니다."
+L["Only used since the shot"] = "사격 이후 사용했어야"
+L["The alert only shows once you used one of the chosen spells since your last Auto Shot. For the hunter's max melee weave: after the strike walk out again. The game does not tell the addon about the weapon swing itself, so the melee spells count instead."] = "마지막 자동 사격 이후 선택한 주문 중 하나를 사용했을 때만 경보가 표시됩니다. 사냥꾼의 최대 근접 위브용: 타격 후 다시 물러납니다. 게임이 무기 타격 자체는 애드온에 알려 주지 않으므로 근접 주문을 대신 셉니다."
+L["Max melee weave, as in the Wowhead rotation: after every Auto Shot it asks you to walk into melee, until you stand there. Switch it on together with \"walk out\" and switch the two plain weave alerts off. It goes well with the alerts for Arcane Shot, Multi-Shot, Immolation Trap and Wing Clip."] = "와우헤드 순환과 같은 최대 근접 위브: 자동 사격이 나갈 때마다 근접 거리에 설 때까지 접근하라고 알립니다. '물러나기'와 함께 켜고 일반 위브 경보 두 개는 끄세요. 신비한 사격, 일제 사격, 제물의 덫, 날개 절단 경보와 잘 어울립니다."
+L["Max melee weave: as soon as you used a melee spell since your last Auto Shot (Raptor Strike, Mongoose Bite, Immolation Trap, Wing Clip or Strider Kick), it asks you to walk out again and shoot. The game does not tell the addon about the weapon swing itself: wait for the swing before you leave."] = "최대 근접 위브: 마지막 자동 사격 이후 근접 주문(랩터의 일격, 살쾡이의 이빨, 제물의 덫, 날개 절단 또는 Strider Kick)을 사용하면 다시 물러나 사격하라고 알립니다. 게임이 무기 타격 자체는 애드온에 알려 주지 않습니다. 떠나기 전에 타격을 기다리세요."
+
+-- 0.9.7: judgement on the target
+L["Judgement on the target"] = "대상의 심판"
