@@ -7086,6 +7086,7 @@ local function printHelp()
 	print(L["  /cla supplies new [text], <supply> items <names, IDs or links>, <supply> text <text>, delete <supply> - your own supplies"])
 	print(L["  /cla shopping - an Auctionator shopping list of your raid consumables, of equal ones the cheapest; with hints where to get what is not sold"])
 	print(L["  /cla buffs [on|off|options] - the buff bar: which raid consumables are missing on you, a click takes them"])
+	print(L["  /cla news - what is new in the addon"])
 	print(L["  /cla spec [auto|elemental|enhancement|restoration] - show your specialization or set it by hand"])
 	print(L["  /cla spec ask - with a mixed build: the window that asks what you play"])
 	print(L["  /cla profile - page for profiles and sharing; /cla profile save|load|delete <name>, /cla profile list"])
@@ -7308,6 +7309,10 @@ commands.buffs = function(rest)
 	if ns.RefreshBuffOptions then ns.RefreshBuffOptions() end
 end
 commands.buffbar = commands.buffs
+-- 0.9.13: was es Neues gibt
+commands.news = function() if ns.ShowNews then ns.ShowNews(true) end end
+commands.neu = commands.news
+commands.whatsnew = commands.news
 commands.leiste = commands.buffs
 commands.help = printHelp
 commands.hilfe = printHelp
