@@ -7258,8 +7258,14 @@ commands.font = function(rest)
 end
 
 -- 0.9.8: Einkaufsliste der Raid-Verbrauchsgüter für Auctionator
-commands.shopping = function()
-	if ns.Supplies and ns.Supplies.CreateShoppingList then ns.Supplies.CreateShoppingList() end
+-- 0.9.10: /cla shopping öffnet das Einkaufsfenster; "/cla shopping chat" legt die Liste gleich an und nennt alles im Chat
+commands.shopping = function(rest)
+	local word = (rest or ""):lower()
+	if word ~= "chat" and word ~= "list" and word ~= "liste" and ns.ShowShopping then
+		ns.ShowShopping()
+	elseif ns.Supplies and ns.Supplies.CreateShoppingList then
+		ns.Supplies.CreateShoppingList()
+	end
 end
 commands.einkauf = commands.shopping
 commands.help = printHelp
