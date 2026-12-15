@@ -1533,6 +1533,7 @@ do
 		def.behindHistory = { [0] = base[key], [1] = first[key] or base[key] } -- je Revision, was damals voreingestellt war
 		def.defaults.behind = behind
 		def.defaults.orderRevision = 2
+		def.defaults.manualBehind = false
 	end
 	-- "Feuertotem fehlt" steht an der Stelle der Feuernova, aber nicht in der Rangfolge: Die Sim stellt die Totems
 	-- vor allem anderen. Stünde der Alarm wie die Feuernova hinter Sturmschlag und den Schocks zurück, wäre er zu
@@ -5446,9 +5447,60 @@ end
 -- Momentaufnahme der Rotation. Nur die im laufenden Durchgang geprüften Alarme
 -- verwenden. Der nächste Treffer, Proc oder Ressourcenstand wird nicht erraten.
 do
-	local rank = {}
-	for _, list in ipairs(ns.ROTATION_ORDER) do
-		for i, key in ipairs(list) do rank[key] = rank[key] or i end
+	-- Nur die Vorschlagsleiste. Die gespeicherten Alarmregeln bleiben unverändert.
+	local plans, fallback = {}, {}
+	local function plan(class, spec, keys)
+		local order = {}
+		for i, key in ipairs(keys) do
+			order[key] = i
+			fallback[key] = fallback[key] or i
+		end
+		plans[class] = plans[class] or {}
+		plans[class][spec] = order
+	end
+	plan("SHAMAN", "elemental", { "sha_mastery", "flameshock", "sha_chainlightning", "firenova", "sha_lightningbolt" })
+	plan("SHAMAN", "enhancement", { "flameshock", "stormstrike", "earthshock", "firenova" })
+	plan("SHAMAN", "restoration", { "riptide", "flameshock", "earthshock", "firenova" })
+	plan("WARRIOR", "arms", { "war_overpower", "war_mortalstrike", "war_execute", "war_spearingstrike", "war_whirlwind", "war_rend", "war_slam", "war_heroicstrike" })
+	plan("WARRIOR", "fury", { "war_bloodthirst", "war_whirlwind", "war_execute", "war_overpower", "war_victoryrush", "war_cleave", "war_heroicstrike" })
+	plan("WARRIOR", "protection", { "war_shieldblock", "war_shieldslam", "war_revenge", "war_thunderclap", "war_execute", "war_heroicstrike" })
+	plan("PALADIN", "holy", { "pal_holyshock", "pal_hammerofwrath", "pal_judgement", "pal_exorcism", "pal_consecration" })
+	plan("PALADIN", "protection", { "pal_holyshield", "pal_consecration", "pal_judgement", "pal_hammerofwrath", "pal_holystrike", "pal_holywrath", "pal_exorcism" })
+	plan("PALADIN", "retribution", { "pal_judgement", "pal_hammerofwrath", "pal_holystrike", "pal_consecration", "pal_exorcism", "pal_holywrath" })
+	plan("HUNTER", "beastmastery", { "hun_huntersmark", "hun_bestialwrath", "hun_serpentsting", "hun_arcaneshot", "hun_multishot", "hun_aimedshot", "hun_raptorstrike" })
+	plan("HUNTER", "marksmanship", { "hun_huntersmark", "hun_snipershot", "hun_aimedshot", "hun_multishot", "hun_serpentsting", "hun_arcaneshot", "hun_raptorstrike" })
+	plan("HUNTER", "survival", { "hun_huntersmark", "hun_raptorstrike", "hun_striderkick", "hun_mongoosebite", "hun_immolationtrap", "hun_serpentsting", "hun_arcaneshot", "hun_multishot" })
+	plan("ROGUE", "assassination", { "rog_deathmark", "rog_rupture", "rog_eviscerate", "rog_mutilate", "rog_shank", "rog_backstab", "rog_sinisterstrike" })
+	plan("ROGUE", "combat", { "rog_riposte", "rog_eviscerate", "rog_rupture", "rog_shank", "rog_sinisterstrike", "rog_backstab" })
+	plan("ROGUE", "subtlety", { "rog_premeditation", "rog_garrote", "rog_rupture", "rog_eviscerate", "rog_ghostlystrike", "rog_hemorrhage", "rog_shank", "rog_backstab", "rog_sinisterstrike" })
+	plan("PRIEST", "discipline", { "pri_penance", "pri_swpain", "pri_mindblast", "pri_swdeath", "pri_prayerofmending" })
+	plan("PRIEST", "holy", { "pri_prayerofmending", "pri_penance", "pri_swpain", "pri_mindblast", "pri_swdeath" })
+	plan("PRIEST", "shadow", { "pri_vampiricembrace", "pri_swpain", "pri_devouringplague", "pri_mindblast", "pri_swdeath", "pri_mindflay" })
+	plan("MAGE", "arcane", { "mag_arcanepower", "mag_presenceofmind", "mag_arcanewrath", "mag_arcaneexplosion", "mag_arcaneblastfill", "mag_fireblast" })
+	plan("MAGE", "fire", { "mag_combustion", "mag_fireblast", "mag_blastwave", "mag_scorchfill", "mag_frostfirebolt", "mag_fireball" })
+	plan("MAGE", "frost", { "mag_coneofcold", "mag_blizzard", "mag_fireblast", "mag_frostfirebolt", "mag_frostbolt" })
+	plan("WARLOCK", "affliction", { "wlk_bane", "wlk_corruption", "wlk_siphonlife", "wlk_wrack", "wlk_shadowburn", "wlk_shadowbolt" })
+	plan("WARLOCK", "demonology", { "wlk_bane", "wlk_immolate", "wlk_corruption", "wlk_shadowburn", "wlk_searingpain", "wlk_shadowbolt" })
+	plan("WARLOCK", "destruction", { "wlk_immolate", "wlk_conflagrate", "wlk_shadowburn", "wlk_bane", "wlk_corruption", "wlk_incinerate", "wlk_shadowbolt" })
+	plan("DRUID", "balance", { "dru_faeriefire", "dru_insectswarm", "dru_moonfire", "dru_hurricane", "dru_wrath" })
+	plan("DRUID", "feral", { "dru_rip", "dru_ferociousbite", "dru_rake", "dru_primalbite", "dru_shred", "dru_claw", "dru_swipe", "dru_maul" })
+	plan("DRUID", "restoration", { "dru_swiftmend", "dru_wildgrowth", "dru_innervate", "dru_insectswarm", "dru_faeriefire" })
+
+	-- Die alten, automatisch erzeugten Vorgänger dürfen eine neue Rangfolge
+	-- nicht umkehren. Manuelle Regeln und zusätzliche Bedingungen gehen vor.
+	local function predecessors(alert, rank)
+		local def, saved = alert.def, alert.s.behind or ""
+		if rank ~= fallback and rank[alert.key] and def.behindHistory
+			and not alert.s.manualBehind and saved == def.defaults.behind then
+			return def.oldBehind or ""
+		end
+		return saved
+	end
+
+	local function inPlan(alert, rank, behind)
+		local def, s = alert.def, alert.s
+		return rank[alert.key] or def.custom or (behind ~= "" and (s.manualBehind or behind ~= def.defaults.behind))
+			or (fallback[alert.key] and s.specs ~= def.defaults.specs)
 	end
 
 	-- Verschiedene Ränge desselben Zaubers belegen nur einen Platz.
@@ -5463,12 +5515,13 @@ do
 		return alert.rotationKey
 	end
 
-	local function candidate(alert)
+	local function candidate(alert, rank)
 		local s, def = alert.s, alert.def
 		if not alert.rotationReady or not s.enabled or not classOK(alert) or ns.inverted(alert)
 			or def.spreadOf or s.outOfRange or ns.displayExpired(alert) then return end
 		local interrupt = s.needCasting or ns.castPriority(alert)
-		if not (rank[alert.key] or interrupt or def.custom or (s.behind or "") ~= "") then return end
+		local behind = predecessors(alert, rank)
+		if not (interrupt or inPlan(alert, rank, behind)) then return end
 		local low, high = ns.targetHealthBounds(alert)
 		-- Nur offene Ergebnisse der gleichen Stufenkurven wie bei den Alarmgrafiken verwenden.
 		if (low > 0 or high > 0) and not (s.bossAlways and targetIsBoss()) then
@@ -5496,7 +5549,7 @@ do
 		end
 		local front = interrupt or ns.frontNow(alert)
 		return { alert = alert, id = spellKey(alert, id), tier = interrupt and 1 or front and 2 or 3,
-			order = rank[alert.key] or 100, behind = not front and s.behind or "" }
+			order = rank[alert.key] or 100, behind = not front and behind or "" }
 	end
 
 	-- Je Platz den ersten Kandidaten ohne ausstehenden Vorgänger nehmen.
@@ -5545,10 +5598,34 @@ do
 		return strip
 	end
 
-	local function livePicks(count)
+	-- Im Test entfallen nur die momentanen Kampfbedingungen. Für fremde
+	-- Klassen gibt es weder ein lesbares Zauberbuch noch einen aktiven Baum.
+	local function sampleCandidate(alert, rank, class)
+		local def, s = alert.def, alert.s
+		if def.class ~= class and not (def.custom and not def.class and class == state.class) then return end
+		if not s.enabled or ns.inverted(alert) or def.spreadOf or s.outOfRange
+			or (def.kind ~= "ready" and def.kind ~= "missing") then return end
+		local behind = predecessors(alert, rank)
+		if not inPlan(alert, rank, behind) then return end
+		local id = alert.key
+		if class == state.class then
+			if not ns.specAllows(alert) or not spellKnown(alert) then return end
+			local spell = readySpell(alert)
+			if not spell then return end
+			id = spellKey(alert, spell)
+		end
+		return { alert = alert, id = id, tier = 3, order = rank[alert.key] or 100, behind = behind }
+	end
+
+	local function rotationPicks(count, sample)
+		local class = sample and ns.viewClass() or state.class
+		local spec = class == state.class and ns.currentSpec()
+		local rank = plans[class] and plans[class][spec] or fallback
 		local pending, chosen, picks = {}, {}, {}
 		for _, alert in ipairs(alerts) do
-			local item = candidate(alert)
+			local item
+			if sample then item = sampleCandidate(alert, rank, class)
+			else item = candidate(alert, rank) end
 			if item then
 				pending[#pending + 1] = item
 				pending[alert.key] = item
@@ -5562,25 +5639,16 @@ do
 		return picks
 	end
 
-	local function samplePicks(count)
-		local picks, seen = {}, {}
-		for _, list in ipairs(ns.ROTATION_ORDER) do
-			for _, key in ipairs(list) do
-				local alert = alerts[key]
-				if alert and alert.def.class == ns.viewClass() and not seen[key] then
-					picks[#picks + 1], seen[key] = alert, true
-					if #picks == count then return picks end
-				end
-			end
-		end
-		return picks
-	end
-
 	function ns.testRotation()
 		if inCombat() or not C_Timer or not C_Timer.After then return end
 		local token = {}
 		state.rotationTest = token
 		ns.refreshRotation()
+		if not ns.rotationStrip or not ns.rotationStrip:IsShown() then
+			state.rotationTest = nil
+			msg(L["No matching alerts"])
+			return
+		end
 		C_Timer.After(5, function()
 			if state.rotationTest == token then
 				state.rotationTest = nil
@@ -5597,11 +5665,11 @@ do
 		local sample = state.rotationTest ~= nil
 		local picks
 		if sample then
-			picks = samplePicks(count > 0 and count or 3)
+			picks = rotationPicks(count > 0 and count or 3, true)
 		elseif count > 0 and combat and plain(UnitExists("target"), false)
 			and plain(UnitCanAttack("player", "target"), false) and not plain(UnitIsDeadOrGhost("target"), true)
 			and not plain(UnitIsDeadOrGhost("player"), true) then
-			picks = livePicks(count)
+			picks = rotationPicks(count, false)
 		end
 		if not picks or #picks == 0 then
 			if strip then strip:Hide() end
@@ -6545,7 +6613,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		updateConditions()
 	elseif event == "SPELLS_CHANGED" then
 		-- Neuer Zauber oder Rang gelernt: "bekannt" neu prüfen und die ID nachtragen
-		for _, alert in ipairs(alerts) do alert.known, alert.readySpell = nil, nil end
+		for _, alert in ipairs(alerts) do alert.known, alert.readySpell, alert.rotationID = nil, nil, nil end
 		state.rangeSpells = nil
 		state.reachSpell = nil
 		state.spec = nil
@@ -6570,6 +6638,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		end
 	elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" or event == "TRAIT_TREE_CURRENCY_INFO_UPDATED" then
 		-- Talente geändert: Spezialisierung neu lesen
+		for _, alert in ipairs(alerts) do alert.known, alert.readySpell, alert.rotationID = nil, nil, nil end
 		state.spec = nil
 		pcall(ns.applyTalentDurations)
 		updateConditions()
@@ -6896,6 +6965,7 @@ local FIELDS = {
 		local wanted = text:lower():gsub("%s+", "")
 		if wanted == "" or wanted == "none" or wanted == "kein" or wanted == "keiner" or wanted == "keinem" then
 			alert.s.behind = ""
+			if alert.def.behindHistory then alert.s.manualBehind = false end
 			return true
 		end
 		local keys = {}
@@ -6909,6 +6979,7 @@ local FIELDS = {
 			keys[#keys + 1] = key
 		end
 		alert.s.behind = ns.referenceList(table.concat(keys, ","))
+		if alert.def.behindHistory then alert.s.manualBehind = true end
 		return true
 	end,
 	duration = function(alert, text)

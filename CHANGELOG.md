@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+- Select rotation priorities for all 27 specializations.
+  Recheck learned spells when talents or the spellbook change. Keep custom priority rules.
+- Test the rotation with enabled spells learned by your character, even outside combat.
+  Show fewer icons when fewer spells qualify. Other classes use examples.
+
 ## 0.10.0
 - Undo the last profile save, overwrite, deletion, load or import until reload.
   The options window asks before overwriting a profile. Failed operations keep

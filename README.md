@@ -53,6 +53,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.
 - **Rotation preview** (off by default). Open **Rotation** to choose one to three icons,
   set their size and position, or test the layout for five seconds outside combat.
+  Priorities follow your specialization and learned spells. The test respects disabled alerts.
   With a hostile target in combat, gold marks the highest priority and smaller icons
   show current alternatives. The list updates after each action. It cannot predict
   hidden procs or future resources. Profiles and text exports include these settings.
