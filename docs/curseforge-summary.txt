@@ -1,1 +1,1 @@
-Alerts around your character for every class: procs, missing buffs and debuffs, spells ready, interrupts, a cooldown bar, supply warnings, custom alerts and profiles.
+Combat alerts for all nine WoW Forever classes. Track procs, buffs and cooldowns, build custom alerts, preview spell priorities and plan raid supplies.

@@ -1021,8 +1021,34 @@ function Totems.SpellChoices()
 	return list
 end
 
+-- Kurzer Verlauf je Leiste, nur für diese Sitzung und außerhalb der SavedVariables.
+local spellHistory = setmetatable({}, { __mode = "k" })
+
+function Totems.CanUndoSpells()
+	local history = spellHistory[settings]
+	return history ~= nil and history.current == settings.cdSpells and #history > 0
+end
+
+function Totems.UndoSpells()
+	if not Totems.CanUndoSpells() then return end
+	local history = spellHistory[settings]
+	settings.cdSpells = table.remove(history)
+	history.current = settings.cdSpells
+	Totems.Apply()
+	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
+end
+
 local function storeSpells(names)
-	settings.cdSpells = table.concat(names, ", ") -- leer bleibt leer: Wer alles abwählt, will keine Symbole
+	local value = type(names) == "string" and names or table.concat(names, ", ")
+	if value == settings.cdSpells then return end
+	local history = spellHistory[settings]
+	if not history or history.current ~= settings.cdSpells then
+		history = {}
+		spellHistory[settings] = history
+	end
+	if #history >= 10 then table.remove(history, 1) end
+	history[#history + 1] = settings.cdSpells
+	history.current, settings.cdSpells = value, value
 	Totems.Apply()
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
 end
@@ -1056,10 +1082,19 @@ end
 -- Hängt Zauber an, die nicht zur Auswahl stehen (Name oder ID, mehrere durch Komma).
 -- Liefert, wie viele dazugekommen sind.
 function Totems.AddSpells(text)
-	local names, added = cooldownNames(), 0
+	local names, added, seen = cooldownNames(), 0, {}
+	-- Name und ID desselben Zaubers belegen nur einen Platz.
+	local function identity(name)
+		local key = name:lower()
+		if EXTRAS[key] then return key end
+		return lookupSpell(name) or choiceMap[key] or tonumber(name) or key
+	end
+	for _, name in ipairs(names) do seen[identity(name)] = true end
 	for name in tostring(text or ""):gmatch("[^,;\n]+") do
 		name = name:match("^%s*(.-)%s*$")
-		if name ~= "" and not spellIndex(names, name) then
+		local key = name ~= "" and identity(name)
+		if key and not seen[key] and not spellIndex(names, name) then
+			seen[key] = true
 			names[#names + 1] = name
 			added = added + 1
 		end
@@ -1070,9 +1105,7 @@ end
 
 -- Trägt den Vorschlag der Klasse ein.
 function Totems.PresetSpells()
-	settings.cdSpells = Totems.preset or ""
-	Totems.Apply()
-	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
+	storeSpells(Totems.preset or "")
 end
 
 function Totems.Init(db)
@@ -1177,6 +1210,7 @@ end
 
 -- Die gespeicherten Tabellen wurden ersetzt (Import): neu anbinden.
 function Totems.Rebind()
+	spellHistory = setmetatable({}, { __mode = "k" })
 	if not (frame and database and Totems.class) then return end
 	bind(Totems.class)
 	if Totems.class == ownClass then Totems.ownSettings = settings end
@@ -1184,6 +1218,7 @@ function Totems.Rebind()
 end
 
 local function loadSettings(target, values, shamanSpells)
+	spellHistory[target] = nil
 	for key in pairs(target) do target[key] = nil end
 	for key, value in pairs(DEFAULTS) do
 		local wanted
@@ -1214,6 +1249,7 @@ function Totems.LoadShaman(values)
 end
 
 function Totems.Reset()
+	spellHistory[settings] = nil
 	for key in pairs(settings) do settings[key] = nil end
 	for key, value in pairs(DEFAULTS) do settings[key] = value end
 	Totems.Apply()
@@ -1273,6 +1309,7 @@ function Totems.SetField(field, value)
 	elseif field == "cdspells" then
 		-- leer = wieder die Voreinstellung (ab Werk: keine Symbole)
 		local list = (value or ""):match("^%s*(.-)%s*$")
+		spellHistory[settings] = nil
 		settings.cdSpells = list ~= "" and list or DEFAULTS.cdSpells
 	else
 		return false, L["Fields: enabled, style, growth, size, fontsize, spacing, barwidth, names, empty, alpha, x, y, cooldowns, cdsize, cdside, cdspells, hotkeys, locked."]

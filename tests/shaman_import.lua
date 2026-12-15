@@ -71,18 +71,22 @@ local baseline = {
 	collision = { alerts = { [hunter] = { size = 333 } } },
 }
 baseline.hunter.size, baseline.hunter.layer = 317, 41
+-- Even a dangling cooldown rule on a different class must reserve its old ID.
+baseline.hunter.whileCooling = "custom4"
 baseline.bar.cdSpells, baseline.font.timerSize = "Hunter's Mark", 27
 db.fadeOut, db.hotkeys = 11, true
-db.alerts.custom1, db.alerts.custom3, db.alerts.custom5 = { size = 300 }, { size = 301 }, { size = 302 }
+db.alerts.custom1, db.alerts.custom3, db.alerts.custom8 = { size = 300 }, { size = 301 }, { size = 302 }
 db.custom = { baseline.hunterCustom, baseline.legacy,
-	{ title = "old shaman", class = "SHAMAN", key = "custom5", kind = "active", unit = "player" } }
+	{ title = "old shaman", class = "SHAMAN", key = "custom8", kind = "active", unit = "player" } }
 db.profiles = { collision = baseline.collision }
 -- Materialize the custom runtime objects through the actual list rebuild.
 assert(ns.setEditClass("SHAMAN"))
 assert(ns.setEditClass(nil))
 local hunterLayer = db.alerts[hunter].layer
 local shamanSettings = { [shaman] = { size = 177 }, [hunter] = { size = 99 },
-	custom1 = { size = 155 }, custom2 = { placeLike = "custom1", yieldTo = "custom1", behind = shaman .. ",custom1" } }
+	custom1 = { size = 155 }, custom2 = { placeLike = "custom1", yieldTo = "custom1", behind = shaman .. ",custom1",
+		whileReady = "custom1", whileCooling = "custom1", pauseAfter = "custom1,custom99",
+		shotSince = "custom1", useSince = "custom1" } }
 ShamanAlertsDB = {
 	alerts = shamanSettings,
 	custom = {
@@ -107,7 +111,11 @@ local function verifyImported()
 	assert(db.custom[3].key ~= "custom1" and db.custom[3].key ~= "custom2" and db.custom[3].key ~= "custom3")
 	assert(db.custom[4].key == "custom2" and db.alerts.custom2.placeLike == db.custom[3].key)
 	assert(db.alerts.custom2.yieldTo == db.custom[3].key and db.alerts.custom2.behind == shaman .. "," .. db.custom[3].key)
-	assert(db.alerts[shaman].size == 177 and db.alerts.custom5 == nil)
+	assert(db.custom[3].key ~= "custom4" and db.alerts[hunter].whileCooling == "custom4")
+	for _, field in ipairs({ "whileReady", "whileCooling", "pauseAfter", "shotSince", "useSince" }) do
+		assert(db.alerts.custom2[field] == db.custom[3].key, "wrong target for " .. field)
+	end
+	assert(db.alerts[shaman].size == 177 and db.alerts.custom8 == nil)
 	assert(db.totems.cdSpells == "Grounding Totem" and db.profiles.migrated.class == "SHAMAN")
 end
 
@@ -125,6 +133,18 @@ SlashCmdList.CLASSALERTS("import shamanalerts")
 popup.accept()
 verifyImported()
 local remappedId = db.custom[3].key
+
+-- Undo is scoped to the shaman even when the current character is a hunter.
+assert(p.UndoInfo())
+combat = true
+assert(not p.Undo() and p.UndoInfo())
+combat = false
+assert(not p.Import("invalid") and p.Undo())
+preserve()
+assert(not p.UndoInfo() and db.custom[3].title == "old shaman")
+assert(db.profiles.migrated and db.profiles.collision == baseline.collision)
+assert(p.ImportShamanAlerts())
+verifyImported()
 
 -- The real Profiles button must ask first and share the scoped path.
 ns.ShowOptionsPage("profiles")

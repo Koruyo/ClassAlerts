@@ -51,6 +51,14 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   two different pictures for every class spell, plain), plus pictures in parts that build up with every stack or combo point. Every alert can use
   any picture, also the ones of other classes, your own files or pictures from LibSharedMedia.
 - **47 sounds** computed for the addon, per alert, with your LibSharedMedia sounds on top.
+- **Rotation preview** (off by default). Open **Rotation** to choose one to three icons,
+  set their size and position, or test the layout for five seconds outside combat.
+  With a hostile target in combat, gold marks the highest priority and smaller icons
+  show current alternatives. The list updates after each action. It cannot predict
+  hidden procs or future resources. Profiles and text exports include these settings.
+- **Rotation rules**. An orange exclamation mark flags circular priorities,
+  a spell in both cooldown lists, or a missing alert. Hover to see the affected
+  spells and use the dropdown to remove individual entries.
 - **Per alert**: place, size, color, glow, pulse, rotation, layer, sound and conditions (in
   combat, mana, range, target casting, enemies nearby, target health, players only,
   specialization).
@@ -60,8 +68,49 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   shaman alerts and totem bar from ShamanAlerts with one button or with `/cla import shamanalerts`.
   Both ask first and leave other classes, classless alerts, shared settings and supplies alone.
   You can also paste a ShamanAlerts export. Importing never runs code.
+  Text imports support up to 40 custom alerts. For larger setups, save a local profile.
 - **10 languages**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어,
   简体中文, 繁體中文.
+
+- **Undo** on the profile page reverses the last save, deletion, load or import
+  until you reload the UI. You can also use `/cla profile undo`. Restoring a setup
+  replaces subsequent edits. Imported saved profiles stay in your library.
+
+## Creating an alert from a spell
+
+Open `/cla` and click **New from spell** at the bottom of an alert page. Enter a spell name
+or ID, or drag a spell from the spellbook onto **+ New alert**. Outside combat, **Current auras**
+lets you pick a readable effect on yourself or your target. Pick a template and click **+ New alert**.
+The new alert belongs to the class you are editing. Sound and combat-only visibility are optional.
+
+For example, choose **On cooldown** to show the icon and remaining time until a spell is ready.
+Enable sound for a cue when it becomes ready. **From X stacks** lets you choose a threshold
+from 1 to 10. For an effect with a different ID from the spell that applies it, pick the actual
+effect from **Current auras**. On **Spell & aura**, you can paste multiple IDs separated by
+commas or spaces.
+
+To reuse a custom alert, open **Spell & aura** and click **Duplicate alert**. The copy
+starts disabled and keeps the original spell IDs, conditions, appearance and sound.
+Its position is independent. Rename it, adjust the settings and enable it when ready.
+
+On **Graphics**, type part of a picture or file name to narrow the current style. Press Escape
+to return to the selected picture. You can also add a short label to a graphic or spell icon.
+
+## Editing the cooldown bar
+
+Drag a spell into the spell field or enter its name or ID. Right-click a selected icon to move it
+forward, or Shift + right-click to move it back. **Undo** restores up to ten changes to the list
+per class until reload. Loading a profile or resetting the bar clears its history.
+
+## Finding an alert
+
+Open `/cla`, choose a class and type a name or spell ID in **Find alert**. Press Enter to open
+the first match. The menu next to **+ New alert** filters by enabled or disabled alerts.
+Escape in the search field or the × button clears both filters. Right-click a result to
+toggle it. On the Graphics tab, use the mouse wheel over a thumbnail to browse pictures.
+
+In **Raid shopping**, select **Only missing items** to hide anything you already have enough of.
+This leaves the raid plan and supply warnings unchanged.
 
 ## Install
 

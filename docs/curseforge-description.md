@@ -7,6 +7,22 @@ needs your attention: a proc is up, a buff or debuff is missing, a spell is read
 runs low. You keep your eyes on the fight instead of on the action bars. It works for all nine
 classes of WoW Forever and grows out of ShamanAlerts.
 
+### New in 0.10.0
+
+- **Rotation** shows up to three current spell suggestions in combat with a hostile target.
+  It starts off. Choose the number, size and position of icons, then test the layout outside
+  combat. Gold marks the first choice. Other icons are alternatives available now.
+- **New from spell** supports spellbook drops, readable auras and ten templates.
+  In **Spell & aura**, duplicate your own alerts or add several IDs together.
+  A duplicate starts disabled. Find alerts by spell name or ID and search pictures by name.
+- **Cooldown icons** can be reordered in either direction. Right-click moves an icon
+  forward and Shift + right-click moves it back. Undo remembers ten changes.
+- **Raid shopping** can show only missing items. An empty shopping list leaves your
+  existing Auctionator list intact.
+- **Undo** on the profile page reverses the last save, deletion, load or import
+  until you reload the UI. You can also use `/cla profile undo`. Restoring a setup
+  replaces subsequent edits. Imported saved profiles stay in your library.
+
 ### Around 225 built-in alerts
 
 Each alert belongs to its class and to the talent trees it matters for, so you only see what
@@ -170,6 +186,13 @@ were computed for ClassAlerts.
 ---
 
 ## Deutsch
+
+- Im Reiter **Rotation** kannst du bis zu drei aktuelle Zaubervorschläge einschalten.
+  Gold markiert die erste Wahl. Größe und Position lassen sich außerhalb des Kampfes testen.
+- Zieh einen Zauber aus dem Zauberbuch auf **+ Neuer Alarm** oder dupliziere einen
+  eigenen Alarm unter **Zauber & Aura**. Die Kopie ist zunächst ausgeschaltet.
+- **Rückgängig** unter **Profile & Austausch** macht bis zum Neuladen das letzte
+  Speichern, Löschen, Laden oder Importieren rückgängig. Das geht auch mit `/cla profile undo`.
 
 **Alarme rund um den Charakter für jede Klasse.** ClassAlerts zeigt große, leuchtende Symbole
 neben deinem Charakter, sobald etwas deine Aufmerksamkeit braucht: Ein Proc ist da, ein Buff
