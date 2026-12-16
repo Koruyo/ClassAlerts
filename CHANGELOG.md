@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.1
+- The buff bar has a place for each weapon hand: the oil or stone the sim takes for your specialization. It shows
+  whether one is on the weapon and for how long; a click applies it to that weapon. Can be switched off in the
+  bar's settings.
+- The rogue's poisons of the sim are on the raid shopping list.
+- Raid consumables follow the sim's current presets again: Flask of Natural Aggression for warriors, rogues
+  and cat druids, Flask of Natural Precision for tanks, Major Spellblasting Potion for Elemental.
+- The Flasks of Natural Accuracy, Aggression and Swiftness can be ticked by casters and healers too: hit, crit and
+  haste count for spells as well. The buff bar tells the four flasks apart.
+- New to tick: Juju Flurry, Caustic Smog Potion, Potion of Elemental Purging, Potion of Beast Slaying, Restored
+  Healing and Mana Potion. The combat potions count twice per try in the raid shopping.
+
 ## 0.11.0
 - Select rotation priorities for all 27 specializations.
   Recheck learned spells when talents or the spellbook change. Keep custom priority rules.
