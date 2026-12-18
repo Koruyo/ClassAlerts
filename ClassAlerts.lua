@@ -1399,7 +1399,7 @@ do
 				if art[style[1]] and art[style[1]][def.art] then
 					registerTextures(style[3], style[1], style[2], { { def.art, def.artName or def.noteName } }, true, "BLEND")
 					-- Volksfähigkeiten: eigene Gruppe im Bild-Browser. Die Bilder des Schamanen sind die allgemeinen, wie seine übrigen.
-					if def.class ~= "SHAMAN" then TEXTURES[style[2] .. def.art].class = def.class or "RACE" end
+					if def.class ~= "SHAMAN" and (def.class or def.race) then TEXTURES[style[2] .. def.art].class = def.class or "RACE" end
 				end
 			end
 			-- Zweite Variante im WoW-Stil, wo es sie gibt: ein anderes Motiv für denselben Zauber
@@ -1713,7 +1713,10 @@ local function inCombat()
 end
 
 -- Gilt der Alarm für die Klasse dieses Charakters?
+-- Manatrank und Rune (0.12.0): für jede Klasse mit Mana, also nicht für Krieger und Schurken.
+ns.NO_MANA = { WARRIOR = true, ROGUE = true }
 local function classOK(alert)
+	if alert.def.manaUser and ns.NO_MANA[state.class or ""] then return false end
 	return alert.def.class == nil or alert.def.class == state.class
 end
 
@@ -1724,6 +1727,7 @@ end
 local function inView(alert)
 	local view = state.editClass or state.class
 	if not (alert.def.class == nil or view == nil or alert.def.class == view) then return false end
+	if alert.def.manaUser and ns.NO_MANA[view or ""] then return false end
 	-- Volksfähigkeiten anderer Völker bleiben aus der Liste, sonst stünden bei jedem
 	-- Charakter alle da. Wer eine andere Klasse einstellt, sieht sie alle: Welches
 	-- Volk deren Charakter hat, weiß das Addon hier nicht.
@@ -2631,6 +2635,7 @@ function ns.refreshHotkeys()
 			if db.hotkeys and ns.Hotkeys then
 				local names, ids = ns.hotkeySpells(alert)
 				if names or ids then key = ns.Hotkeys.ForSpells(names, ids) or "" end
+				if alert.def.items and ns.Hotkeys.ForItems then key = ns.Hotkeys.ForItems(alert.def.items) or key end
 			end
 			alert.hotkey = key
 			for _, visual in ipairs(ns.allVisuals(alert.current)) do
@@ -3411,6 +3416,12 @@ end
 
 -- Mehrere Alarme und ihre Rangfolgen fragen denselben Zauber im selben Durchlauf ab.
 local function spellReady(alert)
+	-- Alarm auf einen Gegenstand (Manatrank, Rune): Es zählt die Abklingzeit des Stücks in der Tasche.
+	if alert.def.items then
+		local item = ns.readyItem(alert)
+		if not item then return nil end
+		return ns.readItemReady(alert, item)
+	end
 	local id = readySpell(alert)
 	if not id then return nil end
 	local cache = state.readyCache
@@ -4328,6 +4339,9 @@ end
 function ns.manaCurve(alert)
 	local low = alert.s.minMana or 0
 	local high = alert.s.maxMana or 0
+	-- Die Sim nimmt den Manatrank je Spezialisierung bei anderem Mana: Das gilt, solange der Wert ab Werk steht.
+	local bySpec = alert.def.specMana
+	if bySpec and high == alert.def.defaults.maxMana and ns.currentSpec then high = bySpec[ns.currentSpec() or ""] or high end
 	if high >= 100 then high = 0 end
 	if low >= 100 then low = 0 end
 	-- Gegen eine Gruppe gilt "mindestens" auf Wunsch nicht. Verrät das Spiel die Zahl nicht, bleibt die Schwelle.
@@ -4898,6 +4912,52 @@ local function wallTime()
 	return (GetServerTime and GetServerTime()) or (time and time()) or 0
 end
 
+-- 0.12.0: Alarme auf einen Gegenstand ("def.items", das beste Stück zuerst): Manatrank und Rune. Welches Stück
+-- liegt in der Tasche? nil: keines (oder das Spiel verrät es nicht), dann schweigt der Alarm.
+function ns.readyItem(alert)
+	local items = alert.def.items
+	if not items then return nil end
+	local now = GetTime and GetTime() or 0
+	if alert.itemSeenAt and now - alert.itemSeenAt < 0.5 and now >= alert.itemSeenAt then return alert.itemSeen or nil end
+	local found = false
+	for _, id in ipairs(items) do
+		local count = bagCount(id)
+		if count and count > 0 then found = id break end
+	end
+	alert.itemSeenAt, alert.itemSeen = now, found
+	return found or nil
+end
+
+-- Ist der Gegenstand bereit? Erst die Abklingzeit, die das Spiel nennt; verrät es sie nicht, die eigene Uhr:
+-- seit dem letzten Benutzen (alert.usedAt, noteCast) muss die Abklingzeit des Stücks um sein.
+function ns.readItemReady(alert, itemID)
+	local now = GetTime and GetTime() or 0
+	local left
+	local lookup = (C_Container and C_Container.GetItemCooldown) or (C_Item and C_Item.GetItemCooldown) or GetItemCooldown
+	if type(lookup) == "function" then
+		local ok, start, duration = pcall(lookup, itemID)
+		if ok and not isSecret(start) and not isSecret(duration) and type(duration) == "number" then
+			if duration > 1.6 and type(start) == "number" and start > 0 then left = start + duration - now else left = 0 end
+		end
+	end
+	if left == nil then
+		left = alert.usedAt and (alert.usedAt + (alert.def.itemCooldown or 120) - now) or 0
+	end
+	if left <= 0 then return true end
+	-- Das Ende einer Abklingzeit meldet das Spiel nicht: selbst nachsehen, sobald sie um ist.
+	local due = now + left
+	if C_Timer and C_Timer.After and (alert.itemDue == nil or alert.itemDue < now or math.abs(alert.itemDue - due) > 0.5) then
+		alert.itemDue = due
+		C_Timer.After(left + 0.05, function()
+			if alert.itemDue == due then
+				alert.itemDue = nil
+				if ns.updateConditions then ns.updateConditions() end
+			end
+		end)
+	end
+	return false
+end
+
 -- Haltung oder Gestalt als Bedingung. Erkannt wird sie am Zauber der Formleiste;
 -- weicht dessen Nummer in diesem Client ab, hilft sein Name.
 local FORM_SPELLS = {
@@ -5178,6 +5238,8 @@ function conditionMet(alert)
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
 	if not spellKnown(alert) then return false end
+	-- Manatrank und Rune: nur, wenn einer in der Tasche liegt
+	if alert.def.items and not ns.readyItem(alert) then return false end
 	-- Manche Alarme gelten erst ab einer Stufe (Gifte des Schurken ab 20).
 	if alert.def.minLevel and type(UnitLevel) == "function" then
 		local level = plain(UnitLevel("player"), nil)
@@ -6032,6 +6094,8 @@ function ns.knownShowing(alert)
 	if not OVERLAP_KINDS[alert.def.kind] or alert.cooling then return false end
 	local current = alert.current
 	if not (current and current.visuals) then return false end
+	-- Mit einer Mana-Schwelle schaltet das Spiel die Deckkraft: Ob die Grafik zu sehen ist, weiß das Addon nicht.
+	if alert.def.items and ((alert.s.maxMana or 0) > 0 or (alert.s.minMana or 0) > 0) then return false end
 	-- Nur die Grafiken ohne Ausschnitt: Ob eine Kopie zu sehen ist, die an einer Aura des Ziels hängt, weiß
 	-- das Addon nicht (0.11.3; vorher verblasste dahinter etwa der Hinweis "Ziel wechseln" ohne Grund).
 	for _, visual in ipairs(current.visuals) do

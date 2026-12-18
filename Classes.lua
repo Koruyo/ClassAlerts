@@ -669,6 +669,32 @@ ready(nil, "race_stoneform", { ids = { 20594 }, names = { "Stoneform", "Steinges
 ready(nil, "race_escapeartist", { ids = { 20589 }, names = { "Escape Artist", "Entfesselungskünstler" }, cd = true, usable = false, needTarget = false, off = true, slot = "lowLeft", sound = "wind_gust.ogg" })
 
 -------------------------------------------------------------------------------
+-- 0.12.0: Manatrank und Rune beim Boss, für jede Klasse mit Mana. Der Alarm steht nur, solange ein Stück in
+-- der Tasche liegt ("items", das beste zuerst), es nicht abklingt, das Ziel ein Boss ist und das Mana unter
+-- der Schwelle liegt. Die Schwellen sind die der Sim: Trank unter 75 % (Elementar-Schamane und Gleichgewicht
+-- unter 80 %, "specMana"), Rune unter 70 %. Trank und Rune klingen getrennt ab, je zwei Minuten.
+-------------------------------------------------------------------------------
+do
+	local function item(key, o, items, specMana)
+		o.cd, o.usable, o.known, o.pulse, o.size = true, false, false, true, 120
+		local def = ready(nil, key, o)
+		def.race = nil -- keine Volksfähigkeit: steht bei jeder Klasse mit Mana in der Liste
+		def.manaUser = true
+		def.items, def.itemCooldown, def.specMana = items, 120, specMana
+		def.defaults.needBoss = true
+		def.defaults.lead = 0 -- die Vorlaufzeit gibt es nur bei Zaubern
+		return def
+	end
+	-- die IDs sind die Zauber der Stücke: Daran erkennt das Addon, dass eines benutzt wurde (eigene Uhr)
+	item("use_manapotion", { ids = { 17531, 1312702, 17530, 11903, 2023, 438, 437 }, names = { "Major Mana Potion", "Erheblicher Manatrank" },
+		title = L["Mana potion: drink now"], artName = L["Mana potion: drink now"], art = "supply_usemana", maxMana = 75, slot = "lowRight", sound = "water_splash.ogg" },
+		{ 13444, 282013, 13443, 18841, 6149, 3827, 3385, 2455 }, { elemental = 80, balance = 80 })
+	item("use_manarune", { ids = { 16666, 27869 }, names = { "Demonic Rune", "Dämonische Rune" },
+		title = L["Rune: use now"], artName = L["Rune: use now"], art = "supply_userune", maxMana = 70, slot = "lowLeft", sound = "fel_burst.ogg" },
+		{ 12662, 20520 })
+end
+
+-------------------------------------------------------------------------------
 -- Schnittstelle für ClassAlerts.lua
 -------------------------------------------------------------------------------
 
