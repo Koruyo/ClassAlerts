@@ -683,6 +683,8 @@ do
 		def.items, def.itemCooldown, def.specMana = items, 120, specMana
 		def.defaults.needBoss = true
 		def.defaults.lead = 0 -- die Vorlaufzeit gibt es nur bei Zaubern
+		-- 0.12.1: wer den Alarm zehn Sekunden übergeht, sieht ihn nicht länger (ab dem Unterschreiten der Mana-Schwelle)
+		def.defaults.showFor, def.defaults.showRevision = 10, 1
 		return def
 	end
 	-- die IDs sind die Zauber der Stücke: Daran erkennt das Addon, dass eines benutzt wurde (eigene Uhr)
