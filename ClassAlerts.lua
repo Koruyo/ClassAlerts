@@ -522,7 +522,7 @@ local ALERT_DEFS = {
 			textureRevision = 1,
 			color = { 0.45, 0.8, 1 },
 			additive = true,
-			pulse = true,
+			pulse = false, -- 0.12.2: ab Werk ohne Pulsieren, wie der Autor es spielt
 			sound = "off", -- "off" | "stack"
 			soundFile = MEDIA .. "zap2.ogg",
 			icon = false,
@@ -597,7 +597,7 @@ local ALERT_DEFS = {
 		unlessKnown = "watershield", -- wer das Wasserschild gelernt hat, trägt es (so auch die Sim): dann schweigt dieser Alarm
 		defaultIcon = "Interface\\Icons\\Spell_Nature_LightningShield",
 		defaults = {
-			enabled = false, -- seit 0.8 ab Werk aus: Die Prioritätslisten der Sim wirken es nie
+			enabled = true, -- 0.12.2: wie der Autor es spielt (seit 0.8 bzw. 2.78 ab Werk aus, weil die Listen der Sim es nie wirken)
 			threshold = 1,
 			size = 120, x = 0, y = 0, alpha = 1,
 			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
@@ -803,16 +803,17 @@ local ALERT_DEFS = {
 		defaults = {
 			reachDim = true, -- je weiter das Ziel weg ist, desto blasser
 			enabled = true,
+			specs = "elemental,enhancement", -- 0.12.2: wie der Autor es spielt (vorher in jeder Spezialisierung)
 			threshold = 1,
 			-- Dicht unter dem Charakter, an der Stelle des Sturmschlags
-			size = 120, x = 0, y = 0, alpha = 1,
+			size = 100, x = 0, y = 0, alpha = 1, -- 0.12.2: etwas kleiner und ohne Pulsieren
 			layout = "bottom", count = 1, distance = 135, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_firenova_totem",
 			textureRevision = 2,
 			color = { 1, 1, 1 },
 			additive = true,
-			pulse = true,
+			pulse = false,
 			sound = "off", -- "off" | "added"
 			soundFile = MEDIA .. "flame_ignite.ogg",
 			icon = false,
@@ -827,12 +828,12 @@ local ALERT_DEFS = {
 			-- Feuertotem-Hinweis nur noch, wenn das Mana für das Totem reicht und der Charakter überhaupt
 			-- Feuertotems stellt (ns.fireTotemAffordable, db.fireTotemUsed). Gespeicherte Einstellungen bleiben.
 			simRevision = 2,
-			needEnemies = false, minEnemies = 4, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
+			needEnemies = false, minEnemies = 2, enemyRange = 10, -- nur bei so vielen Gegnern in diesem Umkreis (Namensplaketten)
 			-- Ab Werk nur ab 50 % Mana (gerechnet in der Sim am 09.12.2026): Je Mana ist die Feuernova der teuerste
 			-- Zauber; bei knappem Mana nimmt sie Schocks und Sturmschlag das Mana weg und kostet Schaden, mit der
 			-- Schwelle verliert sie nirgends mehr als 2 %. Gilt nur für neue Einstellungen, gespeicherte bleiben.
 			-- Der Feuertotem-Hinweis hängt nicht an der Schwelle: Das Magmatotem lohnt auch bei wenig Mana.
-			minMana = 50,
+			minMana = 0, -- 0.12.2: wie der Autor es spielt: ohne Mana-Schwelle (vorher 50, siehe oben)
 			-- Seit 0.9.3: Ab drei Gegnern gilt die Schwelle nicht. Dort bringt die Feuernova je Mana so viel wie
 			-- Erdschock und Sturmschlag (Sim, 09.12.2026: 1,5 Schaden je Mana und Ziel gegen 4,4 und 4,6); bei zwei
 			-- Gegnern noch nicht, in langen Kämpfen mit knappem Mana kostete sie dort Schaden.
@@ -866,11 +867,11 @@ local ALERT_DEFS = {
 		learnNames = { "Clearcasting", "Freizaubern" },
 		defaultIcon = "Interface\\Icons\\Spell_Shadow_ManaBurn",
 		defaults = {
-			enabled = false, -- seit 0.8 ab Werk aus: steht in keiner Prioritätsliste der Sim
+			enabled = true, -- 0.12.2: wie der Autor es spielt (vorher ab Werk aus, weil es in keiner Prioritätsliste der Sim steht)
 			threshold = 1,
 			-- Proc aus dem Talent Elementarfokus: unter dem Sturmschlag-Alarm
 			size = 120, x = 0, y = 0, alpha = 1,
-			layout = "bottom", count = 1, distance = 230, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
+			layout = "bottom", count = 1, distance = 135, spread = 26, rotate = false, angle = 0, flip = false, perStack = false,
 			display = "texture", iconZoom = 8, iconBorder = 1, iconBorderColor = { 0, 0, 0 }, iconSpell = "",
 			texture = "wow_clearcast_crystal",
 			textureRevision = 2,
@@ -1189,7 +1190,7 @@ local ALERT_DEFS = {
 		defaultIcon = "Interface\\Icons\\Ability_Shaman_WaterShield",
 		defaults = {
 			enabled = true,
-			specs = "", -- seit 0.8 in jeder Spezialisierung: Wer es geskillt hat, hält es oben (so die Sim)
+			specs = "enhancement,restoration", -- 0.12.2: wie der Autor es spielt (vorher in jeder Spezialisierung)
 			shieldSpecRevision = 1,
 			threshold = 1,
 			size = 104, x = 0, y = 0, alpha = 1,
@@ -1361,7 +1362,7 @@ local ALERT_DEFS = {
 		defaultIcon = "Interface\\Icons\\Spell_Fire_FlameTounge",
 		defaults = {
 			enabled = true,
-			specs = "restoration", -- Heiler tragen die Flammenzunge; für die übrigen gibt es den Alarm "weapon"
+			specs = "elemental", -- 0.12.2: wie der Autor es spielt (vorher für Wiederherstellung)
 			threshold = 1,
 			size = 140, x = 0, y = 0, alpha = 1,
 			layout = "top", count = 1, distance = 350, spread = 20, rotate = false, angle = 0, flip = false, perStack = false,
@@ -1418,6 +1419,8 @@ do
 		if def.parts and TEXTURES[def.parts] then picture = def.parts end
 		-- Totem-Alarme zeigen das Totem ihres Elements, ein Bild, das es schon gibt.
 		if def.picture and TEXTURES[def.picture] and not (def.pictureFallback and picture) then picture = def.picture end
+		-- 0.12.2: ein anderes Bild ab Werk, wo der Autor eines gewählt hat (etwa die zweite Variante)
+		if def.preferred and TEXTURES[def.preferred] then picture = def.preferred end
 		if picture then
 			def.defaults.texture = picture
 		else
@@ -1431,11 +1434,15 @@ end
 -- Voreinstellungen, die nicht in den einzelnen Einträgen stehen (2.69.0):
 -- die Reihenfolge der Ebenen (höher = weiter vorne) und Seele der Macht nur für Heiler und Elementare.
 do
+	-- 0.12.2: die Reihenfolge, auf die sich der Autor eingespielt hat (Waffe des Mahlstroms ganz vorne, gleich
+	-- hinter "Feuertotem fehlt"). Volksfähigkeiten, Manatrank und Rune bleiben ohne Rang ganz hinten.
 	local LAYERS = {
-		stormstrike = 25, firenova = 24, watershield = 23, weapon = 22, riptide = 21,
-		clearcast = 20, flametongue = 19, bloodfury = 18, berserking = 17, flurry = 16, earthshock = 15,
-		flameshock = 14, frostshock = 13, maelstrom = 12, interrupt = 11, swiftness = 10, manatide = 9, shield = 8,
-		farseer = 7, purge = 6, totemrange = 5, innervate = 4, powerinfusion = 3, protection = 2, freedom = 1,
+		maelstrom = 41, stormstrike = 40, firenova = 39, watershield = 38, weapon = 37, riptide = 36,
+		flametongue = 35, flurry = 34, earthshock = 33, flameshock = 32, sha_flamespread = 31, frostshock = 30,
+		interrupt = 29, swiftness = 28, manatide = 27, shield = 26, farseer = 25, bloodfury = 24, purge = 23,
+		berserking = 22, totemrange = 21, clearcast = 20, innervate = 19, powerinfusion = 18, protection = 17,
+		sha_chainlightning = 16, freedom = 15, sha_devastation = 13, sha_grounding = 11, sha_cleanse = 8,
+		sha_totemearth = 7, sha_totemwater = 6, sha_totemair = 5, sha_mastery = 4, sha_lightningbolt = 3,
 	}
 	for _, def in ipairs(ALERT_DEFS) do
 		if LAYERS[def.key] then def.defaults.layer = LAYERS[def.key] end
@@ -1539,7 +1546,7 @@ do
 	-- vor allem anderen. Stünde der Alarm wie die Feuernova hinter Sturmschlag und den Schocks zurück, wäre er zu
 	-- Kampfbeginn kaum zu sehen. Er liegt deshalb ganz vorne (Ebene) und zeigt sich in voller Stärke.
 	if byKey.sha_totemfire and byKey.firenova then
-		byKey.sha_totemfire.defaults.layer = 26
+		byKey.sha_totemfire.defaults.layer = 42 -- vor allen anderen (0.12.2: die Rangfolge reicht jetzt bis 41)
 		for _, key in ipairs({ "layout", "count", "distance", "spread", "size", "x", "y" }) do
 			byKey.sha_totemfire.defaults[key] = byKey.firenova.defaults[key]
 		end
@@ -6501,13 +6508,16 @@ local function upgradeSettings(def, stored)
 	end
 	-- Seit 0.8 gilt der Wasserschild-Alarm in jeder Spezialisierung (vorher nur für Heiler).
 	if def.key == "watershield" and stored.shieldSpecRevision == nil then
-		if stored.specs == "restoration" then stored.specs = "" end
+		if stored.specs == "restoration" then stored.specs = def.defaults.specs end
 		stored.shieldSpecRevision = 1
 	end
 end
 
 local function initSettings(def, stored)
 	local settings = type(stored) == "table" and stored or {}
+	-- 0.12.2: Manatrank und Rune gibt es für jede Klasse mit Mana, ab Werk an sind sie nur dort, wo die Listen der
+	-- Sim sie nehmen ("def.onFor": Schamane, Druide). Das gilt nur für neue Einstellungen, gespeicherte bleiben.
+	if def.onFor and settings.enabled == nil and state.class and not def.onFor[state.class] then settings.enabled = false end
 	for key, value in pairs(def.defaults) do
 		if settings[key] == nil or (type(settings[key]) ~= type(value) and key ~= "soundFile" and key ~= "texture") then
 			settings[key] = type(value) == "table" and copyTable(value) or value

@@ -586,13 +586,14 @@ ready("DRUID", "dru_swipe", { ids = { 779, 780, 769, 9754, 9908 }, names = { "Sw
 -------------------------------------------------------------------------------
 
 -- 0.9.6: als Elementar ab Werk an, wie in der Liste der Sim (vorher aus, in jeder Spezialisierung)
-ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, specs = "elemental", slot = "lowLeft", sound = "power_surge.ogg" }).defaults.eleRevision = 1
+ready("SHAMAN", "sha_mastery", { ids = { 16166 }, names = { "Lightning Mastery", "Elemental Mastery", "Elementarbeherrschung" }, cd = true, usable = false, needTarget = false, specs = "elemental", slot = "low", sound = "power_surge.ogg" }).defaults.eleRevision = 1
 -- 0.9.8: wie in der Liste der Sim (chain_lightning if multi_target or not aura(elemental_mastery).is_active): gegen
 -- ein Ziel schweigt der Alarm, solange die Blitzbeherrschung läuft. Sie hält 15 Sekunden und nimmt dem Kettenblitz
 -- die Abklingzeit, ohne die Pause stünde der Alarm die ganze Zeit. Ab zwei Gegnern im Umkreis von 20 Metern gilt sie nicht.
 do
 	local def = ready("SHAMAN", "sha_chainlightning", { ids = { 421, 930, 2860, 10605 }, names = { "Chain Lightning", "Kettenblitzschlag" }, range = true, specs = "elemental", slot = "below", sound = "thunder.ogg" })
 	local d = def.defaults
+	def.preferred = "wow_sha_chainlightning_2" -- 0.12.2: ab Werk die zweite Variante
 	d.eleRevision = 1
 	d.pauseAfter, d.pauseSeconds, d.pauseEnemies, d.enemyRange, d.pauseRevision = "sha_mastery", 15, 2, 20, 1
 end
@@ -608,8 +609,11 @@ end
 -- 0.8.8: Füllzauber der Listen. Sie stehen am Ende der Rangfolge: voll zu sehen, wenn kein Zauber davor bereit ist.
 ready("SHAMAN", "sha_lightningbolt", { ids = { 403, 529, 548, 915, 943, 6041, 10391, 10392, 15207, 15208 }, names = { "Lightning Bolt", "Blitzschlag" }, range = true, combat = true, off = true, specs = "elemental", slot = "below", sound = "thunder.ogg" })
 -- Totem der Erdung, sobald das Ziel einen Zauber wirkt: Das Totem fängt ihn ab.
-ready("SHAMAN", "sha_grounding", { ids = { 8177 }, names = { "Grounding Totem", "Totem der Erdung" }, casting = true, usable = false, off = true, slot = "above", size = 120, pulse = true, sound = "totem_drum.ogg" })
-active("SHAMAN", "sha_devastation", { ids = { 30165, 29177, 29178 }, names = { "Elemental Devastation", "Elementare Verwüstung" }, off = true, slot = "lowRight", sound = "fire_whoosh.ogg" })
+do -- 0.12.2: wie der Autor es spielt: nur im Kampf, nur wenn wirkbar, mit Vorrang, solange das Ziel zaubert
+	local def = ready("SHAMAN", "sha_grounding", { ids = { 8177 }, names = { "Grounding Totem", "Totem der Erdung" }, casting = true, usable = true, combat = true, off = true, slot = "above", size = 120, pulse = true, sound = "totem_drum.ogg" })
+	def.defaults.castFirst = true
+end
+active("SHAMAN", "sha_devastation", { ids = { 30165, 29177, 29178 }, names = { "Elemental Devastation", "Elementare Verwüstung" }, off = true, slot = "low", sound = "fire_whoosh.ogg" })
 do
 	-- Gift oder Krankheit auf dem Schamanen, die er selbst heilen kann. Welche Debuffs
 	-- zählen, entscheidet das Spiel über den Filter, auch im Kampf (wie bei Reinigen).
@@ -637,6 +641,8 @@ do
 		local d = baseDefaults(o, "low")
 		d.x = (element - 2.5) * 72
 		d.distance = 300
+		-- 0.12.2: Erd-, Wasser- und Lufttotem stehen ab Werk unter dem Charakter, so groß wie die Feuernova
+		if not fire then d.x, d.distance, d.size = 0, 135, 100 end
 		if fire then
 			d.placeLike = "firenova"
 			d.splitRevision = 1 -- gespeicherte Einstellungen von vorher behalten ihren eigenen Platz (upgradeSettings)
@@ -649,6 +655,7 @@ do
 		def.picture = entry[3]
 		-- Eigene Bilder je Stil (Feuer seit 0.8.11 das Magmatotem, die anderen seit 0.9.7); das gemalte alte nur, wo sie fehlen
 		def.pictureFallback = true
+		if fire then def.preferred = "wow_totem_fire" end -- 0.12.2: ab Werk das schlichte Feuertotem
 		if not fire then
 			def.totemArt = entry[3] -- bis 0.9.6 voreingestellt: Wer es nie geändert hat, bekommt einmalig das neue (upgradeSettings)
 			d.totemArtRevision = 1
@@ -673,6 +680,8 @@ ready(nil, "race_escapeartist", { ids = { 20589 }, names = { "Escape Artist", "E
 -- der Tasche liegt ("items", das beste zuerst), es nicht abklingt, das Ziel ein Boss ist und das Mana unter
 -- der Schwelle liegt. Die Schwellen sind die der Sim: Trank unter 75 % (Elementar-Schamane und Gleichgewicht
 -- unter 80 %, "specMana"), Rune unter 70 %. Trank und Rune klingen getrennt ab, je zwei Minuten.
+-- 0.12.2: Ab Werk an sind sie für Schamanen und Druiden (dort stehen sie in den Listen der Sim), für die anderen
+-- Klassen mit Mana sind sie vorhanden und aus.
 -------------------------------------------------------------------------------
 do
 	local function item(key, o, items, specMana)
@@ -680,6 +689,7 @@ do
 		local def = ready(nil, key, o)
 		def.race = nil -- keine Volksfähigkeit: steht bei jeder Klasse mit Mana in der Liste
 		def.manaUser = true
+		def.onFor = { SHAMAN = true, DRUID = true } -- ab Werk an, wo die Sim Trank und Rune in ihren Listen hat; sonst vorhanden, aber aus
 		def.items, def.itemCooldown, def.specMana = items, 120, specMana
 		def.defaults.needBoss = true
 		def.defaults.lead = 0 -- die Vorlaufzeit gibt es nur bei Zaubern
@@ -689,10 +699,10 @@ do
 	end
 	-- die IDs sind die Zauber der Stücke: Daran erkennt das Addon, dass eines benutzt wurde (eigene Uhr)
 	item("use_manapotion", { ids = { 17531, 1312702, 17530, 11903, 2023, 438, 437 }, names = { "Major Mana Potion", "Erheblicher Manatrank" },
-		title = L["Mana potion: drink now"], artName = L["Mana potion: drink now"], art = "supply_usemana", maxMana = 75, slot = "lowRight", sound = "water_splash.ogg" },
+		title = L["Mana potion: drink now"], artName = L["Mana potion: drink now"], art = "supply_usemana", maxMana = 75, slot = "higher", sound = "water_splash.ogg" },
 		{ 13444, 282013, 13443, 18841, 6149, 3827, 3385, 2455 }, { elemental = 80, balance = 80 })
 	item("use_manarune", { ids = { 16666, 27869 }, names = { "Demonic Rune", "Dämonische Rune" },
-		title = L["Rune: use now"], artName = L["Rune: use now"], art = "supply_userune", maxMana = 70, slot = "lowLeft", sound = "fel_burst.ogg" },
+		title = L["Rune: use now"], artName = L["Rune: use now"], art = "supply_userune", maxMana = 70, slot = "higher", sound = "fel_burst.ogg" },
 		{ 12662, 20520 })
 end
 
