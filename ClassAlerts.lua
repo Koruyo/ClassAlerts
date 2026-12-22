@@ -41,7 +41,7 @@ local STEP_GAP = 8 -- Sicherheitsabstand, damit unter der Schwelle nichts herein
 -- Die Grafiken des Addons: gemalte Bilder mit eigenen Farben. "colored" heißt:
 -- Die Farben stecken schon in der Datei, die Vorschau wird nicht eingefärbt.
 -- Ein dritter Wert im Eintrag nennt die Zahl der Teile: Dann gibt es neben dem
--- ganzen Bild die Dateien <Name>_1.tga bis <Name>_<Zahl>.tga, jede so groß wie
+-- ganzen Bild die Dateien <Name>_1.png bis <Name>_<Zahl>.png, jede so groß wie
 -- das ganze Bild und nur mit ihrem Teil gefüllt. Ein Stapel-Alarm setzt das
 -- Bild daraus Stapel für Stapel zusammen.
 -- Ein Eintrag mit "blend" erzwingt diese Überblendung. Wer etwas anderes zeigen
@@ -51,15 +51,14 @@ local CATEGORY_ART = { name = L["Painted"], keys = {} }
 local CATEGORY_WOW = { name = L["WoW style"], keys = {} }
 local TEXTURE_CATEGORIES = { CATEGORY_ART, CATEGORY_WOW, { name = L["Simple"], keys = {} }, { name = L["In parts"], keys = {} } }
 
--- extension: Dateiendung, wenn es keine TGA ist (die zweiten Varianten sind PNG)
-local function registerTextures(category, folder, prefix, entries, colored, blend, extension)
+local function registerTextures(category, folder, prefix, entries, colored, blend)
 	for _, entry in ipairs(entries) do
 		local key = prefix .. entry[1]:lower()
-		TEXTURES[key] = { name = entry[2], path = MEDIA .. folder .. "\\" .. entry[1] .. (extension or ".tga"), colored = colored, blend = blend }
+		TEXTURES[key] = { name = entry[2], path = MEDIA .. folder .. "\\" .. entry[1] .. ".png", colored = colored, blend = blend }
 		if entry[4] then TEXTURES[key].class = entry[4] end -- gehört zu den Zaubern dieser Klasse
 		if entry[3] then
 			TEXTURES[key].parts = entry[3]
-			TEXTURES[key].partPath = MEDIA .. folder .. "\\" .. entry[1] .. "_%d.tga"
+			TEXTURES[key].partPath = MEDIA .. folder .. "\\" .. entry[1] .. "_%d.png"
 		end
 		table.insert(category.keys, key)
 	end
@@ -1405,7 +1404,7 @@ do
 			end
 			-- Zweite Variante im WoW-Stil, wo es sie gibt: ein anderes Motiv für denselben Zauber
 			if TEXTURES["wow_" .. def.art] and ns.CLASS_ART_SECOND and ns.CLASS_ART_SECOND[def.art] then
-				registerTextures(CATEGORY_WOW, "Wow", "wow_", { { def.art .. "_2", (def.artName or def.noteName or def.art) .. " 2" } }, true, "BLEND", ".png")
+				registerTextures(CATEGORY_WOW, "Wow", "wow_", { { def.art .. "_2", (def.artName or def.noteName or def.art) .. " 2" } }, true, "BLEND")
 				TEXTURES["wow_" .. def.art .. "_2"].class = TEXTURES["wow_" .. def.art].class
 				TEXTURES["wow_" .. def.art .. "_2"].second = true
 			end
@@ -1692,6 +1691,7 @@ end
 local db
 local alerts = {} -- Liste der Alarme in fester Reihenfolge, zusätzlich alerts[key]
 local state = {
+	leadActive = {}, -- nur laufende Überblendungen brauchen den schnellen Takt
 	containerOK = nil, -- nil = noch nicht geprüft
 	pendingSounds = false,
 	lastScan = 0,
@@ -1767,11 +1767,26 @@ function ns.ownMedia(path)
 	return (path:gsub("^([Ii]nterface[\\/][Aa]dd[Oo]ns[\\/])ShamanAlerts([\\/])", "%1" .. ADDON_NAME .. "%2"))
 end
 
+-- Ältere Profile können statt eines Bildschlüssels den vollständigen TGA-Pfad enthalten.
+function ns.picturePath(path)
+	if type(path) ~= "string" or not path:lower():match("%.tga$") then return path end
+	local normalized = path:lower():gsub("/", "\\")
+	local prefix = MEDIA:lower()
+	if normalized:sub(1, #prefix) == prefix then
+		local relative = normalized:sub(#prefix + 1)
+		local folder = relative:match("^([^\\]+)\\[^\\]+$")
+		if relative == "icon.tga" or folder == "art" or folder == "wow" or folder == "simple" or folder == "parts" then
+			return path:sub(1, -5) .. ".png"
+		end
+	end
+	return path
+end
+
 local function resolveTexture(settings)
 	local blend = settings.additive and "ADD" or "BLEND"
 	local preset = TEXTURES[settings.texture]
 	if preset then return preset.path, preset.blend or blend end
-	return settings.texture, blend
+	return ns.picturePath(settings.texture), blend
 end
 
 local function sortedSpellIDs(alert)
@@ -1784,6 +1799,20 @@ end
 -------------------------------------------------------------------------------
 -- Sound
 -------------------------------------------------------------------------------
+
+-- Nur manuelle Hörproben teilen sich einen Kanal. Echte Warnungen laufen unabhängig.
+function ns.stopSample()
+	local handle = state.sampleHandle
+	state.sampleHandle = nil
+	if handle and StopSound then pcall(StopSound, handle) end
+end
+
+function ns.playSample(file)
+	ns.stopSample()
+	if not PlaySoundFile or not file or file == "" then return end
+	local ok, played, handle = pcall(PlaySoundFile, file, "Master")
+	if ok and played and type(handle) == "number" and handle > 0 then state.sampleHandle = handle end
+end
 
 local function playAlertSound(alert)
 	local file = alert.s.soundFile
@@ -1907,18 +1936,38 @@ local function auraNames(alert)
 	return names
 end
 
-local function forEachReadableAura(unit, filter, callback)
+local function forEachReadableAura(unit, filter, callback, scan)
 	local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
 	if not get or aurasRestricted() then return false end
 	return pcall(function()
+		-- Nur innerhalb eines Lernlaufs teilen sich Alarme dieselbe Abfrage.
+		-- Der nächste Lauf liest auch bei gleichbleibendem Ziel wieder frisch.
+		local rows, key
+		if scan then
+			key = (unit or "") .. ":" .. (filter or "")
+			rows = scan[key]
+			if rows then
+				for _, row in ipairs(rows) do callback(row[1], row[2], nil, row[3]) end
+				return
+			end
+			rows = {}
+		end
 		for index = 1, 80 do
 			local aura = get(unit, index, filter)
 			if not aura then break end
 			local name, spellID = aura.name, aura.spellId
 			if not isSecret(name) and not isSecret(spellID) and type(spellID) == "number" then
-				callback(name, spellID, aura.applications, aura.duration)
+				if rows then
+					local duration = aura.duration
+					if isSecret(duration) then duration = nil end
+					rows[#rows + 1] = { name, spellID, duration }
+					callback(name, spellID, nil, duration)
+				else
+					callback(name, spellID, aura.applications, aura.duration)
+				end
 			end
 		end
+		if rows then scan[key] = rows end
 	end)
 end
 
@@ -1929,12 +1978,13 @@ local function learnSpellIDs()
 	local now = GetTime and GetTime() or 0
 	if now - state.lastScan < 1 then return end
 	state.lastScan = now
+	local scan = {}
 	local changed = false
 	for _, alert in ipairs(alerts) do
 		-- Nur für die eigene Klasse lernen: Ein Alarm einer anderen Klasse, der gerade
 		-- eingestellt wird, soll keine gleichnamige Aura dieses Charakters aufnehmen.
 		local names = (classOK(alert) and alert.def.kind ~= "weapon" and alert.def.kind ~= "pet" and not alert.def.anyAura) and auraNames(alert) or {}
-		local learned
+		local learned, needsBuild
 		-- Bei "Zauber bereit" zählt nur das Zauberbuch, keine Aura mit gleichem Namen.
 		if next(names) and alert.def.kind ~= "ready" then
 			forEachReadableAura(alert.def.unit, alert.def.filter, function(name, spellID, _, duration)
@@ -1949,11 +1999,11 @@ local function learnSpellIDs()
 					alert.s.auraDuration = math.floor(duration * 10 + 0.5) / 10
 					if (alert.s.refresh or 0) > 0 then
 						msg(L["%s: learned an aura duration of %s s."], alert.def.title, tostring(alert.s.auraDuration))
-						if not known then Build(alert) end -- erst jetzt lässt sich die Kopie zum frühen Auffrischen aufbauen
+						if not known then needsBuild = true end -- erst jetzt lässt sich die Kopie zum frühen Auffrischen aufbauen
 					end
 					changed = true
 				end
-			end)
+			end, scan)
 		end
 		-- Den eigenen Rang aus dem Zauberbuch ergänzen
 		if alert.def.useSpellbook and C_Spell and C_Spell.GetSpellInfo then
@@ -1971,6 +2021,8 @@ local function learnSpellIDs()
 			Build(alert)
 			if state.moving == alert and alert.preview then ns.applyPreview(alert) end -- das Symbol kann sich geändert haben
 			changed = true
+		elseif needsBuild then
+			Build(alert)
 		end
 	end
 	if changed then
@@ -2243,6 +2295,15 @@ local function previewBounds(settings)
 	return spots, (minX + maxX) / 2, (minY + maxY) / 2, maxX - minX + settings.size, maxY - minY + settings.size
 end
 
+-- Ein Schritt pro Alarm, nur für die aktuelle Konfiguration und nie in den SavedVariables.
+function ns.movePreview(alert, x, y)
+	local s = alert.s
+	if x == s.x and y == s.y then return false end
+	alert.lastMove = { settings = s, x = s.x, y = s.y, toX = x, toY = y }
+	s.x, s.y = x, y
+	return true
+end
+
 local function getPreview(alert)
 	if alert.preview then return alert.preview end
 	local preview = CreateFrame("Frame", "ClassAlertsPreview_" .. alert.key, UIParent)
@@ -2257,19 +2318,26 @@ local function getPreview(alert)
 	preview.label:Hide()
 	preview:RegisterForDrag("LeftButton")
 	preview:SetScript("OnDragStart", function(self)
-		if state.moving == alert then self:StartMoving() end
+		if state.moving == alert then
+			self.dragSettings = alert.s
+			self:StartMoving()
+		end
 	end)
 	preview:SetScript("OnDragStop", function(self)
+		local settings = self.dragSettings
+		if not settings then return end
+		self.dragSettings = nil
 		self:StopMovingOrSizing()
+		if state.moving ~= alert or settings ~= alert.s or alerts[alert.key] ~= alert then return end
 		local centerX, centerY = self:GetCenter()
 		local parentX, parentY = UIParent:GetCenter()
 		local _, offsetX, offsetY = previewBounds(alert.s)
-		if centerX and parentX then
-			alert.s.x = math.floor(centerX - parentX - offsetX + 0.5)
-			alert.s.y = math.floor(centerY - parentY - offsetY + 0.5)
-		end
+		local moved = centerX and parentX and ns.movePreview(alert,
+			math.floor(centerX - parentX - offsetX + 0.5),
+			math.floor(centerY - parentY - offsetY + 0.5))
 		self:ClearAllPoints()
 		self:SetPoint("CENTER", UIParent, "CENTER", alert.s.x + offsetX, alert.s.y + offsetY)
+		if not moved then return end
 		if ns.RefreshOptions then ns.RefreshOptions() end
 		if ns.scheduleBuild then ns.scheduleBuild(alert) end
 	end)
@@ -2311,6 +2379,10 @@ local function setMoving(alert)
 	local previous = state.moving
 	state.moving = alert
 	if previous and previous ~= alert and previous.preview then
+		if previous.preview.dragSettings then
+			previous.preview.dragSettings = nil
+			previous.preview:StopMovingOrSizing()
+		end
 		previous.preview:SetMovable(false)
 		previous.preview:EnableMouse(false)
 		previous.preview.label:Hide()
@@ -3270,6 +3342,8 @@ local function buildReady(alert)
 end
 
 local function disableCurrent(alert)
+	state.leadActive[alert] = nil
+	alert.cooling, alert.behindLeader = false, nil
 	local current = alert.current
 	if not current then return end
 	for _, container in ipairs(current.containers or {}) do
@@ -5552,6 +5626,14 @@ local function updateAlert(alert)
 		local leading = (show or alert.fade ~= nil) and cooling
 		setLeadAlpha(alert, leading)
 		alert.cooling = leading
+		if leading or alert.behindLeader then
+			if not state.leadActive[alert] then
+				state.leadActive[alert] = true
+				state.leadDriver:Show()
+			end
+		else
+			state.leadActive[alert] = nil
+		end
 		-- Die Restzeit folgt derselben Bedingung wie die Grafik.
 		local timers = alert.current.timers
 		if timers and alert.current.timersShown ~= show then
@@ -5863,8 +5945,11 @@ local function updateConditions()
 	state.readyCache = {}
 	for _, alert in ipairs(alerts) do
 		alert.rotationReady = nil
-		local ok, err = pcall(updateAlert, alert)
-		pcall(ns.applyReach, alert)
+		local ok, err = true
+		if alert.current then
+			ok, err = pcall(updateAlert, alert)
+			pcall(ns.applyReach, alert)
+		end
 		if not ok and alert.runError == nil then
 			alert.runError = tostring(err)
 			msg(L["Error in \"%s\". Please record /cla debug. Reason: %s"], alert.def.title, alert.runError:sub(1, 200))
@@ -6060,16 +6145,17 @@ ns.applyLayers = applyLayers
 function fullLayerOrder()
 	local listed, position = {}, {}
 	for _, group in ipairs(ns.groupedAlerts and ns.groupedAlerts() or {}) do
-		for _, alert in ipairs(group.alerts) do listed[#listed + 1] = alert end
+		for _, alert in ipairs(group.alerts) do
+			listed[#listed + 1] = alert
+			position[alert] = #listed
+		end
 	end
 	for _, alert in ipairs(alerts) do
 		if not position[alert] then
-			local found = false
-			for _, other in ipairs(listed) do if other == alert then found = true break end end
-			if not found then listed[#listed + 1] = alert end
+			listed[#listed + 1] = alert
+			position[alert] = #listed
 		end
 	end
-	for index, alert in ipairs(listed) do position[alert] = index end
 	table.sort(listed, function(a, b)
 		local la, lb = tonumber(a.s.layer) or 0, tonumber(b.s.layer) or 0
 		if la ~= lb then return la > lb end
@@ -6138,19 +6224,34 @@ end
 
 function ns.updateOverlap()
 	local strength = tonumber(db and db.overlapDim) or 0
-	local order = fullLayerOrder()
+	-- Ohne Abdunklung nur eventuell noch gesetzte Faktoren zurücknehmen.
+	if strength <= 0 then
+		for _, alert in ipairs(alerts) do
+			if alert.overlapFactor then
+				alert.overlapFactor = nil
+				pcall(ns.applyReach, alert)
+			end
+		end
+		return
+	end
+	-- Die Reihenfolge ändert sich viel seltener als Auren und Abklingzeiten.
+	local order = state.overlapOrder
+	if not order then
+		order = fullLayerOrder()
+		state.overlapOrder = order
+	end
 	local front = {} -- was weiter vorne liegt und gerade sicher zu sehen ist
 	for _, alert in ipairs(order) do
 		local factor = 1
 		if alert.current then
-			if strength > 0 and #front > 0 then
+			if #front > 0 then
 				local covered = 0
 				for _, other in ipairs(front) do
 					if ns.alertsOverlap(other, alert) then covered = covered + 1 end
 				end
 				if covered > 0 then factor = math.max(OVERLAP_FLOOR, (1 - strength) ^ covered) end
 			end
-			if strength > 0 and ns.knownShowing(alert) then front[#front + 1] = alert end
+			if ns.knownShowing(alert) then front[#front + 1] = alert end
 		end
 		if (alert.overlapFactor or 1) ~= factor then
 			alert.overlapFactor = factor ~= 1 and factor or nil
@@ -6169,6 +6270,7 @@ end
 
 -- Vergibt die Ränge lückenlos neu und hebt die Frames gleich an.
 local function setLayerOrder(order)
+	state.overlapOrder = nil
 	for index, alert in ipairs(order) do alert.s.layer = #order - index + 1 end
 	if not inCombat() then return applyLayers() end
 	for _, alert in ipairs(order) do
@@ -6205,7 +6307,9 @@ function ns.layerPosition(alert)
 	return nil
 end
 
-function Build(alert)
+-- Beim Login und beim vollständigen Profilwechsel kommt jeder Alarm einmal
+-- an die Reihe. Ebenen und Bedingungen erst danach gemeinsam aktualisieren.
+function Build(alert, buildingAll)
 	sharePlacement(alert)
 	if inCombat() then
 		alert.pendingBuild = true
@@ -6216,7 +6320,7 @@ function Build(alert)
 	alert.initError = nil
 	alert.runError = nil
 	if not alert.s.enabled or not classOK(alert) then
-		rebuildDependents(alert)
+		if not buildingAll then rebuildDependents(alert) end
 		return true
 	end
 	local kind = alert.def.kind
@@ -6238,23 +6342,32 @@ function Build(alert)
 		disableCurrent(alert)
 		return false
 	end
-	applyLayers()
-	updateConditions()
-	rebuildDependents(alert)
+	if not buildingAll then
+		applyLayers()
+		updateConditions()
+		rebuildDependents(alert)
+	end
 	return true
 end
 
 -- Während eine Abklingzeit läuft, muss die Vorlauf-Deckkraft laufend neu
 -- ausgewertet werden, sonst käme der Wechsel zu spät.
 local leadDriver = CreateFrame("Frame")
+state.leadDriver = leadDriver
+leadDriver:Hide()
 local leadElapsed = 0
 leadDriver:SetScript("OnUpdate", function(_, elapsed)
 	leadElapsed = leadElapsed + (elapsed or 0)
 	if leadElapsed < 0.03 then return end
 	leadElapsed = 0
-	for _, alert in ipairs(alerts) do
-		if alert.cooling and alert.current then setLeadAlpha(alert, true) end
-		if alert.behindLeader and alert.current then ns.applyBehindLead(alert) end
+	if not next(state.leadActive) then leadDriver:Hide() return end
+	for alert in pairs(state.leadActive) do
+		if alert.current and alerts[alert.key] == alert then
+			if alert.cooling then setLeadAlpha(alert, true) end
+			if alert.behindLeader then ns.applyBehindLead(alert) end
+		else
+			state.leadActive[alert] = nil
+		end
 	end
 end)
 
@@ -6273,10 +6386,10 @@ local function scheduleBuild(alert)
 end
 
 -- Sofort aufbauen und einen noch wartenden Aufbau verwerfen.
-local function flushBuild(alert)
+local function flushBuild(alert, buildingAll)
 	alert.buildToken = (alert.buildToken or 0) + 1
 	alert.buildScheduled = false
-	return Build(alert)
+	return Build(alert, buildingAll)
 end
 
 -- Nur aufbauen, wo noch eine Änderung wartet.
@@ -6540,6 +6653,7 @@ end
 -- Bestehende Alarm-Objekte bleiben erhalten, damit ihre Anzeige weiterläuft.
 local alertPool = {}
 local function rebuildAlertList(onlyShaman)
+	state.overlapOrder = nil
 	local byKey = {}
 	for index = #alerts, 1, -1 do
 		local old = alerts[index]
@@ -6739,10 +6853,14 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		self:RegisterEvent("PLAYER_REGEN_ENABLED")
 		self:RegisterEvent("PLAYER_ENTERING_WORLD")
 		for _, alert in ipairs(alerts) do
-			Build(alert)
+			Build(alert, true)
 			if alert.initError and alert.initError ~= L["no aura ID known yet"] then
 				msg(L["\"%s\" could not be built. Please record /cla debug. Reason: %s"], alert.def.title, alert.initError:sub(1, 160))
 			end
+		end
+		if not inCombat() then
+			applyLayers()
+			updateConditions()
 		end
 		updateEngineSounds()
 		if ns.Totems then ns.Totems.Init(db) end
@@ -6817,6 +6935,11 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 	elseif event == "UNIT_AURA" then
 		onAuraChanged()
 	elseif event == "UPDATE_SHAPESHIFT_FORM" or event == "GROUP_ROSTER_UPDATE" or event == "ZONE_CHANGED_NEW_AREA" or event == "BAG_UPDATE_DELAYED" then
+		if event == "BAG_UPDATE_DELAYED" then
+			for _, alert in ipairs(alerts) do
+				if alert.def.items then alert.itemSeenAt = nil end
+			end
+		end
 		updateConditions()
 	end
 end)
@@ -6863,7 +6986,7 @@ end
 local function setSoundFile(alert, file)
 	alert.s.soundFile = file
 	updateEngineSounds()
-	playAlertSound(alert)
+	ns.playSample(file)
 end
 
 local function numberField(key, minimum, maximum, integer)
@@ -7886,15 +8009,17 @@ end
 commands.test = function(rest)
 	local alert = findAlert(rest) or alerts[1]
 	if state.moving ~= alert then
-		alert.testing = true
+		local test = {}
+		alert.testing = test
 		applyPreview(alert)
 		getPreview(alert):Show()
 		C_Timer.After(3, function()
+			if alert.testing ~= test then return end
 			alert.testing = false
 			if state.moving ~= alert then getPreview(alert):Hide() end
 		end)
 	end
-	playAlertSound(alert)
+	ns.playSample(alert.s.soundFile)
 	msg(L["Test for \"%s\": this is what the display looks like (3 seconds), with the sound."], alert.def.title)
 end
 
@@ -7940,6 +8065,7 @@ function ns.setAlertClass(alert, onlyThisClass)
 	if not alert.def.custom then return false end
 	local class = onlyThisClass and (state.editClass or state.class) or nil
 	alert.def.spec.class, alert.def.class = class, class
+	state.overlapOrder = nil
 	updateEngineSounds()
 	Build(alert)
 	return true
@@ -8458,8 +8584,12 @@ function ns.applySnapshot(snapshot, onlyShaman, localProfile)
 			alert.lastStacks, alert.castAt, alert.castTarget = nil, nil, nil
 			alert.rotationID, alert.rotationKey = nil, nil
 			alert.dots, alert.visits, alert.shownAt, alert.lastTarget = nil, nil, nil, nil
-			flushBuild(alert)
+			flushBuild(alert, not onlyShaman)
 		end
+	end
+	if not onlyShaman then
+		applyLayers()
+		updateConditions()
 	end
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
 	if ns.RefreshOptions then ns.RefreshOptions(true) end

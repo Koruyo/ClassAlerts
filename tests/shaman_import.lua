@@ -47,7 +47,7 @@ function StaticPopup_Show(id, text, _, callback)
 	popup = { text = text, accept = function() StaticPopupDialogs[id].OnAccept(nil, callback) end }
 end
 local ns = {}
-for _, name in ipairs({ "Locales/Locales", "Classes", "ClassArt", "ClassAlerts", "Hotkeys", "Totems", "Supplies", "Profiles", "Options" }) do
+for _, name in ipairs({ "Locales/Locales", "Classes", "ClassArt", "ClassArt2", "ClassAlerts", "Hotkeys", "Totems", "Supplies", "Profiles", "Options" }) do
 	assert(loadfile(name .. ".lua"))("ClassAlerts", ns)
 end
 for _, frame in ipairs(frames) do
@@ -190,3 +190,5 @@ p.internals.serialize({ class = "SHAMAN", alerts = { [shaman] = { size = 178 }, 
 assert(p.Import(p.internals.PREFIX .. p.internals.encode64(table.concat(parts))))
 assert(db.alerts[hunter].size == 205 and db.alerts[shaman].size == 178 and #db.custom == 0)
 io.write("Shaman migration checks passed (slash, Profiles button, pasted export, saved profile, combat, and capacity)\n")
+
+return ns, frames

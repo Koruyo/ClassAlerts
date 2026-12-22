@@ -13,7 +13,7 @@ local M = {}
 ns.Minimap = M
 
 local NAME = "ClassAlerts"
-local ICON = "Interface\\AddOns\\ClassAlerts\\Media\\icon"
+local ICON = "Interface\\AddOns\\ClassAlerts\\Media\\icon.png"
 ns.ICON = ICON
 local DEFAULT_ANGLE = 215 -- unten links an der Minimap
 
