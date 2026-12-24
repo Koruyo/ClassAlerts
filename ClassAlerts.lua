@@ -1554,6 +1554,7 @@ end
 
 -- Voreinstellungen eines selbst angelegten Alarms
 local CUSTOM_DEFAULTS = {
+	animation = "",
 	caption = "",
 	enabled = true,
 	threshold = 3,
@@ -1675,6 +1676,7 @@ end
 -- Jeder Alarm lässt sich auf Spezialisierungen beschränken ("" = in jeder)
 -- und außer Angriffsreichweite blasser zeigen.
 for _, def in ipairs(ALERT_DEFS) do
+	def.defaults.animation = ""
 	-- 0.9.5: umgekehrte Anzeige, dazu die Restzeit auch bei "fehlt" und "Zauber bereit" (sie zählt nur umgekehrt)
 	if def.kind == "ready" and def.defaults.frontEnemies == nil then def.defaults.frontEnemies = 0 end
 	if def.kind == "ready" and def.defaults.eleEnemies == nil then def.defaults.eleEnemies = 0 end
@@ -1722,7 +1724,12 @@ end
 -- Gilt der Alarm für die Klasse dieses Charakters?
 -- Manatrank und Rune (0.12.0): für jede Klasse mit Mana, also nicht für Krieger und Schurken.
 ns.NO_MANA = { WARRIOR = true, ROGUE = true }
+function ns.alertEnabled(alert)
+	if ns.Studio then return ns.Studio.Enabled(alert) end
+	return alert.s.enabled
+end
 local function classOK(alert)
+	if ns.Studio and ns.Studio.Replaced(alert) then return false end
 	if alert.def.manaUser and ns.NO_MANA[state.class or ""] then return false end
 	return alert.def.class == nil or alert.def.class == state.class
 end
@@ -1842,7 +1849,7 @@ local function updateEngineSounds()
 		local onArrival = kind == "active" and sound == "added"
 		local onRemoval = (kind == "missing" or kind == "active") and sound == "removed"
 		local wanted = {}
-		if alert.s.enabled and classOK(alert) and (perStack or onArrival or onRemoval) then
+		if ns.alertEnabled(alert) and classOK(alert) and (perStack or onArrival or onRemoval) then
 			if supported then
 				wanted = perStack and { triggers.Added, triggers.ApplicationsIncreased } or onArrival and { triggers.Added } or { triggers.Removed }
 			else
@@ -2184,8 +2191,11 @@ end
 -- Welches Symbol zeigt der Alarm in der Darstellung "Zaubersymbol"? Leer heißt:
 -- das übliche Symbol des Alarms. Sonst ein Texturpfad, eine Zauber-ID oder ein
 -- Zaubername, dessen Symbol das Spiel liefert.
+function ns.visualSettings(alert)
+	return ns.Studio and ns.Studio.VisualSettings(alert) or alert.s
+end
 local function resolveIcon(alert)
-	local custom = alert.s.iconSpell
+	local custom = ns.visualSettings(alert).iconSpell
 	if type(custom) == "string" and custom ~= "" then
 		if custom:find("[\\/]") then return custom end
 		local lookup = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
@@ -2206,17 +2216,46 @@ local function resolveIcon(alert)
 	return "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 
-local function addPulse(region)
-	local group = region:CreateAnimationGroup()
-	group:SetLooping("BOUNCE")
-	local fade = group:CreateAnimation("Alpha")
-	fade:SetFromAlpha(1)
-	fade:SetToAlpha(0.45)
-	fade:SetDuration(0.45)
-	fade:SetSmoothing("IN_OUT")
-	group:Play()
+function ns.motion(settings)
+	if settings.animation=="fade" or settings.animation=="bounce" then return settings.animation end
+	return settings.pulse and "pulse" or "none"
 end
 
+-- Cache animation groups on reusable preview regions. Live regions play on show.
+function ns.animateGraphic(region,kind)
+	if region.alertMotion==kind then return end
+	region.alertMotion=kind
+	if region.motionGroup then region.motionGroup:Stop();region.motionGroup=nil end
+	if kind=="none" then return end
+	region.motionGroups=region.motionGroups or {}
+	local group=region.motionGroups[kind]
+	if not group then
+		group=region:CreateAnimationGroup()
+		if not group then return end
+		region.motionGroups[kind]=group
+		if kind=="bounce" then
+			local move=group:CreateAnimation("Translation")
+			move:SetOffset(0,10)
+			move:SetDuration(.6)
+			move:SetSmoothing("IN_OUT")
+			group:SetLooping("BOUNCE")
+		else
+			local fade=group:CreateAnimation("Alpha")
+			fade:SetFromAlpha(kind=="fade" and 0 or 1)
+			fade:SetToAlpha(kind=="fade" and 1 or .45)
+			fade:SetDuration(kind=="fade" and .25 or .45)
+			fade:SetSmoothing("IN_OUT")
+			if kind=="pulse" then group:SetLooping("BOUNCE") end
+		end
+		local host=region:GetParent()
+		if not region.motionHook and host and host.HookScript then
+			region.motionHook=true
+			host:HookScript("OnShow",function() if region.motionGroup then region.motionGroup:Stop();region.motionGroup:Play() end end)
+		end
+	end
+	region.motionGroup=group
+	group:Play()
+end
 -- Eine Grafik besteht aus zwei Texturen: "back" ist die Fläche, die der Aufrufer
 -- platziert (in der Symbol-Darstellung der Rahmen), "main" das Bild darin.
 local function newGraphic(owner)
@@ -2226,7 +2265,7 @@ end
 -- Richtet eine Grafik nach den Einstellungen ein. Mit "animate" pulsiert sie.
 -- "partPath" zeigt statt des ganzen Bildes eines seiner Teile.
 local function styleGraphic(graphic, alert, spot, animate, partPath, part)
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	local back, main = graphic.back, graphic.main
 	main:ClearAllPoints()
 	main:SetTexCoord(0, 1, 0, 1)
@@ -2273,9 +2312,10 @@ local function styleGraphic(graphic, alert, spot, animate, partPath, part)
 	elseif graphic.caption then
 		graphic.caption:Hide()
 	end
-	if animate and settings.pulse then
-		addPulse(main)
-		if settings.display == "icon" then addPulse(back) end
+	if animate then
+		local kind=ns.motion(settings)
+		ns.animateGraphic(main,kind)
+		ns.animateGraphic(back,settings.display=="icon" and kind or "none")
 	end
 end
 
@@ -2362,7 +2402,7 @@ local function applyPreview(alert)
 		graphic.back:ClearAllPoints()
 		graphic.back:SetSize(settings.size, settings.size)
 		graphic.back:SetPoint("CENTER", preview, "CENTER", spot.x - offsetX, spot.y - offsetY)
-		styleGraphic(graphic, alert, spot, false)
+		styleGraphic(graphic, alert, spot, true)
 		graphic.back:Show()
 		graphic.main:Show()
 	end
@@ -2448,7 +2488,7 @@ end
 -- Besteht das gewählte Bild aus Teilen, liegt an jedem Platz je Teil eine Ebene:
 -- Teil 1 erscheint mit den ersten Stapeln, das letzte Teil an der Schwelle.
 local function buildStacks(alert)
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	local size = settings.size
 	local step = size + STEP_GAP
 	local spots = computeSpots(settings)
@@ -2563,7 +2603,7 @@ end
 -- Zeigt der Alarm eine Restzeit: die der Aura oder, umgekehrt bei "Zauber bereit", die der Abklingzeit?
 function ns.showsTimer(alert)
 	local kind = alert.def.kind
-	if not alert.s.timer then return false end
+	if not ns.visualSettings(alert).timer then return false end
 	if kind == "ready" then return ns.inverted(alert) end
 	return (kind == "active" or kind == "missing") and ns.showsPresent(alert)
 end
@@ -2738,7 +2778,7 @@ end
 --   ist aktiv: Der Ausschnitt liegt eine Grafikbreite links. Erst wenn die Aura
 --              da ist, rutscht er über die Grafik.
 local function buildPresence(alert)
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	local size = settings.size
 	local active = ns.showsPresent(alert) -- "ist aktiv", oder "fehlt" mit umgekehrter Anzeige
 	local axis = AnchorUtil and AnchorUtil.FlowLayoutAxis and AnchorUtil.FlowLayoutAxis.Horizontal
@@ -2876,7 +2916,7 @@ end
 -- Waffen-Alarm und "Zauber bereit": einfache eigene Frames, die das Addon
 -- selbst ein- und ausblendet.
 local function buildPlain(alert)
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	alert.current = { containers = {}, frames = {}, visuals = {}, leads = {} }
 	for _, spot in ipairs(computeSpots(settings)) do
 		-- "lead" trägt die Deckkraft der Vorlaufzeit, "visual" wird ein- und ausgeblendet.
@@ -2908,7 +2948,7 @@ local function buildPlain(alert)
 			art.main:SetTexture(hintArt.path)
 			art.main:SetBlendMode("BLEND")
 			art.main:SetVertexColor(1, 1, 1, settings.alpha)
-			if settings.pulse then addPulse(art.main) end
+			ns.animateGraphic(art.main,ns.motion(settings))
 			alert.current.hints = alert.current.hints or {}
 			table.insert(alert.current.hints, hint)
 		end
@@ -2979,7 +3019,7 @@ end
 -- Ob die Punkte reichen, entscheidet ns.updateCombo über dessen Deckkraft.
 ns.COMBO_MAX = 5
 function ns.buildCombo(alert)
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	alert.current = { containers = {}, frames = {}, visuals = {}, leads = {}, pieces = {} }
 	local preset = settings.display ~= "icon" and TEXTURES[settings.texture] or nil
 	local parts = preset and preset.parts or 1
@@ -3211,7 +3251,7 @@ local function updateWeaponState()
 			end
 			local missing = alert.weaponMissing
 			if anyMissing then missing = true elseif not anyUnknown then missing = false end
-			if alert.weaponMissing == false and missing == true and alert.s.enabled and classOK(alert) and alert.s.sound == "removed" then
+			if alert.weaponMissing == false and missing == true and ns.alertEnabled(alert) and classOK(alert) and alert.s.sound == "removed" then
 				if PlaySoundFile and alert.s.soundFile and alert.s.soundFile ~= "" then PlaySoundFile(alert.s.soundFile, "Master") end
 			end
 			alert.weaponMissing = missing
@@ -3225,7 +3265,7 @@ local function partnerOf(alert)
 	local key = alert.s.yieldTo
 	if alert.def.kind ~= "ready" or type(key) ~= "string" or key == "" then return nil end
 	local partner = alerts[key]
-	if not partner or partner == alert or not partner.s.enabled or not classOK(partner) then return nil end
+	if not partner or partner == alert or not ns.alertEnabled(partner) or not classOK(partner) then return nil end
 	if partner.def.kind ~= "missing" and not PLAIN_KINDS[partner.def.kind] then return nil end
 	-- Umgekehrt zeigen beide nur, was läuft: Dann gibt es keinen Vorrang.
 	if ns.inverted(alert) or ns.inverted(partner) then return nil end
@@ -3247,12 +3287,12 @@ local function buildReady(alert)
 	local spread = alert.def.spreadOf and alerts[alert.def.spreadOf]
 	if alert.def.spreadOf then
 		partner = nil
-		if spread and spread ~= alert and spread.s.enabled and classOK(spread) and not ns.inverted(alert) and not ns.inverted(spread) then partner = spread end
+		if spread and spread ~= alert and ns.alertEnabled(spread) and classOK(spread) and not ns.inverted(alert) and not ns.inverted(spread) then partner = spread end
 	end
 	if not (partner and partner.def.kind == "missing" and next(partner.s.spellIDs) ~= nil and ensureContainerSupport()) then
 		return buildPlain(alert)
 	end
-	local settings = alert.s
+	local settings = ns.visualSettings(alert)
 	local size = settings.size
 	local axis = AnchorUtil and AnchorUtil.FlowLayoutAxis and AnchorUtil.FlowLayoutAxis.Horizontal
 	if axis == nil then return buildPlain(alert) end
@@ -3781,7 +3821,7 @@ function ns.spreadUnsureAt(alert)
 	for _, other in ipairs(alerts) do
 		local place = other.def.spreadOf and other.s.placeLike or ""
 		if place ~= "" and other ~= alert and (alert.key == place or alert.s.placeLike == place)
-			and other.s.enabled and classOK(other) and other.current and other.current.spreadGate
+			and ns.alertEnabled(other) and classOK(other) and other.current and other.current.spreadGate
 			and not ns.inverted(other) and not ns.displayExpired(other) and ns.conditionMet(other) and select(3, ns.spreadWanted(other)) then
 			return other
 		end
@@ -4624,7 +4664,7 @@ function ns.missingCanLead(other)
 end
 
 local function claimsPriority(other, depth)
-	if not other.s.enabled or not classOK(other) or not other.current then return false end
+	if not ns.alertEnabled(other) or not classOK(other) or not other.current then return false end
 	if ns.inverted(other) then return false end -- zeigt nur, was läuft
 	if not partnerWants(other) then return false end
 	if other.def.kind == "missing" then
@@ -4642,7 +4682,7 @@ end
 function ns.castPriority(alert)
 	if ns.inverted(alert) or ns.displayExpired(alert) then return false end
 	if not alert.s.castFirst or alert.def.kind ~= "ready" then return false end
-	if not alert.s.enabled or not classOK(alert) or not alert.current then return false end
+	if not ns.alertEnabled(alert) or not classOK(alert) or not alert.current then return false end
 	if targetCasting() ~= true then return false end
 	return conditionMet(alert) and spellReady(alert) == true
 end
@@ -4657,7 +4697,7 @@ function standsBehind(alert, depth)
 		for _, other in ipairs(alerts) do
 			local place = other.def.spreadOf and other.s.placeLike or ""
 			if place ~= "" and other ~= alert and (alert.key == place or alert.s.placeLike == place)
-				and other.s.enabled and classOK(other) and other.current and not ns.inverted(other) and not ns.displayExpired(other) and conditionMet(other)
+				and ns.alertEnabled(other) and classOK(other) and other.current and not ns.inverted(other) and not ns.displayExpired(other) and conditionMet(other)
 				and not select(3, ns.spreadWanted(other)) then
 				return true, other, 1
 			end
@@ -4703,7 +4743,7 @@ function ns.leaderInLead(alert)
 	if type(list) ~= "string" or list == "" or ns.frontNow(alert) then return nil end
 	for key in list:gmatch("[^,%s]+") do
 		local other = alerts[key]
-		if other and other ~= alert and other.s.enabled and classOK(other) and other.current and (other.s.lead or 0) > 0 then
+		if other and other ~= alert and ns.alertEnabled(other) and classOK(other) and other.current and (other.s.lead or 0) > 0 then
 			local kind = other.def.kind
 			local timed = kind == "ready" or (kind == "missing" and other.s.needReady == true)
 			if timed and not ns.inverted(other) and not (kind == "ready" and other.s.ignoreCooldown)
@@ -5179,7 +5219,7 @@ function ns.counterState(alert, peek)
 		if left then
 			if not peek then alert.clockRunning = true end
 			-- Die laufende Zeit lässt sich abschalten: Dann erinnert der Alarm nur.
-			if alert.s.timer == false then return false, "" end
+			if ns.visualSettings(alert).timer == false then return false, "" end
 			return true, ("%d:%02d"):format(math.floor(left / 60), math.floor(left % 60))
 		end
 		-- Abgelaufen: der Klang, danach die Erinnerung ohne Zahl (nur in einer Gruppe).
@@ -5331,6 +5371,7 @@ function ns.fireTotemAffordable()
 end
 
 function conditionMet(alert)
+	if ns.Studio and not ns.Studio.Allowed(alert) then return false end
 	local combat = inCombat()
 	if alert.s.combatOnly and not combat then return false end
 	if not spellKnown(alert) then return false end
@@ -5663,7 +5704,7 @@ local function updatePetState()
 	end
 	if state.petMissing == false and missing == true then
 		for _, alert in ipairs(alerts) do
-			if alert.def.kind == "pet" and alert.s.enabled and classOK(alert) and alert.current and alert.s.sound == "removed" and conditionMet(alert) then
+			if alert.def.kind == "pet" and ns.alertEnabled(alert) and classOK(alert) and alert.current and alert.s.sound == "removed" and conditionMet(alert) then
 				playAlertSound(alert)
 			end
 		end
@@ -5744,7 +5785,7 @@ do
 
 	local function candidate(alert, rank)
 		local s, def = alert.s, alert.def
-		if not alert.rotationReady or not s.enabled or not classOK(alert) or ns.inverted(alert)
+		if not alert.rotationReady or not ns.alertEnabled(alert) or not classOK(alert) or ns.inverted(alert)
 			or def.spreadOf or s.outOfRange or ns.displayExpired(alert) then return end
 		local interrupt = s.needCasting or ns.castPriority(alert)
 		local behind = predecessors(alert, rank)
@@ -6182,7 +6223,7 @@ local OVERLAP_NEAR = 0.6 -- Mitten näher als dieser Anteil der beiden Halbmesse
 
 -- Die Kreise, die ein Alarm auf dem Bildschirm belegt: { x, y, Halbmesser }.
 local function overlapCircles(alert)
-	local s = alert.s
+	local s = ns.visualSettings(alert)
 	local signature = table.concat({ tostring(s.layout), tostring(s.count), tostring(s.distance), tostring(s.spread), tostring(s.size), tostring(s.x), tostring(s.y) }, "|")
 	if alert.overlapSignature ~= signature then
 		local circles = {}
@@ -6320,7 +6361,7 @@ function Build(alert, buildingAll)
 	disableCurrent(alert)
 	alert.initError = nil
 	alert.runError = nil
-	if not alert.s.enabled or not classOK(alert) then
+	if not ns.alertEnabled(alert) or not classOK(alert) then
 		if not buildingAll then rebuildDependents(alert) end
 		return true
 	end
@@ -6412,7 +6453,7 @@ local function onAuraChanged()
 			local settings = alert.s
 			alert.lastStacks = stacks
 			-- Notfall-Anzeige, falls der Client keinen AuraContainer hat.
-			if state.containerOK == false and settings.enabled and classOK(alert) and state.moving ~= alert and not alert.testing then
+			if state.containerOK == false and ns.alertEnabled(alert) and classOK(alert) and state.moving ~= alert and not alert.testing then
 				local show = stacks ~= nil and stacks >= settings.threshold
 				if show then applyPreview(alert) end
 				getPreview(alert):SetShown(show)
@@ -6753,7 +6794,7 @@ local function initDB()
 	if db.optionsStyle ~= "classic" then db.optionsStyle = "modern" end
 	-- Schrift des Fensters: "auto" (die von EllesmereUI, sonst die des Spiels), "game" oder ein Name von LibSharedMedia
 	if type(db.optionsFont) ~= "string" or db.optionsFont == "" then db.optionsFont = "auto" end
-	if type(db.optionsArt) ~= "boolean" then db.optionsArt = true end -- gemalter Hintergrund im modernen Fenster
+	if type(db.optionsArt) ~= "boolean" then db.optionsArt = false end -- gemalter Hintergrund im modernen Fenster
 	-- Die geführte Tour stellt sich beim ersten Öffnen des Fensters einmal vor
 	if type(db.tourSeen) ~= "boolean" then db.tourSeen = false end
 	-- Ein Zwischenstand von 2.52 hatte einen gemeinsamen Schalter für Grafiken und
@@ -6871,7 +6912,7 @@ events:SetScript("OnEvent", function(self, event, arg1, _, arg3)
 		if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(0.15, updateConditions) end
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
 		for _, alert in ipairs(alerts) do
-			if alert.pendingBuild or (state.containerOK == nil and alert.s.enabled and not alert.current and not PLAIN_KINDS[alert.def.kind]) then Build(alert) end
+			if alert.pendingBuild or (state.containerOK == nil and ns.alertEnabled(alert) and not alert.current and not PLAIN_KINDS[alert.def.kind]) then Build(alert) end
 		end
 		if state.pendingSounds then updateEngineSounds() end
 		if event == "PLAYER_ENTERING_WORLD" then
@@ -7664,6 +7705,7 @@ function ns.quickAlert(spell, index, sound, combat, threshold)
 end
 
 local function deleteCustomAlert(alert, deferRebuild)
+	if not deferRebuild and ns.Studio and ns.Studio.Linked(alert,alert.def.class or state.class) then return false end
 	if not alert.def.custom then return false end
 	if state.moving == alert then setMoving(nil) end
 	disableCurrent(alert)
@@ -8410,6 +8452,7 @@ function ns.takeSnapshot()
 		class = state.class, -- wessen Leiste und Alarme der Stand trägt
 		alerts = copyTable(db.alerts),
 		custom = copyTable(db.custom),
+		studio = copyTable(db.studio or {}),
 		-- die Leiste der gespielten Klasse: Totem-Leiste oder Abklingzeit-Leiste
 		totems = copyTable((ns.Totems and (ns.Totems.ownSettings or ns.Totems.settings)) or db.totems or {}),
 		font = copyTable(db.font),
@@ -8516,6 +8559,11 @@ function ns.applySnapshot(snapshot, onlyShaman, localProfile)
 		end
 		return settings
 	end
+	local studio
+	if ns.Studio and snapshot.studio ~= nil then
+		studio = ns.Studio.Plan(snapshot.studio, onlyShaman)
+		if not studio then return false, L["Invalid advanced alerts"] end
+	end
 	setMoving(nil)
 	for index = #alerts, 1, -1 do
 		local alert = alerts[index]
@@ -8592,6 +8640,15 @@ function ns.applySnapshot(snapshot, onlyShaman, localProfile)
 		applyLayers()
 		updateConditions()
 	end
+	if studio then
+		db.studio = studio
+		ns.Studio.history, ns.Studio.redo = {}, {}
+		ns.Studio.Restart()
+		if ns.Studio.window then
+			ns.Studio.window:Hide()
+			ns.Studio.window.profileChanged = true
+		end
+	end
 	if ns.RefreshTotemOptions then ns.RefreshTotemOptions() end
 	if ns.RefreshOptions then ns.RefreshOptions(true) end
 	return true
@@ -8605,6 +8662,7 @@ ns.TEXTURES = TEXTURES
 ns.TEXTURE_CATEGORIES = TEXTURE_CATEGORIES
 ns.LAYOUTS = LAYOUTS
 -- für Debug.lua
+ns.studioEnemies = nearbyEnemies
 ns.ALERT_DEFS = ALERT_DEFS
 
 -- Reihenfolge im Fenster und bei /cla status: nach Themen, die Schocks
@@ -8679,6 +8737,7 @@ ns.PLAIN_KINDS = PLAIN_KINDS
 ns.KIND_NAMES = KIND_NAMES
 ns.resolveIcon = resolveIcon
 ns.computeSpots = computeSpots
+ns.studioGraphics = { bounds=previewBounds, create=newGraphic, style=styleGraphic, threshold=spotThreshold }
 ns.SOUNDS = SOUNDS
 ns.applyPreview = applyPreview
 ns.setMoving = setMoving

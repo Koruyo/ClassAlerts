@@ -1265,6 +1265,7 @@ function Totems.Rebind()
 end
 
 local function loadSettings(target, values, shamanSpells)
+	local revision = type(values) == "table" and values.cdRevision
 	spellHistory[target] = nil
 	for key in pairs(target) do target[key] = nil end
 	for key, value in pairs(DEFAULTS) do
@@ -1276,6 +1277,7 @@ local function loadSettings(target, values, shamanSpells)
 			target[key] = key == "cdSpells" and shamanSpells or value
 		end
 	end
+	if type(revision) == "number" then target.cdRevision = revision end
 	if not GROWTH_NAMES[target.growth] then target.growth = DEFAULTS.growth end
 	if not STYLE_NAMES[target.style] then target.style = DEFAULTS.style end
 	if not CD_SIDE_NAMES[target.cdSide] then target.cdSide = DEFAULTS.cdSide end

@@ -51,7 +51,7 @@ local pages = {} -- Name der Seite -> Frame
 local view = {} -- Teile des Fensters, die beim Auffrischen gebraucht werden
 local totemFrame, createTotemFrame -- weiter unten
 
-local function cur() return selected.s end
+local function cur() return (view.graphicTarget or selected).s end
 
 -- Alarme anderer Klassen stehen nicht in der Liste und werden nicht gewählt.
 local function viewClass() return (ns.viewClass and ns.viewClass()) or (ns.state and ns.state.class) end
@@ -114,6 +114,7 @@ function ns.barText(text)
 end
 
 local function changed()
+	if view.graphicTarget then view.graphicChanged();return end
 	ns.applyPreview(selected)
 	ns.scheduleBuild(selected)
 end
@@ -599,7 +600,7 @@ function skin.addArt(window, contentLeft)
 end
 
 function skin.showArt(window)
-	local on = not (ns.db and ns.db.optionsArt == false)
+	local on = ns.db and ns.db.optionsArt == true
 	for _, texture in ipairs(window.art or {}) do texture:SetShown(on) end
 end
 
@@ -1009,7 +1010,7 @@ function view.numberInput(parent, field, x, y, label, low, high, slider)
 		number = math.floor(number + 0.5)
 		if number ~= value(s) then
 			if field == "x" or field == "y" then
-				ns.movePreview(selected, field == "x" and number or s.x, field == "y" and number or s.y)
+				ns.movePreview(view.graphicTarget or selected, field == "x" and number or s.x, field == "y" and number or s.y)
 			else
 				s[field] = field == "alpha" and number / 100 or number
 			end
@@ -1062,14 +1063,15 @@ function view.positionInputs(place, position)
 	local x = view.numberInput(place, "x", 16, -256, "X", -4000, 4000)
 	local y = view.numberInput(place, "y", 116, -256, "Y", -4000, 4000)
 	local function previous()
-		local move = selected.lastMove
+		local move = (view.graphicTarget or selected).lastMove
 		if move and move.settings == cur() and move.toX == cur().x and move.toY == cur().y then return move end
 	end
 	local undo = addButton(place, L["Undo"], 150, CONTENT_W - 150, -224, function()
 		local move = previous()
 		if not move then return end
 		cur().x, cur().y = move.x, move.y
-		selected.lastMove = nil
+		local target=view.graphicTarget or selected
+		target.lastMove = nil
 		view.refreshPosition()
 		changed()
 	end)
@@ -1082,7 +1084,7 @@ function view.positionInputs(place, position)
 	end
 	widgets[#widgets + 1] = undo
 	local center = addButton(place, L["Reset to center"], 170, 200, -255, function()
-		if not ns.movePreview(selected, 0, 0) then return end
+		if not ns.movePreview(view.graphicTarget or selected, 0, 0) then return end
 		view.refreshPosition()
 		changed()
 	end)
@@ -1199,7 +1201,8 @@ local classCategories
 -- vielen Teilen, wie der Zauber Stapel hat: Ein Bild in fünf Teilen ergäbe bei
 -- zwei Aufladungen keinen sauberen Aufbau.
 local function wantedParts()
-	local def = selected and selected.def
+	local target=view.graphicTarget or selected
+	local def=target and target.def
 	if def and (def.kind == "stacks" or def.kind == "combo") then return def.maxStacks end
 	return nil
 end
@@ -1297,8 +1300,8 @@ end
 
 -- Kategorie und Seite aufschlagen, auf der die gewählte Textur liegt.
 local function locateSelection()
-	if browser.owner ~= selected or cur().display == "icon" then
-		browser.owner, browser.query = selected, ""
+	if browser.owner ~= (view.graphicTarget or selected) or cur().display == "icon" then
+		browser.owner, browser.query = view.graphicTarget or selected, ""
 		if browser.search then
 			browser.search:ClearFocus()
 			browser.search:SetText("")
@@ -1526,7 +1529,7 @@ local function addTextureBrowser(parent, x, y)
 	for _, button in ipairs(categoryButtons) do view.regions[#view.regions + 1] = button end
 	view.Refresh = function()
 		local settings = cur()
-		if activePage ~= "alerts" or activeTab ~= "look" or settings.display == "icon" then return end
+		if not browser.advanced and (activePage ~= "alerts" or activeTab ~= "look") or settings.display == "icon" then return end
 		local styles = textureCategories()
 		local category = styles[browser.category]
 		if category.shared or (not ns.TEXTURES[settings.texture] and settings.display ~= "icon") then refreshShared() end
@@ -1605,17 +1608,18 @@ local function openColorPicker(field, swatch)
 	if not (ColorPickerFrame and ColorPickerFrame.SetupColorPickerAndShow) then
 		return ns.msg(L["This client has no color picker. Use /cla set %s color 115 204 255."], selected.key)
 	end
-	local alert = selected
+	local draft=view.graphicTarget
+	local alert = draft or selected
 	local settings = alert.s
 	local color = settings[field]
 	local previous = { color[1], color[2], color[3] }
 	local function apply(r, g, b)
 		-- Alte Dialoge dürfen nach Profilwechseln keine neuen Einstellungen überschreiben.
-		if ns.alerts[alert.key] ~= alert or alert.s ~= settings or settings[field] ~= color then return end
+		if draft~=view.graphicTarget or not draft and ns.alerts[alert.key] ~= alert or alert.s ~= settings or settings[field] ~= color then return end
 		if color[1] == r and color[2] == g and color[3] == b then return end
 		color = { r, g, b }
 		settings[field] = color
-		if selected == alert and activePage == "alerts" and activeTab == "look" and frame:IsShown() then
+		if draft or selected == alert and activePage == "alerts" and activeTab == "look" and frame:IsShown() then
 			swatch:Refresh()
 			if field == "iconBorderColor" then
 				view.iconSample:Refresh()
@@ -1627,6 +1631,7 @@ local function openColorPicker(field, swatch)
 				if zoomFrame and zoomFrame:IsShown() and zoomFrame.owner then showZoom(zoomFrame.owner) end
 			end
 		end
+		if draft then changed();return end
 		if ns.state.moving == alert then ns.applyPreview(alert) end
 		ns.scheduleBuild(alert)
 	end
@@ -1851,6 +1856,13 @@ local STATE_TEXT = {
 }
 
 local function alertState(alert)
+	if alert.studio then
+		local a = alert.s
+		if not a.enabled then return "off" end
+		if a.class ~= ns.Studio.Owner() then return "other" end
+		if a.spec ~= "" and a.spec ~= ns.currentSpec() then return "spec" end
+		return "on"
+	end
 	if alert.def.class ~= nil and alert.def.class ~= ns.state.class then
 		-- Alarm einer anderen Klasse, die gerade eingestellt wird: an oder aus, mehr lässt sich hier nicht sagen.
 		if alert.def.class ~= viewClass() then return "class" end
@@ -1886,6 +1898,7 @@ end
 
 -- Zeigt die gewählte Seite: die Alarme oder eine der übrigen Seiten.
 local function showPage(key)
+	if view.graphicTarget and key~="studio" then view.closeArt() end
 	ns.stopSample()
 	if key then
 		if view.quick then view.quick:Hide() end
@@ -1904,6 +1917,10 @@ local function showPage(key)
 	end
 	for name, page in pairs(pages) do
 		if name ~= activePage then page:Hide() end
+	end
+	if activePage=="alerts" and selected and frame:IsShown() then
+		local linked=ns.Studio.Linked(selected,viewClass())
+		if linked and not ns.Studio.Locked() then ns.Studio.Open(nil,linked);return end
 	end
 	local page = pages[activePage]
 	-- Beim Klassenwechsel bleibt die Seite sichtbar, OnShow läuft dann nicht erneut.
@@ -1959,10 +1976,70 @@ local function matchesAlert(alert, query)
 	return true
 end
 
+-- Keep editor rows out of the classic runtime and its spell/rotation registries.
+function view.studioEntries(groups)
+	if not ns.Studio then return end
+	local data = ns.Studio.Data()
+	if view.studioSource ~= data then
+		view.studioSource, view.studioRows = data, {}
+		view.tabMatch = nil
+	end
+	local class = viewClass()
+	local custom = groups[#groups]
+	local slots={}
+	for _,group in ipairs(groups) do
+		for j,alert in ipairs(group.alerts) do slots[alert.key]={group.alerts,j} end
+	end
+	for i,a in ipairs(data) do
+		if a.class == class then
+			local slot=slots[a.classic]
+			if not slot and (not custom or custom.name ~= L["Custom alerts"]) then
+				custom = { name=L["Custom alerts"], alerts={} }
+				groups[#groups+1] = custom
+			end
+			local row = view.studioRows[i]
+			if not row then
+				local def = { title=a.name, class=a.class, items={}, castIDs={}, learnNames={"studio", a.group, a.spec, a.text, "advanced","erweitert",a.classic or "",slot and slot[1][slot[2]].def.title or ""} }
+				local function add(id,item)
+					if not id or id==0 then return end
+					local list = item and def.items or def.castIDs
+					list[#list+1] = id
+					local lookup = item and (C_Item and C_Item.GetItemNameByID or GetItemInfo) or (not item and C_Spell and C_Spell.GetSpellName)
+					if lookup then
+						local ok,label = pcall(lookup,id)
+						if ok and type(label)=="string" and not (issecretvalue and issecretvalue(label)) then def.learnNames[#def.learnNames+1]=label end
+					end
+				end
+				for _,r in ipairs(a.rules) do
+					local item = r.kind=="item" or r.kind=="count" or r.kind=="equipped"
+					if item or ns.Studio.needsID[r.kind] and r.kind~="set" and r.kind~="cdm" and r.kind~="cdmBuff"
+						or r.kind=="event" or r.kind=="cast" or r.kind=="interrupt" then add(r.id,item) end
+					def.learnNames[#def.learnNames+1] = ns.Studio.Title(r.kind)
+				end
+				add(a.icon); add(a.talent); add(a.gear,true)
+				row = { studio=i, key="studio_"..i, s=a, def=def }
+				view.studioRows[i]=row
+			end
+			if slot then slot[1][slot[2]]=row else custom.alerts[#custom.alerts+1]=row end
+		end
+	end
+end
+
+function view.chosen(alert)
+	if activePage=="studio" then
+		local w=pages.studio
+		if w.index then return alert.studio==w.index end
+		return w.draft and w.draft.classic==alert.key
+	end
+	return activePage=="alerts" and alert==selected
+end
+
 local function sidebarEntries()
 	local list = {}
 	local query = view.query or ""
-	for _, group in ipairs(ns.groupedAlerts()) do
+	local groups = ns.groupedAlerts()
+	view.studioEntries(groups)
+	for _, group in ipairs(groups) do
 		local header = { header = group.name, count = 0 }
 		for _, alert in ipairs(group.alerts) do
 			if matchesAlert(alert, query) then
@@ -1976,12 +2053,12 @@ local function sidebarEntries()
 end
 
 function view.revealSelection()
-	if not selected then return false end
+	if not selected and activePage~="studio" then return false end
 	-- Liste so weit rollen, dass der Alarm zu sehen ist, beim ersten einer
 	-- Gruppe samt ihrer Überschrift
 	local entries = sidebarEntries()
 	for index, entry in ipairs(entries) do
-		if entry.alert == selected then
+		if entry.alert and view.chosen(entry.alert) then
 			local offset = view.offset or 0
 			local first = (entries[index - 1] and entries[index - 1].header) and index - 1 or index
 			if first <= offset then
@@ -1996,6 +2073,15 @@ function view.revealSelection()
 end
 
 local function selectAlert(alert)
+	if alert and not alert.studio then
+		local linked=ns.Studio.Linked(alert,viewClass())
+		if linked then ns.Studio.Open(nil,linked);return end
+	end
+	if alert and alert.studio then
+		if view.search then view.search:ClearFocus() end
+		ns.Studio.Open(nil,alert.studio)
+		return
+	end
 	if view.quick then view.quick:Hide() end
 	if view.search then view.search:ClearFocus() end
 	selected = visibleAlert(alert) and alert or firstAlert()
@@ -2081,10 +2167,10 @@ local function refreshSidebar()
 		elseif alert then
 			local state = alertState(alert)
 			local color = STATE_COLORS[state]
-			local chosen = activePage == "alerts" and alert == selected
+			local chosen = view.chosen(alert)
 			row.state = state
 			row.dot:SetColorTexture(color[1], color[2], color[3], 1)
-			row.label:SetText(alert.def.title)
+			row.label:SetText((alert.studio and ((alert.s.enabled and "|cff6ac7ff" or "|cff888888")..ns.Studio.L("A","E").."|r  ") or "") .. alert.def.title)
 			row.mark:SetShown(chosen)
 			if chosen then
 				row.label:SetTextColor(skin.accent())
@@ -2317,7 +2403,7 @@ function view.createSearch(window, listEnd)
 		for _, entry in ipairs(sidebarEntries()) do
 			if entry.alert then
 				matches[#matches + 1] = entry.alert
-				if entry.alert == selected and activePage == "alerts" then current = #matches end
+				if view.chosen(entry.alert) then current = #matches end
 			end
 		end
 		if #matches == 0 then return end
@@ -2483,7 +2569,7 @@ function view.openQuick(id)
 		box.combat = addCheck(box, L["Show in combat only"], 14, -180, function() return false end, function() end)
 		sink = keep
 		addText(box, L["You can change the icon, sound and conditions afterwards."], skin.font("GameFontDisableSmall"), 16, -219, 440)
-		box.create = addButton(box, L["+ New alert"], 198, 16, -266, function()
+		box.create = addButton(box, "Normal", 144, 16, -266, function()
 			if box.class ~= viewClass() or not box.spell then return end
 			local alert = ns.quickAlert(box.spell, box.index, box.sound:GetChecked(), box.combat:GetChecked(), box.threshold)
 			if alert then
@@ -2492,6 +2578,27 @@ function view.openQuick(id)
 			end
 		end)
 		addButton(box, L["Close"], 128, 330, -266, function() box:Hide() end)
+		addButton(box, ns.Studio.L("Advanced","Erweitert"), 144, 170, -266, function()
+			if not ns.Studio then return end
+			local a
+			if box.spell then
+				a = ns.Studio.New(box.spell.name, box.spell.id)
+				a.class = box.class or a.class
+				local preset, r = ns.quickRules[box.index], a.rules[1]
+				r.unit = preset.target and "target" or "player"
+				r.mine = preset.mine == true
+				if preset.kind == "ready" then r.kind = preset.invert and "cooldown" or "ready"
+				elseif preset.kind == "stacks" then r.kind, r.value = "stacks", box.threshold or 3
+				else
+					r.kind = preset.harmful and "debuff" or "buff"
+					if preset.kind == "missing" then r.op, r.value = "=", 0 end
+				end
+				if box.combat:GetChecked() then a.rules[2] = ns.Studio.Trigger("combat") end
+				if box.sound:GetChecked() then a.sound = 1 end
+			end
+			box:Hide()
+			ns.Studio.Open(a)
+		end)
 		box:SetScript("OnHide", function()
 			box.input:ClearFocus()
 			if skin.menu then skin.menu:Hide() end
@@ -2816,6 +2923,7 @@ local function createFrame()
 		if view.quick then view.quick:Hide() end
 		if selected then view.lastByClass[viewClass() or ""] = selected.key end
 		view.resetSearch()
+		if activePage=="studio" then activePage="alerts" end
 		ns.setEditClass(class)
 		selected = ns.alerts[view.lastByClass[viewClass() or ""]]
 		pickAlert()
@@ -2867,6 +2975,10 @@ local function createFrame()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(self.alert.def.title, 1, 0.82, 0)
 		GameTooltip:AddLine(STATE_TEXT[self.state] or "", 1, 1, 1, true)
+		if self.alert.studio then
+			local a=self.alert.s
+			GameTooltip:AddLine(ns.Studio.L("Advanced","Erweitert").."   ·   "..#a.rules.." "..ns.Studio.L("triggers","Auslöser").."   ·   "..#a.effects.." "..ns.Studio.L("conditions","Bedingungen")..(a.group~="" and ("   ·   "..a.group) or ""),.4,.8,1,true)
+		end
 		GameTooltip:AddLine(L["Right-click: switch on or off."], 0.6, 0.6, 0.6, true)
 		GameTooltip:Show()
 	end
@@ -2878,6 +2990,13 @@ local function createFrame()
 			-- Rechtsklick schaltet den Alarm an oder aus, ohne die Auswahl zu ändern.
 			if button == "RightButton" then
 				local alert = self.alert
+				if alert.studio then
+					if ns.Studio.Toggle(alert.studio) then
+						refreshSidebar()
+						showRowTip(self)
+					end
+					return
+				end
 				alert.s.enabled = not alert.s.enabled
 				ns.updateEngineSounds()
 				if alert == selected then ns.applyPreview(alert) end
@@ -2904,7 +3023,7 @@ local function createFrame()
 	end
 	local listEnd = LIST_TOP - MAX_ROWS * ROW_H
 	view.createSearch(window, listEnd)
-	view.newAlert = tip(addButton(window, L["+ New alert"], SIDE_W - 82, SIDE_X, listEnd, function() ns.commands.new("") end),
+	view.newAlert = tip(addButton(window, L["+ New alert"], SIDE_W - 82, SIDE_X, listEnd, function() showPage("create") end),
 		L["Creates your own alert for any buff, debuff or spell. Kind, name and looks are set on the right afterwards."])
 
 	view.newAlert:SetScript("OnReceiveDrag", view.receiveSpell)
@@ -2939,13 +3058,44 @@ local function createFrame()
 	page:SetPoint("TOPLEFT", window, "TOPLEFT", CONTENT_X, -28)
 	page:SetSize(CONTENT_W, PAGE_H)
 	pages.alerts = page
+	local create = CreateFrame("Frame", nil, window)
+	create:SetAllPoints(page)
+	create:Hide()
+	pages.create = create
+	local tr = ns.Studio.L
+	addText(create,L["+ New alert"],skin.font("GameFontNormalLarge"),14,-20)
+	addText(create,tr("Choose an editor. Both save to the same alert list.","Wähle einen Editor. Beide speichern in derselben Alarmliste."),nil,14,-53,690)
+	local function card(x,label,description,action)
+		local panel=CreateFrame("Frame",nil,create)
+		panel:SetPoint("TOPLEFT",create,"TOPLEFT",x,-94)
+		panel:SetSize(348,206)
+		skin.fill(panel,"BACKGROUND",0,0,0,.22)
+		skin.edge(panel,skin.accent(.4))
+		addText(panel,label,skin.font("GameFontNormalLarge"),18,-18)
+		addText(panel,description,nil,18,-55,306)
+		return addButton(panel,label,308,18,-156,action)
+	end
+	create.simple = card(14,tr("Normal","Normal"),tr("One spell or effect. Choose an active buff, a missing debuff, stacks or a ready spell and adjust its appearance.","Ein Zauber oder Effekt. Wähle einen aktiven Buff, einen fehlenden Debuff, Stapel oder einen bereiten Zauber und passe die Anzeige an."),function() ns.commands.new("") end)
+	create.advanced = card(376,tr("Advanced","Erweitert"),tr("Combine several triggers, change colors and icons with conditions, or group alerts. Test before saving.","Kombiniere Auslöser, ändere Farben und Symbole je nach Bedingung oder gruppiere Alarme. Teste vor dem Speichern."),function()
+		local a=ns.Studio.New()
+		a.class=viewClass()
+		ns.Studio.Open(a)
+	end)
+	create.spell = addButton(create,L["New from spell"],348,14,-326, function() view.openQuick() end)
+	create.spell:SetScript("OnReceiveDrag", view.receiveSpell)
+	addButton(create,tr("Import advanced alert","Erweiterten Alarm importieren"),348,376,-326,function()
+		local editor=ns.Studio.Open()
+		if editor then editor.switch(8) end
+	end)
+	addButton(create,L["Cancel"],150,14,-390,function() showPage("alerts") end)
+	view.createPage = create
 
 	view.title = addText(page, "", skin.font("GameFontNormalLarge"), 0, -8)
 	view.kind = page:CreateFontString(nil, "ARTWORK", skin.font("GameFontDisableSmall"))
-	view.title:SetWidth(CONTENT_W - 300)
+	view.title:SetWidth(286)
 	view.title:SetWordWrap(false)
-	view.kind:SetPoint("TOPLEFT", page, "TOPLEFT", CONTENT_W - 288, -11)
-	view.kind:SetWidth(172)
+	view.kind:SetPoint("TOPLEFT", page, "TOPLEFT", 292, -11)
+	view.kind:SetWidth(118)
 	view.kind:SetJustifyH("RIGHT")
 	view.kind:SetWordWrap(false)
 	view.desc = addText(page, "", skin.font("GameFontHighlightSmall"), 0, -32, CONTENT_W - 120)
@@ -2954,7 +3104,7 @@ local function createFrame()
 	if view.desc.SetMaxLines then view.desc:SetMaxLines(2) end
 	view.info = tip(CreateFrame("Frame", nil, page), "", "")
 	view.info:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -4)
-	view.info:SetSize(CONTENT_W - 112, 58)
+	view.info:SetSize(410, 58)
 	view.info:EnableMouse(true)
 	view.infoLabel = addText(page, L["Details"] .. "  (?)", skin.font("GameFontHighlightSmall"), CONTENT_W - 110, -37, 100)
 	view.infoLabel:SetJustifyH("RIGHT")
@@ -2962,7 +3112,7 @@ local function createFrame()
 	view.infoHint = tip(CreateFrame("Frame", nil, page), "", "")
 	view.infoHint:SetAllPoints(view.infoLabel)
 	view.infoHint:EnableMouse(true)
-	tip(addCheck(page, L["Enabled"], CONTENT_W - 70, -4,
+	tip(addCheck(page, L["Enabled"], 418, -6,
 		function() return cur().enabled end,
 		function(value)
 			cur().enabled = value
@@ -3001,15 +3151,28 @@ local function createFrame()
 	tabLine:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -92)
 
 	-- Reiter "Grafik" -----------------------------------------------------------
+	view.artStart=#widgets+1
 	local look = tabFrames.look
 	addHeader(look, L["Appearance"], 0, 0, 292)
 	view.appearanceInputs(look)
-	tip(addCheck(look, L["Pulse"], 0, -112,
-		function() return cur().pulse end,
-		function(value)
-			cur().pulse = value
-			changed()
-		end), L["The graphic gets a little brighter and darker in a steady rhythm so that it stands out."])
+	local function setMotion(kind)
+		cur().pulse,cur().animation=kind=="pulse",kind
+		changed()
+		ns.RefreshOptions()
+	end
+	view.motion=addButton(look,"",292,0,-109,function()
+		local kinds=ns.Studio.animations
+		for i,k in ipairs(kinds) do
+			if ns.motion(cur())==k then setMotion(kinds[i%#kinds+1]);return end
+		end
+	end)
+	view.motion.Refresh=function(self) self:SetText("Animation · "..ns.Studio.Title(ns.motion(cur()))) end
+	addDropdown(view.motion,function()
+		local items={}
+		for i,k in ipairs(ns.Studio.animations) do items[i]={k,ns.Studio.Title(k)} end
+		return items
+	end,function() return ns.motion(cur()) end,setMotion)
+	widgets[#widgets+1]=view.motion
 	tip(addCheck(look, L["Buff icon with stack count"], 0, -136,
 		function() return cur().icon end,
 		function(value)
@@ -3024,7 +3187,7 @@ local function createFrame()
 			changed()
 		end), L["Shows below the graphic how long the aura still lasts. With the reversed display of a \"spell ready\" alert it is the time left of the cooldown."]).visibleIf = function()
 			-- "ist aktiv" zeigt sie von sich aus, "fehlt" und "Zauber bereit" nur umgekehrt
-			local kind = selected.def.kind
+			local kind = (view.graphicTarget or selected).def.kind
 			if kind == "active" then return cur().invert ~= true end
 			return (kind == "missing" or kind == "ready") and cur().invert == true
 		end
@@ -3111,7 +3274,7 @@ local function createFrame()
 		self.icon:ClearAllPoints()
 		self.icon:SetPoint("TOPLEFT", self, "TOPLEFT", border, -border)
 		self.icon:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -border, border)
-		self.icon:SetTexture(ns.resolveIcon(selected))
+		self.icon:SetTexture(ns.resolveIcon(view.graphicTarget or selected))
 		local crop = settings.iconZoom / 100
 		self.icon:SetTexCoord(crop, 1 - crop, crop, 1 - crop)
 	end
@@ -3176,6 +3339,7 @@ local function createFrame()
 	widgets[#widgets + 1] = displayToggle
 
 	-- Reiter "Anordnung" --------------------------------------------------------
+	view.artSplit=#widgets
 	local place = tabFrames.layout
 	addHeader(place, L["Layout around the character"], 0, 0, CONTENT_W)
 	local function setLayout(key)
@@ -3206,6 +3370,7 @@ local function createFrame()
 		self:SetText((ns.LAYOUTS[cur().layout] or ns.LAYOUTS.center).name)
 	end
 	widgets[#widgets + 1] = layoutButton
+	view.layoutButton=layoutButton
 	tip(addCheck(place, L["Rotate outwards"], 220, -23,
 		function() return cur().rotate end,
 		function(value)
@@ -3256,6 +3421,7 @@ local function createFrame()
 	end
 	widgets[#widgets + 1] = position
 	view.positionInputs(place, position)
+	view.artEnd=#widgets
 	-- Gemeinsame Lage: Wer sie teilt, bekommt ein Häkchen; wer sie vorgibt, eine Zeile mit den Namen.
 	local function shareTitle()
 		local key = selected.def.defaults.placeLike
@@ -3274,6 +3440,7 @@ local function createFrame()
 			ns.RefreshOptions()
 			changed()
 		end), L["Place and size apply to all alerts with this checkbox together, only the picture changes. Moving or resizing one of them changes all. Without the checkbox this alert stands on its own."], L["Shared place"])
+	view.shareTool,view.leadTool=shareCheck,nil
 	shareCheck.visibleIf = function() return shareTitle() ~= nil end
 	local shareRefresh = shareCheck.Refresh
 	shareCheck.Refresh = function(self)
@@ -3308,6 +3475,7 @@ local function createFrame()
 			ns.RefreshOptions()
 			changed()
 		end), L["Place and size apply to all alerts with this checkbox together, only the picture changes. Moving or resizing one of them changes all. Without the checkbox this alert stands on its own."], L["Shared place"])
+	view.leadTool=leadCheck
 	leadCheck.visibleIf = function() return shareTitle() == nil and #followers() > 0 end
 	leadCheck.label:SetWidth(330)
 	leadCheck.label:SetJustifyH("LEFT")
@@ -3322,13 +3490,15 @@ local function createFrame()
 	addText(place, L["While this window is open, a preview stands in the place of the alert. Drag it with the mouse or enter the values here (Enter applies). X and Y move the center around which the copies are arranged."],
 		skin.font("GameFontDisableSmall"), 0, -290, 620)
 
-	addHeader(place, L["Layer"], 0, -336, CONTENT_W)
-	local layerText = addText(place, "", nil, 0, -364, 420)
+	view.layerTools=CreateFrame("Frame",nil,place)
+	view.layerTools:SetAllPoints(place)
+	addHeader(view.layerTools, L["Layer"], 0, -336, CONTENT_W)
+	local layerText = addText(view.layerTools, "", nil, 0, -364, 420)
 	layerText.Refresh = function(self)
 		self:SetText(L["Place %d of %d: the higher, the further in front."]:format(ns.layerPosition(selected) or 0, #ns.layerOrder()))
 	end
 	widgets[#widgets + 1] = layerText
-	tip(addButton(place, L["Order layers"], 190, 430, -359, function() showPage("layers") end),
+	tip(addButton(view.layerTools, L["Order layers"], 190, 430, -359, function() showPage("layers") end),
 		L["Opens the list of all alerts. Drag them into the order in which they lie on top of each other."])
 
 	-- Reiter "Bedingungen" ------------------------------------------------------
@@ -4472,6 +4642,18 @@ local function createFrame()
 	view.newSpell = tip(addButton(page, L["New from spell"], 202, 216, -PAGE_H + 30, function() view.openQuick() end),
 		L["Drag a spell here or enter its name or ID."])
 	view.newSpell:SetScript("OnReceiveDrag", view.receiveSpell)
+	if ns.Studio then
+		view.newSpell:SetWidth(202)
+		local tr=ns.Studio.L
+		view.normal=addButton(page,"Normal",108,510,-8,function() end)
+		markChosen(view.normal,true)
+		view.studio=tip(addButton(page,tr("Advanced","Erweitert"),116,624,-8,function()
+			if not selected then return end
+			local i=ns.Studio.Linked(selected,viewClass())
+			if i then ns.Studio.Open(nil,i);return end
+			ns.Studio.Open(ns.Studio.Extend(selected,viewClass()))
+		end),tr("Edit advanced rules. The original remains available after saving.","Erweiterte Regeln bearbeiten. Die ursprünglichen Einstellungen bleiben wiederherstellbar."))
+	end
 	-- Fußzeile der Alarm-Seite
 	tip(addButton(page, L["Test"], 100, 0, -PAGE_H + 30, function() ns.commands.test(selected.key) end),
 		L["Shows the alert in its place for three seconds and plays its sound."])
@@ -4779,7 +4961,7 @@ local function createFrame()
 	widgets[#widgets + 1] = faceButton
 	-- Hintergrundgrafik des modernen Fensters
 	local artCheck = tip(addCheck(general, L["Background picture"], 326, -522,
-		function() return ns.db.optionsArt ~= false end,
+		function() return ns.db.optionsArt == true end,
 		function(value)
 			ns.db.optionsArt = value
 			skin.showArt(window)
@@ -5480,6 +5662,7 @@ end
 -- relocate: Textur-Auswahl auf die Seite mit der gewählten Textur blättern
 function ns.RefreshOptions(relocate)
 	if not frame or not frame:IsShown() then return end
+	if activePage=="studio" and pages.studio.profileChanged then activePage="alerts"; showPage();return end
 	-- Nach dem Laden eines Profils kann der gewählte eigene Alarm verschwunden sein.
 	if selected and ns.alerts[selected.key] ~= selected then selected = firstAlert() end
 	if activePage == "profiles" and view.refreshProfiles then view.refreshProfiles() end
@@ -5490,6 +5673,8 @@ function ns.RefreshOptions(relocate)
 		locateSelection()
 	end
 	refreshSidebar()
+	if view.graphicTarget then view.refreshArt(relocate);return end
+	if activePage=="studio" or activePage=="create" then return end
 	local kind = selected.def.kind
 	view.title:SetText(selected.def.title)
 	view.kind:SetText(ns.KIND_NAMES[kind] or "")
@@ -6479,6 +6664,81 @@ do
 	end
 
 	-- Einstellungen der Buff-Leiste ---------------------------------------------
+	-- The editor borrows the actual gallery and layout panels. Only their draft is writable.
+	function view.refreshArt(relocate)
+		local target=view.graphicTarget
+		if not target then return end
+		if relocate and browser.advanced=="look" then locateSelection() end
+		local look=browser.advanced=="look"
+		for i=look and view.artStart or view.artSplit+1,look and view.artSplit or view.artEnd do
+			local widget=widgets[i]
+			local visible=(not widget.kind or widget.kind==target.def.kind) and widget.hideFor~=target.def.kind
+				and (not widget.visibleIf or widget.visibleIf())
+			if widget.kind or widget.hideFor or widget.visibleIf then
+				widget:SetShown(visible)
+				if widget.label then widget.label:SetShown(visible) end
+			end
+			if visible and widget.Refresh then widget:Refresh() end
+		end
+	end
+	function view.closeArt()
+		if not view.graphicTarget then return end
+		hideZoom()
+		if skin.menu then skin.menu:Hide() end
+		if browser.search then browser.search:ClearFocus() end
+		local panel=view.tabFrames[browser.advanced]
+		panel:Hide()
+		panel:ClearAllPoints()
+		panel:SetParent(pages.alerts)
+		panel:SetPoint("TOPLEFT",pages.alerts,"TOPLEFT",0,-104)
+		view.layerTools:Show()
+		view.graphicTarget,view.graphicChanged,browser.advanced=nil,nil,nil
+		browser.relocate=true
+	end
+	function view.openArt(host,key,target,fn)
+		view.closeArt()
+		view.graphicTarget,view.graphicChanged,browser.advanced=target,fn,key
+		local panel=view.tabFrames[key]
+		panel:ClearAllPoints()
+		panel:SetParent(host)
+		panel:SetPoint("TOPLEFT",host,"TOPLEFT",0,-55)
+		view.layerTools:Hide()
+		for _,b in ipairs({view.shareTool,view.leadTool}) do b:Hide();b.label:Hide() end
+		panel:Show()
+		view.refreshArt(true)
+	end
+	ns.StudioUI = { openArt=view.openArt,closeArt=view.closeArt,refreshArt=view.refreshArt,text = addText, button = addButton, edit = addEditBox, dropdown = addDropdown, mark = markChosen,
+		class = function() return viewClass() end,
+		window = function(name)
+			if not frame then
+				pickAlert()
+				frame=createFrame()
+			end
+			local host = CreateFrame("Frame", name, frame)
+			host:SetPoint("TOPLEFT", frame, "TOPLEFT", CONTENT_X, -28)
+			host:SetSize(CONTENT_W,PAGE_H)
+			host:Hide()
+			pages.studio = host
+			return host
+		end,
+		open = function()
+			if frame.mini then frame.mini:Hide() end
+			activePage="studio"
+			if not frame:IsShown() then frame:Show() end
+			showPage("studio")
+			view.revealSelection()
+			refreshSidebar()
+		end,
+		refresh = function(reveal)
+			if not frame or not frame:IsShown() then return end
+			if activePage=="studio" and reveal and not view.revealSelection() and (view.query~="" or view.enabledOnly~=nil) then
+				view.resetSearch()
+				view.revealSelection()
+			end
+			refreshSidebar()
+		end,
+		menuClose = function() if skin.menu then skin.menu:Hide() end end,
+	}
 	local BAR_NAME = "ClassAlertsBuffBarOptions"
 	local BAR_W = 380
 	local barWindow
