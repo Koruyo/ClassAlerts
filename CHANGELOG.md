@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.3
+- Add One icon per stack under Position for Maelstrom Weapon. The fallback display now also reveals one icon per stack when stack counts are readable.
+
 ## 0.15.2
 - Add a centered placement grid with optional snapping and live dimensions for each picture. Hold Shift to drag freely.
 - Move and resize individual pictures or a complete alert directly on screen. Quick layouts, a temporary hide-editor mode and cycling through overlapping pictures are available in both editors.
