@@ -77,6 +77,10 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
   until you reload the UI. You can also use `/cla profile undo`. Restoring a setup
   replaces subsequent edits. Imported saved profiles stay in your library.
 
+## Choosing artwork
+
+Open `/cla styles` to compare eight styles for each spell. Select an arc thumbnail to preview 16 shapes in six colors. Choose individual spells or apply a column to the filtered list. Review the selection before applying it. Classic keeps the original simple artwork available.
+
 ## Advanced alerts
 
 The quick tour opens once after the update. Try changing the example stack count, switching between a bar and an icon, or recoloring a picture. Examples leave your alerts untouched. Replay it under **Help & diagnostics** or select **All pages** for the full tour.
