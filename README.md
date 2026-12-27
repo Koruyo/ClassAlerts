@@ -79,7 +79,7 @@ settings), and ClassAlerts can take over your ShamanAlerts setup.
 
 ## Finding settings
 
-Select an alert and open **Overview**. Search across the alert and addon settings or select **Addon and bars** for shared options. For Maelstrom Weapon, use **When to show** to set the threshold and **Stacks and effects** for the fill order, glow, count and timer. Choose **One icon per stack** directly in the stack preview. **Undo** restores your last change in this panel. Adjust placement under **Position**.
+Select an alert and open **Overview**. Search across the alert and addon settings or select **Addon and bars** for shared options. For Maelstrom Weapon, use **When to show** to set the threshold and **Stacks and effects** for the fill order, glow, count and timer. Choose **One icon per stack** directly in the stack preview. **Undo** restores your last change in the **Effects** tab. In Advanced, open **Graphics → Effects** and apply your changes to the draft before saving. Adjust placement under **Position**.
 
 ## Choosing artwork
 
