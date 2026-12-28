@@ -492,3 +492,25 @@ for class, specs in pairs(ns.CLASS_SPECS) do
 end
 UnitClass = function() return "Test", "DRUID" end
 assert(not B.Preferences("bear").M and B.Preferences("feral").M)
+
+-- A failed localized spell lookup must not poison later buff checks.
+do
+ local oldSpell,oldAuras=C_Spell,C_UnitAuras
+ local calls=0
+ S.RAID_FX[990099]={b=990098}
+ C_UnitAuras={GetAuraDataByIndex=function(_,i)
+  if i==1 then return {spellId=990097,name="Ranked test buff"} end
+ end}
+ C_Spell={GetSpellName=function(id)
+  if id==990098 then
+   calls=calls+1
+   if calls==1 then error("loading") end
+   return "Ranked test buff"
+  end
+ end}
+ assert(not B.Scan()[990099] and not B.Scan()[990099] and calls==1)
+ tm=tm+6
+ assert(B.Scan()[990099] and B.Scan()[990099] and calls==2)
+ S.RAID_FX[990099]=nil
+ C_Spell,C_UnitAuras=oldSpell,oldAuras
+end

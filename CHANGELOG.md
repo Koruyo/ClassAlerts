@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.6
+- Reduced repeated range, resource and aura checks in combat. Advanced alerts now respond to matching casts on the next frame and group rapid aura updates.
+- Fixed stale stack previews, cooldown checks and dimming after moving or resizing individual graphics. The buff bar retries unavailable spell names.
+- Prevented false Stormstrike reset flashes after unreadable cooldowns. Improved recovery when the game temporarily blocks a display update.
+- A failed Advanced display no longer stops other alerts. The editor distinguishes display errors from group priority. Existing alerts and profiles are preserved.
+
 ## 0.17.5
 - Ready alerts now use the same learned spell rank for usability, range, cooldown and conversion to Advanced. A conflicting spell name no longer overrides a clear result for the spell ID.
 - Default rotation priorities no longer hide Mongoose Bite, Strider Kick, Execute or Hammer of Wrath. Manual priorities still apply.
