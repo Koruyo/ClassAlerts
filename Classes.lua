@@ -123,6 +123,7 @@ local function add(class, key, kind, o, defaults, title, group)
 		useSpellbook = o.book,
 		requireKnown = o.known ~= false,
 		strictUsable = o.strict,
+		rankOrder = kind == "ready" and o.ids or nil,
 		castIDs = o.cast,
 		minLevel = o.minLevel,
 		race = class == nil or nil, -- Volksfähigkeit: steht nur in der Liste, wenn der Charakter sie hat

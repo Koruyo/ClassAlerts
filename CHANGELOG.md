@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.5
+- Ready alerts now use the same learned spell rank for usability, range, cooldown and conversion to Advanced. A conflicting spell name no longer overrides a clear result for the spell ID.
+- Default rotation priorities no longer hide Mongoose Bite, Strider Kick, Execute or Hammer of Wrath. Manual priorities still apply.
+- Improved fire totem checks when only the spellbook reports a learned spell. Existing alerts and profiles are preserved.
+
 ## 0.17.4
 - Added an optional Shield Block missing alert for Protection Warriors. It warns in combat whenever the buff is missing, even while Shield Block is on cooldown. It is off by default. To use it by itself, enable Shield Block missing and disable Shield Block ready.
 
