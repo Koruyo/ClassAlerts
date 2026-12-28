@@ -2059,6 +2059,7 @@ local PAGES = {
 
 -- Ein Satz je eingebautem Alarm, er steht im Kopf der Seite.
 local DESCRIPTIONS = {
+	war_shieldblock_missing = L["Warns in combat while the Shield Block buff is missing, even during cooldown. Turn off Shield Block ready if you only want this reminder."],
 	use_manapotion = L["Shows on a boss as soon as your mana is low enough for a mana potion, while one is in your bags and it is not cooling down. As in the sim: below 75 % mana, for Elemental and Balance below 80 %. A value you set under Conditions holds for every specialization."],
 	use_manarune = L["Shows on a boss as soon as your mana is low enough for a Demonic Rune or Dark Rune, while one is in your bags and it is not cooling down. As in the sim: below 70 % mana. Change the value under Conditions."],
 	maelstrom = L["Shows lightning around your character as soon as Maelstrom Weapon reaches the set number of stacks."],

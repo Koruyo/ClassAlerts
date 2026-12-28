@@ -300,6 +300,10 @@ ready("WARRIOR", "war_concussionblow", { ids = { 12809 }, names = { "Concussion 
 stacks("WARRIOR", "war_sunder", { ids = { 7386, 7405, 8380, 11596, 11597 }, names = { "Sunder Armor", "Rüstung zerreißen" }, target = true, stacks = 5, parts = "parts_chevrons", off = true, slot = "below", sound = "blade_slash.ogg" })
 ready("WARRIOR", "war_recklessness", { ids = { 1719 }, names = { "Recklessness", "Tollkühnheit" }, cd = true, usable = false, off = true, slot = "lowRight", sound = "war_horn.ogg" })
 ready("WARRIOR", "war_shieldblock", { ids = { 2565 }, names = { "Shield Block", "Schildblock" }, strict = true, needTarget = false, combat = true, specs = "protection", slot = "higher", sound = "shield_block.ogg" })
+missing("WARRIOR", "war_shieldblock_missing", {
+	ids = { 2565 }, names = { "Shield Block", "Schildblock" }, art = "war_shieldblock",
+	off = true, combat = true, specs = "protection", slot = "higher", sound = "shield_block.ogg",
+})
 ready("WARRIOR", "war_shieldwall", { ids = { 871 }, names = { "Shield Wall", "Schildwall" }, cd = true, usable = false, needTarget = false, maxOwnHealth = 35, off = true, slot = "higher", sound = "shield_block.ogg" })
 ready("WARRIOR", "war_heroicstrike", { ids = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, names = { "Heroic Strike", "Heldenhafter Stoß" }, unknownSpells = "12862", minRage = 90, range = true, slot = "lowRight", sound = "blade_slash.ogg" })
 -- 0.8.6: der Rest der Listen

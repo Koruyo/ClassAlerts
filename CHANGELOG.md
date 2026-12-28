@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.4
+- Added an optional Shield Block missing alert for Protection Warriors. It warns in combat whenever the buff is missing, even while Shield Block is on cooldown. It is off by default. To use it by itself, enable Shield Block missing and disable Shield Block ready.
+
 ## 0.17.3
 - Revenge now checks the highest learned rank for usability, range and cooldown. Other attacks no longer dim the alert by default. Manual priority rules are preserved.
 - Fire Nova now works on a single target by default. The separate boss toggle has been removed. The fire totem reminder can appear while Fire Nova is on cooldown.

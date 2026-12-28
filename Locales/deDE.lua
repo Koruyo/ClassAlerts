@@ -2,6 +2,7 @@
 local _, ns = ...
 if ns.locale ~= "deDE" then return end
 local L = ns.L
+L["Warns in combat while the Shield Block buff is missing, even during cooldown. Turn off Shield Block ready if you only want this reminder."] = "Warnt im Kampf, solange der Schildblock-Buff fehlt, auch während der Abklingzeit. Schalte „Schildblock bereit“ aus, wenn du nur diese Erinnerung möchtest."
 L["Invalid advanced alerts"] = "Die erweiterten Alarme sind ungültig oder überschreiten das Limit."
 
 L["     Custom alerts: title, kind (active, missing, stacks, ready), unit (player, target), auratype (buff, debuff, mine), timer"] = "     Eigene Alarme: title, kind (active, missing, stacks, ready), unit (player, target), auratype (buff, debuff, mine), timer"
