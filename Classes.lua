@@ -634,7 +634,7 @@ do
 		-- Seit 0.8.11 ist "Feuertotem fehlt" ab Werk an und ersetzt den Feuertotem-Hinweis der Feuernova: Das
 		-- Magmatotem lohnt fast immer (Sim), die Feuernova nur bei genug Mana. Der Alarm steht an der Stelle
 		-- der Feuernova ("placeLike"), fragt nach dem Mana für das Totem ("needUsable", ns.fireTotemAffordable)
-		-- und zeigt sich nur einem Charakter, der schon einmal ein Feuertotem gestellt hat (db.fireTotemUsed).
+		-- und prüft, ob der Charakter Feuertotems kennt.
 		local fire = element == 1
 		local o = { known = false, off = not fire, combat = true, usable = fire, pulse = fire, minLevel = entry[4], slot = "low", size = 64 }
 		if fire then o.artName = L["Magma Totem"] end

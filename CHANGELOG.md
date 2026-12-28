@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.3
+- Revenge now checks the highest learned rank for usability, range and cooldown. Other attacks no longer dim the alert by default. Manual priority rules are preserved.
+- Fire Nova now works on a single target by default. The separate boss toggle has been removed. The fire totem reminder can appear while Fire Nova is on cooldown.
+- Dragonbreath Chili has its own buff bar slot and timer alongside Well Fed.
+- Improved settings search and reduced repeated totem checks. Use `/cla nova` to check Fire Nova status.
+
 ## 0.17.2
 - In the Fire Nova overview, enable the new single-boss option to show Fire Nova and its fire totem reminder even below your minimum enemy count. Other targets keep their usual limits. The option is off by default.
 
